@@ -1,12 +1,28 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **1.81 / versionCode 82** (27/12/2026).
+Snapshot completo do app em **1.82 / versionCode 83** (27/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 1.80:
+Mudanças desde o snapshot 1.81:
+- **1.82**: capa do Perfil desce atrás de foto/nome/foco/
+  CONTA/ESTUDO até o fim real de "Estudando agora" (~62% da
+  tela no POCO, linha magenta do print dele), com alfa real
+  gradiente (CoverFadeView/DST_IN, esmaece de 48% da altura
+  da capa até alfa 0 exato nesse limite) — nunca véu de cor
+  por cima, sem corte seco; dentro da rolagem, conteúdo e
+  toques na frente intactos. Qualidade: capa (Perfil e
+  Inicial), imagem inferior e prévias delas em Temas estavam
+  capadas em 384px no POCO (thumbCap) + cache em disco
+  JPEG 82/RGB_565, apesar dos pedidos de 1200–1600px; agora
+  hi-res `loadHiResFor` a `DISPLAY_MAX=2560` (foto de perfil
+  `PROFILE_MAX=768` em Inicial/Perfil/prévia), cache de
+  memória admitindo hi-res de exibição (≤20MB, ≤2/3 do
+  cache) p/ não piscar/redecodificar no retorno. **Não volte
+  imagem grande de exibição para `load`/`into`/miniatura.**
+Mudanças 1.81:
 - **1.81**: correção TOTAL das janelas (relato dele: na 1.80
   nenhuma janela de nenhuma página mudou — verdade: largura
   94%→88%, altura igual nas opções comuns e blur escondido por
@@ -118,7 +134,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 1.81, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 1.82, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -173,11 +189,11 @@ export JAVA_HOME=/caminho/jdk-17          # se javac não estiver no PATH
 export ANDROID_HOME=/caminho/android-sdk  # se não estiver num local comum
 bash tools/verificar.sh                   # trava anti-regressão (obrigatória)
 bash tools/build-apk.sh                   # versao de tools/versao.txt, chave debug
-bash tools/build-apk.sh 82 1.81 /tmp/DrawingV-1.81.apk
+bash tools/build-apk.sh 83 1.82 /tmp/DrawingV-1.82.apk
 # release (chave do dono, via ambiente — nunca grave senha em arquivo):
 DRAWINGV_KEYSTORE=/seguro/chave.keystore DRAWINGV_KEY_ALIAS=... \
 DRAWINGV_KEYSTORE_PASSWORD=... DRAWINGV_KEY_PASSWORD=... \
-  bash tools/build-apk.sh 82 1.81
+  bash tools/build-apk.sh 83 1.82
 ```
 
 Os PNGs do icone launcher nao sao arquivos do repositorio: viajam em
@@ -227,7 +243,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→1.81 (causas e correções)
+README.md                  histórico completo 1.0→1.82 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```

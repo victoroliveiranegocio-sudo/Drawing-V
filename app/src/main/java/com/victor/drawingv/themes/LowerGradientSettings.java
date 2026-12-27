@@ -37,8 +37,11 @@ public class LowerGradientSettings{
   if(img.isEmpty()||!new File(img).exists())img=st.s("bgphoto","");
   if(!img.isEmpty()&&new File(img).exists()){
    final String path=img;
-   ImageLoader.load(path,1200,bmp->preview.post(()->{
-    if(bmp!=null)preview.setImageBitmap(bmp);}));
+   // 1.82: previa hi-res, mesmo pedido da Inicial/Perfil
+   // (cache compartilhado, sem teto de miniatura).
+   ImageLoader.loadHiResFor(preview,path,ImageLoader.DISPLAY_MAX,
+    bmp->preview.post(()->{
+     if(bmp!=null)preview.setImageBitmap(bmp);}));
   }else preview.setImageBitmap(sampleBitmap());
   GradientGraphView graph=new GradientGraphView(c,t,cfg);
   col.addView(graph,new LinearLayout.LayoutParams(-1,380));

@@ -36,8 +36,14 @@ public class HomeLowerImage{
    LowerHomeImageView preview=new LowerHomeImageView(c);
    preview.setGradientConfig(LowerGradientConfig.fromStore(st));
    col.addView(preview,new LinearLayout.LayoutParams(-1,560));
-   ImageLoader.load(cur,1200,bmp->preview.post(()->{
-    preview.setImageBitmap(bmp);Motion.fadeIn(preview);}));
+   // 1.82: previa hi-res, mesmo pedido da Inicial (cache
+   // compartilhado, sem teto de miniatura/recompressao).
+   boolean cached=ImageLoader.cachedHiRes(cur,
+    ImageLoader.DISPLAY_MAX)!=null;
+   ImageLoader.loadHiResFor(preview,cur,ImageLoader.DISPLAY_MAX,
+    bmp->preview.post(()->{if(bmp==null)return;
+     preview.setImageBitmap(bmp);
+     if(!cached)Motion.fadeIn(preview);}));
    String src=st.s(SOURCE_KEY,"");
    col.addView(Ui.sub(c,t,"Atual"+(src.isEmpty()?"":" · "+src)
     +" — segure na imagem da inicial para notas, girar, lixeira e demais opções."));

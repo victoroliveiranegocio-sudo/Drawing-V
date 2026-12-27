@@ -2,24 +2,46 @@
 package com.victor.drawingv.profile;
 /** Página Perfil: capa, foto, dados e funções do perfil. */
 import android.app.*;import android.content.*;import android.graphics.*;import android.view.*;import android.widget.*;
-import com.victor.drawingv.core.*;import java.util.*;
+import com.victor.drawingv.core.*;import com.victor.drawingv.home.CoverFadeView;import java.util.*;
 public class ProfileScreen{
+ /** 1.82: a capa do Perfil desce ate o fim de "Estudando agora"
+  *  (linha magenta do print dele, ~62% da altura do POCO) e
+  *  chega nesse limite com alfa 0 exato, dissolvendo no fundo.
+  *  A altura inicial e essa fracao da tela (sem salto no
+  *  primeiro quadro); depois do layout ela e ajustada p/ a
+  *  posicao real do item, valendo com qualquer tamanho de
+  *  fonte/botao/acessibilidade. O esmaecimento comeca depois
+  *  do nome/CONTA, p/ a capa estar presente atras deles e
+  *  sumir ao longo de ESTUDO. */
+ static final float COVER_END_SCREEN_FRACTION=0.62f;
+ static final float COVER_FADE_START=0.48f;
  public static View build(Host h){
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
+  // Pilha dentro da rolagem: capa atras, conteudo na frente.
+  // Rolar leva a capa junto (ela nao fica fixa atras dos itens
+  // de baixo) e os toques dos itens continuam os mesmos; area
+  // livre sobre a capa mantem o segurar-p/-opcoes da imagem.
+  FrameLayout stack=new FrameLayout(c);
   LinearLayout col=Ui.col(c);col.setPadding(0,0,0,160);
-  FrameLayout hero=new FrameLayout(c);
-  ImageView cover=new ImageView(c);cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
-  cover.setBackgroundColor(t.accent2);
-  loadAsync(cover,st.s("cover",""),1200); // decode fora da UI
-  hero.addView(cover,new FrameLayout.LayoutParams(-1,560));
+  int screenH=c.getResources().getDisplayMetrics().heightPixels;
+  int coverH=Math.max(560,Math.round(screenH*COVER_END_SCREEN_FRACTION));
+  // Mesma vista da capa da Inicial: mascara de alfa REAL
+  // (DST_IN, smootherstep), nunca veu de cor por cima — o
+  // veu opaco ate t.bg() que havia aqui saiu.
+  CoverFadeView cover=new CoverFadeView(c);
+  cover.setFallbackColor(t.accent2);
+  cover.setFadeStart(COVER_FADE_START);
+  stack.addView(cover,new FrameLayout.LayoutParams(-1,coverH,Gravity.TOP));
+  loadCover(cover,st.s("cover",""));
   ImageActions.attach(h,cover,st.s("cover",""),"cover");
-  View fade=new View(c);fade.setBackground(new android.graphics.drawable.GradientDrawable(
-   android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x00000000,t.bg()}));
-  hero.addView(fade,new FrameLayout.LayoutParams(-1,560));
+  FrameLayout hero=new FrameLayout(c);
   // Foto de perfil configuravel (1.70): mesmo formato/tamanho/
   // borda/sombra da inicial, vindos de Temas > Foto de perfil.
   ProfilePhotoView prof=new ProfilePhotoView(c);prof.configure(t);
-  ImageLoader.load(st.s("profile",""),400,bmp->prof.post(()->
+  // 1.82: foto de perfil hi-res (sem teto de miniatura), mesmo
+  // pedido da Inicial/previa em Temas p/ compartilhar cache.
+  ImageLoader.loadHiResFor(prof,st.s("profile",""),
+   ImageLoader.PROFILE_MAX,bmp->prof.post(()->
    prof.setImageBitmap(bmp)));
   int profH=Math.round(240*t.profileSize/100f);
   int profW=ProfilePhotoView.widthFor(t.profileShape,profH);
@@ -27,7 +49,7 @@ public class ProfileScreen{
   pl.setMargins(0,0,0,20);hero.addView(prof,pl);
   // 1.71: foto na frente da capa e do gradiente de fade, nitida.
   prof.setAlpha(1f);prof.bringToFront();
-  col.addView(hero);
+  col.addView(hero,new LinearLayout.LayoutParams(-1,560));
   ImageActions.attach(h,prof,st.s("profile",""),"profile");
   TextView nm=Ui.text(c,t,st.s("name","Victor Oliveira"),26,true);nm.setGravity(Gravity.CENTER);col.addView(nm);
   TextView fc=Ui.sub(c,t,st.s("focus",""));fc.setGravity(Gravity.CENTER);col.addView(fc);
@@ -37,7 +59,8 @@ public class ProfileScreen{
   tiles.add(Icons.menuTile(c,t,"◉","Trocar foto",1,v->h.pickImage(32)));
   tiles.add(Icons.menuTile(c,t,"✎","Nome e foco",2,v->edit(h)));
   PinterestMenu.section(c,t,inner,"Conta",tiles);tiles=new ArrayList<>(); // Estudo
-  tiles.add(Icons.menuTile(c,t,"★","Estudando agora",3,v->studying(h)));
+  View studyingTile=Icons.menuTile(c,t,"★","Estudando agora",3,v->studying(h));
+  tiles.add(studyingTile);
   tiles.add(Icons.menuTile(c,t,"◷","Tempo de estudo",11,v->studyTimer(h)));
   tiles.add(Icons.menuTile(c,t,"♪","Mini player",10,v->miniPlayer(h)));
   PinterestMenu.section(c,t,inner,"Estudo",tiles);tiles=new ArrayList<>(); // Referências
@@ -52,16 +75,43 @@ public class ProfileScreen{
    .setMessage("Botão + em qualquer página abre a tela de Funções da página, com Início para voltar à tela inicial; arraste da borda para retornar uma etapa.\n\nSites: segurar baixa a imagem; no + do site, ler imagens da tela, X para e vira play para retomar. Compartilhar link ou imagem de outro app cai direto aqui.\n\nPastas e pranchetas funcionam offline. Backup total guarda mídias, dados e links; importar mescla sem apagar o que já existe.\n\nSegurar uma imagem em qualquer lugar abre renomear, girar, lixeira, prancheta e galeria.")
    .setPositiveButton("OK",null))));
   PinterestMenu.section(c,t,inner,"Aparelho e ajuda",tiles);col.addView(inner);
+  stack.addView(col,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
+  // Limite exato da capa = fim real de "Estudando agora" na
+  // coluna (linha magenta do print). Medido no layout, nao
+  // chutado: fonte/botao maiores descem a capa junto. Mudar a
+  // altura da capa nao muda a posicao do item (coluna ancorada
+  // no topo), entao o ajuste converge sem laco nem salto de
+  // rolagem; o alfa ja e 0 nessa borda, sem corte seco.
+  studyingTile.addOnLayoutChangeListener(
+   (v,l,tp,r,b,ol,ot,or,ob)->{
+    int end=b;View cur=v;
+    while(cur.getParent() instanceof View&&cur.getParent()!=stack){
+     cur=(View)cur.getParent();end+=cur.getTop();}
+    FrameLayout.LayoutParams lp=
+     (FrameLayout.LayoutParams)cover.getLayoutParams();
+    if(end>560&&lp.height!=end){lp.height=end;
+     cover.setLayoutParams(lp);}});
   h.setPlusOptions(
    PlusOption.page("Estatísticas de estudo","◷",()->StudyStatsScreen.open(h)),
    new PlusOption("Editar perfil","✎",()->edit(h)),
    new PlusOption("Remover capa","▣",()->{st.putS("cover","");h.toast("Capa removida");h.rebuild();}),
    new PlusOption("Remover foto","◉",()->{st.putS("profile","");h.toast("Foto removida");h.rebuild();}));
-  return Ui.scroll(c,col);
+  return Ui.scroll(c,stack);
  }
- static void loadAsync(ImageView iv,String path,int max){
+ /** Capa em alta resolucao (1.82): caminho hi-res da prancheta
+  *  (1.73/1.74), sem o teto de miniatura de 384px do POCO nem
+  *  o cache em disco recomprimido (JPEG 82/RGB_565) que
+  *  lavavam a capa pedida a 1200px. Em cache, entra pronta
+  *  sem fade (sem piscar no retorno); fora dele, fade suave
+  *  so da capa, conteudo na frente intacto. */
+ static void loadCover(CoverFadeView cover,String path){
   if(path==null||path.isEmpty())return;
-  ImageLoader.into(iv,path,max);}
+  boolean cached=ImageLoader.cachedHiRes(path,
+   ImageLoader.DISPLAY_MAX)!=null;
+  ImageLoader.loadHiResFor(cover,path,ImageLoader.DISPLAY_MAX,
+   bmp->{if(bmp==null)return;
+    cover.post(()->{cover.setImageBitmap(bmp);
+     if(!cached)Motion.fadeIn(cover);});});}
  /** Mini player: controla a musica que ja toca no aparelho. */
  static void miniPlayer(Host h){
   Context c=h.activity();

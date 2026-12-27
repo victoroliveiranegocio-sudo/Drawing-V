@@ -1090,7 +1090,11 @@ grep -q "void upgradeVisible()" "$BV"
 grep -q "postDelayed(settleRun,220)" "$BV"
 grep -q "scheduleUpgrade();}}" "$BV"
 grep -q "carried.addAll(o.waiters)" "$IL"
-grep -q "bmp.getByteCount()<=CACHE.maxSize()/3" "$IL"
+# 1.82: admissao virou teto por tipo (miniatura /3; hi-res de
+# exibicao ate 20MB e 2/3 do cache) - gigante da prancheta
+# continua fora do LRU, referencia forte dela intacta.
+grep -q "bmp.getByteCount()<=admit" "$IL"
+grep -q ":CACHE.maxSize()/3;" "$IL"
 echo "verificar: OK 1.74"
 
 # 1.75 desfoque real regulavel das janelas flutuantes + sombra 50%:
@@ -1240,3 +1244,48 @@ grep -q "atualizacao de" "$GP" && grep -q "TOTAL ou nao e" "$GP" || { echo "regr
 grep -q "TOTAL ou nao e" ARQUITETURA.md || { echo "regra permanente da janela total sumiu da ARQUITETURA"; exit 1; }
 grep -q "TOTAL ou nao e" LEIA-ME-PARA-OUTRA-IA.md || { echo "regra permanente da janela total sumiu do LEIA-ME"; exit 1; }
 echo "verificar: OK 1.81"
+
+# 1.82 capa do Perfil ate a linha magenta (fim de "Estudando
+# agora", ~62% da tela) com alfa REAL + qualidade hi-res
+# TOTAL. Causa da qualidade: capa Perfil/Inicial e imagem
+# inferior pediam 1200-1600px pelo carregador de miniaturas,
+# cortado p/ 384px no POCO (thumbCap) e servido do cache em
+# disco JPEG 82/RGB_565. Agora hi-res em todos os lugares
+# onde capa/inferior/foto aparecem, sem veu nem corte seco.
+PR=app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
+HS=app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+IL=app/src/main/java/com/victor/drawingv/core/ImageLoader.java
+CF=app/src/main/java/com/victor/drawingv/home/CoverFadeView.java
+grep -q "COVER_END_SCREEN_FRACTION=0.62f" "$PR" || { echo "capa do Perfil sem o limite de 62% da linha magenta"; exit 1; }
+grep -q "COVER_FADE_START=0.48f" "$PR" || { echo "capa do Perfil sem esmaecimento gradativo ate o limite"; exit 1; }
+grep -q "new CoverFadeView(c)" "$PR" || { echo "capa do Perfil fora da vista de alfa real"; exit 1; }
+grep -q "cover.setFadeStart(COVER_FADE_START)" "$PR" || { echo "capa do Perfil sem fade configurado"; exit 1; }
+grep -q "studyingTile.addOnLayoutChangeListener" "$PR" || { echo "limite da capa nao mede o fim real de Estudando agora"; exit 1; }
+grep -q "stack.addView(col" "$PR" || { echo "conteudo do Perfil nao esta na frente da capa"; exit 1; }
+grep -q "return Ui.scroll(c,stack)" "$PR" || { echo "capa do Perfil fora da rolagem (fixa atras)"; exit 1; }
+! grep -q "GradientDrawable" "$PR" || { echo "veu de cor sobre a capa do Perfil voltou"; exit 1; }
+! grep -q "ImageLoader.into" "$PR" || { echo "capa do Perfil voltou p/ miniatura"; exit 1; }
+grep -q "public void setFadeStart(float f)" "$CF" || { echo "CoverFadeView sem fadeStart configuravel"; exit 1; }
+grep -q "h\*fadeStart" "$CF" || { echo "mascara da capa nao usa fadeStart"; exit 1; }
+grep -q "PorterDuff.Mode.DST_IN" "$CF" || { echo "alfa real DST_IN da capa sumiu"; exit 1; }
+grep -q "public static final int DISPLAY_MAX=2560" "$IL" || { echo "DISPLAY_MAX hi-res sumiu/mudou"; exit 1; }
+grep -q "public static final int PROFILE_MAX=768" "$IL" || { echo "PROFILE_MAX hi-res sumiu/mudou"; exit 1; }
+grep -q "Math.min(20\*1024\*1024,CACHE.maxSize()\*2/3)" "$IL" || { echo "hi-res de exibicao fora do cache (pisca/redecodifica)"; exit 1; }
+# TOTAL: cada lugar onde capa/inferior/foto aparece, hi-res.
+for f in "$PR" "$HS" app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java app/src/main/java/com/victor/drawingv/themes/LowerGradientSettings.java; do
+ grep -q "ImageLoader.DISPLAY_MAX" "$f" || { echo "imagem grande fora do hi-res TOTAL: $f"; exit 1; }
+ grep -q "loadHiResFor" "$f" || { echo "imagem grande sem loadHiResFor: $f"; exit 1; }
+done
+for f in "$PR" "$HS" app/src/main/java/com/victor/drawingv/themes/ProfilePhotoSettings.java; do
+ grep -q "ImageLoader.PROFILE_MAX" "$f" || { echo "foto de perfil fora do hi-res TOTAL: $f"; exit 1; }
+done
+# (amostra de 256px p/ cor das ondas nao e exibicao: fica)
+! grep -q 'loadAsync(st.s("cover",""),1600' "$HS" || { echo "capa da Inicial voltou p/ miniatura"; exit 1; }
+! grep -q "loadAsync(lower," "$HS" || { echo "imagem inferior voltou p/ miniatura"; exit 1; }
+! grep -q 'loadAsync(st.s("profile"' "$HS" || { echo "foto da Inicial voltou p/ miniatura"; exit 1; }
+! grep -q "ImageLoader.load(cur,1200" app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java || { echo "previa da inferior voltou p/ miniatura"; exit 1; }
+! grep -q "ImageLoader.load(path,1200" app/src/main/java/com/victor/drawingv/themes/LowerGradientSettings.java || { echo "previa do gradiente voltou p/ miniatura"; exit 1; }
+! grep -q 'ImageLoader.load(st.s("profile",""),500' app/src/main/java/com/victor/drawingv/themes/ProfilePhotoSettings.java || { echo "previa da foto voltou p/ miniatura"; exit 1; }
+grep -q "Perfil — feito (1.82)" PEDIDOS.md || { echo "PEDIDOS sem Perfil feito 1.82"; exit 1; }
+grep -q "Inicio — feito (1.82)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.82 (TOTAL)"; exit 1; }
+echo "verificar: OK 1.82"

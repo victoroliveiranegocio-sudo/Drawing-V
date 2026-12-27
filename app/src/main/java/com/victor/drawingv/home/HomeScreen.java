@@ -14,6 +14,19 @@ public class HomeScreen{
   if(path==null||path.isEmpty())return;
   ImageLoader.load(path,max,bmp->{if(bmp!=null)done.accept(bmp);});
  }
+ /** 1.82: imagem grande de exibicao (capa, inferior, foto de
+  *  perfil) pelo caminho hi-res da prancheta (1.73/1.74): sem
+  *  o teto de miniatura de 384px do POCO nem o cache em disco
+  *  recomprimido (JPEG 82/RGB_565) — era isso que lavava a
+  *  capa pedida a 1600px e a inferior a 1400px. Em cache,
+  *  entra pronta sem fade (sem piscar no retorno). */
+ static void loadHiAsync(View target,String path,int max,
+   java.util.function.BiConsumer<Bitmap,Boolean> done){
+  if(path==null||path.isEmpty())return;
+  boolean cached=ImageLoader.cachedHiRes(path,max)!=null;
+  ImageLoader.loadHiResFor(target,path,max,
+   bmp->{if(bmp!=null)done.accept(bmp,cached);});
+ }
  public static View build(Host h){
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
   int screenH=c.getResources().getDisplayMetrics().heightPixels;
@@ -31,9 +44,9 @@ public class HomeScreen{
   CoverFadeView cover=new CoverFadeView(c);
   cover.setFallbackColor(t.accent);
   hero.addView(cover,new FrameLayout.LayoutParams(-1,heroH)); // 1.67: entrada e da pagina (relogio unico), sem fade proprio dessincronizado
-  loadAsync(st.s("cover",""),1600,bmp->cover.post(()->{
-   cover.setImageBitmap(bmp);Motion.fadeIn(cover);
-}));
+  loadHiAsync(cover,st.s("cover",""),ImageLoader.DISPLAY_MAX,
+   (bmp,cached)->cover.post(()->{
+    cover.setImageBitmap(bmp);if(!cached)Motion.fadeIn(cover);}));
   ImageActions.attach(h,cover,st.s("cover",""),"cover");
   // Nome do app no canto superior esquerdo, sobre a capa, com veu em
   // gradiente transparente no topo para ler sobre qualquer foto.
@@ -70,8 +83,9 @@ public class HomeScreen{
   // Foto de perfil configuravel (1.70): formato/tamanho/borda de
   // Temas valem aqui e no perfil, sombra difusa 50% do tema.
   ProfilePhotoView prof=new ProfilePhotoView(c);prof.configure(t);
-  loadAsync(st.s("profile",""),500,bmp->prof.post(()->{
-   prof.setImageBitmap(bmp);Motion.fadeIn(prof);}));
+  loadHiAsync(prof,st.s("profile",""),ImageLoader.PROFILE_MAX,
+   (bmp,cached)->prof.post(()->{
+    prof.setImageBitmap(bmp);if(!cached)Motion.fadeIn(prof);}));
   int profH=Math.round(260*t.profileSize/100f);
   int profW=ProfilePhotoView.widthFor(t.profileShape,profH);
   FrameLayout.LayoutParams pl=new FrameLayout.LayoutParams(profW,profH,Gravity.BOTTOM|Gravity.START);
@@ -138,8 +152,10 @@ public class HomeScreen{
    col.addOnLayoutChangeListener((v,left,top,right,bottom,oldLeft,oldTop,oldRight,oldBottom)->{
     int gap=col.getHeight()-lowerView.getBottom();
     if(gap>0){llp.height+=gap;lowerView.setLayoutParams(llp);}});
-   loadAsync(lower,1400,bmp->lowerView.post(()->{
-    lowerView.setImageBitmap(bmp);Motion.fadeIn(lowerView);}));
+   loadHiAsync(lowerView,lower,ImageLoader.DISPLAY_MAX,
+    (bmp,cached)->lowerView.post(()->{
+     lowerView.setImageBitmap(bmp);
+     if(!cached)Motion.fadeIn(lowerView);}));
    ImageActions.attach(h,lowerView,lower,"homeLower");
    // 1.59: tocar na imagem inferior NAO abre as configuracoes
    // dela (pedido dele) — a imagem e so ambientacao da inicial.

@@ -14,7 +14,9 @@ public class ProfilePhotoSettings{
   col.addView(Ui.sub(c,t,"Formato, tamanho e borda valem na tela inicial e no perfil. Sombra difusa nas cores do fundo/tema. Arraste da borda para voltar."));
   // Previa real, no tamanho escolhido.
   ProfilePhotoView preview=new ProfilePhotoView(c);preview.configure(t);
-  ImageLoader.load(st.s("profile",""),500,bmp->preview.post(()->
+  // 1.82: previa hi-res, mesmo pedido da Inicial/Perfil.
+  ImageLoader.loadHiResFor(preview,st.s("profile",""),
+   ImageLoader.PROFILE_MAX,bmp->preview.post(()->
    preview.setImageBitmap(bmp)));
   int ph=Math.round(300*t.profileSize/100f);
   int pw=ProfilePhotoView.widthFor(t.profileShape,ph);

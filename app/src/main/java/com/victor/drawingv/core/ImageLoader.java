@@ -47,6 +47,18 @@ import java.util.function.Consumer;
 public final class ImageLoader{
  private ImageLoader(){}
  private static final Handler MAIN=new Handler(Looper.getMainLooper());
+ /** 1.82: imagem grande de exibicao (capa do Perfil/Inicial,
+  *  imagem inferior e previas delas em Temas) pede este tamanho
+  *  pelo caminho hi-res: sem teto de miniatura (384px no POCO)
+  *  e sem cache em disco recomprimido. 2560 cobre a largura de
+  *  1080 e a altura da capa estendida no POCO mesmo com foto
+  *  paisagem recortada (CENTER_CROP), com bitmap tipico de
+  *  ~15MB no maximo em paisagem/retrato. */
+ public static final int DISPLAY_MAX=2560;
+ /** Foto de perfil (Inicial, Perfil e previa em Temas): mesmo
+  *  pedido nos tres lugares p/ compartilhar cache, acima do
+  *  maior tamanho exibido (420px) sem gastar memoria a toa. */
+ public static final int PROFILE_MAX=768;
  private static final int MAX_ACTIVE=2;      // decodes simultaneos
  private static final int DELIVER_PER_FRAME=6;
  private static final long DISK_CAP_BYTES=64L*1024*1024;
@@ -180,10 +192,16 @@ public final class ImageLoader{
    if(!job.hi){bmp=readDisk(job.key);if(bmp!=null)fromDisk=true;}
    if(bmp==null)bmp=Ui.load(job.path,job.wanted);
   }catch(Throwable ignored){}
-  // bitmap gigante (prancheta) nao entra no LRU compartilhado:
+  // Bitmap gigante (prancheta) nao entra no LRU compartilhado:
   // expulsava todas as miniaturas/vizinhas (piscar da 1.73); quem
   // segura ele e a propria prancheta, com referencia forte.
-  if(bmp!=null&&bmp.getByteCount()<=CACHE.maxSize()/3)
+  // 1.82: hi-res de exibicao (capa/inferior, ate ~15MB) PRECISA
+  // entrar, senao cada retorno/reconstrucao redecodifica e a
+  // capa pisca no placeholder; teto de 20MB e 2/3 do cache
+  // mantem o gigante da prancheta fora e o LRU limitado.
+  int admit=job.hi?Math.min(20*1024*1024,CACHE.maxSize()*2/3)
+   :CACHE.maxSize()/3;
+  if(bmp!=null&&bmp.getByteCount()<=admit)
    CACHE.put(job.key,bmp);
   final Bitmap out=bmp;
   MAIN.post(()->{

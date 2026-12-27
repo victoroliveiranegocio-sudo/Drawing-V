@@ -23,14 +23,14 @@ precisam bater com ela (a trava confere).
 |---|---|
 | (raiz) `MainActivity` | Hospeda navegação/chrome, seletores de arquivo/imagem, intents e o botão +. Não contém tela. |
 | `core/` | Infraestrutura comum: `ActionNet` (eventos + lanes de trabalho + governador), `Store` (dados), `Nav`/`Host` (pilha de telas e contrato com as telas), `Motion` (relógio único de animação e janelas), `Theme`/`Ui`/`Icons`/`ButtonColors` (visual), `ImageLoader` (carregador único, incl. hi-res da prancheta), `GlassPopup`/`PopupBackdrop` (janelas flutuantes e blur), `DeviceProfile` (POCO), `PhantomItems`, `VirtualGrid`, `CrashReport`, `Fullscreen`, arquivos/pastas do aparelho. |
-| `home/` | Tela inicial limpa: capa, ondas, foto de perfil, imagem inferior + gradiente regulável. |
+| `home/` | Tela inicial limpa: capa (`CoverFadeView`, alfa real), ondas, foto de perfil, imagem inferior + gradiente regulável. A capa do Perfil reusa `CoverFadeView`. |
 | `folders/` | Pastas, pasta aberta, visualizador, mosaicos de capa e conexões. |
 | `board/` | Pranchetas: canvas (`BoardView`, gestos e hi-res), tela e importação. |
 | `sites/` | Navegador interno (`SitesScreen`), coletor de imagens, seletor de imagens e adblock por site. |
 | `colors/` | Roda de cores/harmonias, mesclas, paletas, material e extração de paleta. |
 | `books/` | Livros (PDF): lista, capas (`PdfCoverCache`), abertura no leitor e leitor interno. |
 | `themes/` | Loja de Temas por página (`ThemeSections`): fontes, velocidades, cores de botões, foto de perfil, imagem inferior, blur das janelas (`PopupBlurSettings`) etc. |
-| `profile/` | Perfil, Estudando agora, estatísticas e aviso de pausa. |
+| `profile/` | Perfil (capa estendida até o fim de Estudando agora, alfa 0 no limite), estatísticas e aviso de pausa. |
 | `backup/` | Exportar/importar (`BackupUtil`, streaming, senha AES-GCM, lê VICTOR CRIA) e a página. |
 | `extras/` | Aulas (com `LessonLauncher`: app externo escolhido), Inspiração e Ajuda. |
 
@@ -61,9 +61,17 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
    janela (véu leve 35%/50%, captura 1/4, regulador padrão 70%),
    atrás/fora nítido, 88% da largura, canto 36dp, rolagem
    interna quando não couber.
-5. **Correção de defeito**: ganha regra nova em `tools/verificar.sh`
+5. **Imagem grande de exibição (1.82)**: capa (Perfil/Inicial),
+   imagem inferior, foto de perfil e prévias delas em Temas vão
+   pelo caminho hi-res do `ImageLoader` (`loadHiResFor`,
+   `DISPLAY_MAX=2560`/`PROFILE_MAX=768`), nunca pelo teto de
+   miniatura (384px no POCO) nem pelo cache em disco
+   recomprimido. Item repetido atualiza TOTAL em todas as
+   páginas onde aparece; a trava reprova pedido grande fora
+   do hi-res nesses lugares.
+6. **Correção de defeito**: ganha regra nova em `tools/verificar.sh`
    impedindo o retorno, na seção da versão que a introduziu.
-6. **Versão**: sobe `tools/versao.txt`, título/entrada do `README.md`,
+7. **Versão**: sobe `tools/versao.txt`, título/entrada do `README.md`,
    snapshot do `LEIA-ME-PARA-OUTRA-IA.md` e o eco final da trava —
    os quatro juntos (a trava confere a consistência).
 

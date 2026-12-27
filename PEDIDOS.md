@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-27, base 1.81/82.
+Ultima sincronizacao: 2026-12-27, base 1.82/83.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -74,9 +74,13 @@ largura, canto 36dp, rolagem interna se nao couber. Regra
 permanente na trava/LEIA-ME/ARQUITETURA: atualizacao de janela
 e TOTAL ou nao e.
 
-### Inicio — pendente
+### Inicio — feito (1.82)
 Tela inicial: capa, foto de perfil, nome e foco, atalhos para as paginas.
-Pedido: (vazio)
+Correcao aplicada na 1.82 (atualizacao TOTAL do pedido do
+Perfil): capa, imagem inferior e foto de perfil em alta
+resolucao pelo caminho hi-res (2560/768px), sem o teto de
+miniatura de 384px do POCO nem cache recomprimido que
+lavavam as tres. Layout/ondas/gradiente intactos.
 
 ### Pastas — pendente
 Grade das pastas com mosaico das miniaturas contidas; + com Nova pasta
@@ -140,18 +144,34 @@ Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
 lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
-### Temas — feito (1.70)
+### Temas — feito (1.82)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
 configuracoes dedicadas a cada pagina.
 Referencia na planilha: 1000070471.jpg.
+Correcao aplicada na 1.82 (TOTAL): previas da imagem
+inferior, do gradiente dela (incl. usando a capa) e da foto
+de perfil em alta resolucao, mesmo pedido/cache da Inicial
+e do Perfil.
 
 ### Backup — pendente
 Exportar total/parcial, importar backup do DRAWING V e do VICTOR CRIA,
 enviar para o Drive, importar pasta.
 Pedido: (vazio)
 
-### Perfil — feito (1.70)
+### Perfil — feito (1.82)
 Pedido executado: escolher em Temas como a foto de perfil aparece
 (formato, tamanho), sombra difusa 50% nas cores do fundo na inicial,
 borda nenhuma ou cor da roda com espessura, na inicial e no perfil.
+Pedido executado na 1.82 ("pode fazer" 2026-12-27, WhatsApp,
+print com linha magenta entre "Estudando agora" e "Tempo de
+estudo", ~62% da altura): capa descendo atras de foto
+redonda/nome/foco/CONTA/ESTUDO ate o fim de "Estudando
+agora", chegando nesse limite com transparencia real
+gradiente (alfa 0 exato, mascara DST_IN, sem veu de cor por
+cima nem corte seco), rolando junto com o conteudo, itens e
+toques intactos e legiveis na frente. Qualidade real da
+capa e da imagem inferior sem teto de miniatura nem
+recompressao (causa: pedidos de 1200-1600px cortados p/
+384px no POCO + cache JPEG 82/RGB_565), aplicado TOTAL:
+Perfil, Inicial e previas em Temas (ver Inicio/Temas).
