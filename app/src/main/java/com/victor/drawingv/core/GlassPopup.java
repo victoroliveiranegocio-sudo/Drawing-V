@@ -19,7 +19,10 @@ import android.widget.*;
  *  nem empurrar a tela. Poucas opcoes/campo/mensagem/progresso
  *  abracam o conteudo (nunca janela gigante vazia). TODA janela do
  *  app passa por aqui via Motion.showDialog/showProgress — atuais
- *  e futuras. Dentro dela NAO ha tiles (1.66, pedido dele):
+ *  e futuras. REGRA PERMANENTE (1.81, ordem dele): atualizacao de
+ *  janela e TOTAL ou nao e - toda janela flutuante de toda pagina
+ *  pelo caminho unico, sem excecao; a trava reprova janela fora.
+ *  Dentro dela NAO ha tiles (1.66, pedido dele):
  *  botoes, opcoes e campos sao so texto, com sombra difusa de
  *  50% abaixo p/ leitura. */
 public final class GlassPopup{
@@ -55,7 +58,11 @@ public final class GlassPopup{
   // Teclado aberto encolhe a janela em vez de empurrar/cortar.
   a.softInputMode=WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
   a.flags&=~WindowManager.LayoutParams.FLAG_DIM_BEHIND;
-  w.setBackgroundDrawable(glass(t,Math.round(POPUP_RADIUS_DP*dens)));
+  // 1.81: fundo da JANELA transparente - o vidro quase opaco
+  // antigo (95%) atras do decor matava qualquer blur visivel.
+  // Quem pinta a janela e o decor: fundo desfocado real do
+  // PopupBackdrop (veu leve) ou, sem captura, a reserva glass().
+  w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
   if(Build.VERSION.SDK_INT>=31)GlassPopup31.apply(w,
    Math.round(200f*Theme.clampPopupBlur(t.popupBlur)/100f));
   View decor=w.getDecorView();

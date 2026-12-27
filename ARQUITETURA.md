@@ -53,6 +53,14 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
 4. **Animação/janela**: durações via `Motion.duration(...)`; diálogo e
    progresso via `Motion.showDialog/showProgress` → `GlassPopup`.
    Nada de AlertDialog cru nem duração fixa fora do Motion.
+   **REGRA PERMANENTE (1.81, ordem dele): atualização de janela é
+   TOTAL ou nao e** — toda janela flutuante de toda página pelo
+   caminho único, sem exceção nem caminho próprio; a trava
+   (`tools/verificar.sh`) reprova Dialog/PopupWindow/bottom
+   sheet/`.show()` fora de `Motion`. Blur visível dentro da
+   janela (véu leve 35%/50%, captura 1/4, regulador padrão 70%),
+   atrás/fora nítido, 88% da largura, canto 36dp, rolagem
+   interna quando não couber.
 5. **Correção de defeito**: ganha regra nova em `tools/verificar.sh`
    impedindo o retorno, na seção da versão que a introduziu.
 6. **Versão**: sobe `tools/versao.txt`, título/entrada do `README.md`,

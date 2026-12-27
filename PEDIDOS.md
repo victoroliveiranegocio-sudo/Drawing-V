@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-27, base 1.80/81.
+Ultima sincronizacao: 2026-12-27, base 1.81/82.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -42,7 +42,7 @@ Ultima sincronizacao: 2026-12-27, base 1.80/81.
 
 ## Paginas
 
-### App inteiro — feito (1.80)
+### App inteiro — feito (1.81)
 Vale para todas as paginas: navegacao e retorno, botao + flutuante,
 fade entre telas, tela toda no POCO M6 Pro, segurar imagem abre opcoes.
 Pedido executado na 1.70: animacoes sincronizadas sem atrasos/falhas,
@@ -60,6 +60,19 @@ nitido, sem veu na tela inteira; funcoes extras que nao cabem
 rolam dentro da janela (mira 64% da altura) ate a ultima, sem
 crescer/empurrar a tela; confirmacao/progresso/campo abracam o
 conteudo. Resto do app intacto.
+Correcao executada na 1.81 (relato dele 2026-12-27: "em nenhuma
+janela de nenhuma pagina houve a modificacao" + "em todas as
+janelas flutuantes de todo o app, cuide para gerar as
+atualizacoes serem totais"): causa - a 1.80 encolheu a largura
+(94%->88%), manteve a altura das opcoes comuns e nao mexeu no
+blur visivel (veu 60%/80% sobre captura borrada ate virar cor
+chapada + vidro opaco atras do decor). Agora, no caminho unico
+de TODAS as janelas de todas as paginas: veu leve (35%/50%),
+captura 1/4, fundo da janela transparente - desfoque do
+regulador (padrao 70%) visivel dentro, atras/fora nitido, 88%
+largura, canto 36dp, rolagem interna se nao couber. Regra
+permanente na trava/LEIA-ME/ARQUITETURA: atualizacao de janela
+e TOTAL ou nao e.
 
 ### Inicio — pendente
 Tela inicial: capa, foto de perfil, nome e foco, atalhos para as paginas.

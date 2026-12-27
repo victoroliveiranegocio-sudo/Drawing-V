@@ -98,8 +98,8 @@ grep -q "fadeAnim.start()" app/src/main/java/com/victor/drawingv/board/BoardView
 # 1.41: janela flutuante desfocada de verdade (blur proprio, sem depender do sistema)
 test -f app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "PopupBackdrop.apply(d,t,side,bh)" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
-grep -q "BACKDROP_TINT_DARK=0x99050607" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
-grep -q "BACKDROP_TINT_LIGHT=0xCCF2F7FC" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+grep -q "BACKDROP_TINT_DARK=0x59050607" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+grep -q "BACKDROP_TINT_LIGHT=0x80F2F7FC" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "behind.draw(sc)" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "boxBlur(tiny,radius)" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "glass(t,Math.round(POPUP_RADIUS_DP" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
@@ -1213,5 +1213,30 @@ grep -q "a.dimAmount=0f" "$GP"
 grep -q "a.flags&=~WindowManager.LayoutParams.FLAG_DIM_BEHIND" "$GP"
 ! grep -q "flags|=.*FLAG_DIM_BEHIND" "$GP" || { echo "veu/dim atras da janela voltou"; exit 1; }
 grep -q "GlassPopup.POPUP_RADIUS_DP" "$PB"
-grep -q "App inteiro — feito (1.80)" PEDIDOS.md
+grep -q "App inteiro — feito (1.81)" PEDIDOS.md
 echo "verificar: OK 1.80"
+
+# 1.81 CORRECAO TOTAL das janelas (relato dele: na 1.80 nenhuma
+# janela de nenhuma pagina mudou). Causa: largura 94%->88% e
+# altura igual nas opcoes comuns, e o blur nao mudou - veu
+# 60%/80% sobre captura borrada ate virar cor chapada + vidro
+# 95% opaco atras do decor escondiam o desfoque. Agora veu leve
+# (35%/50%), captura 1/4 e fundo da janela transparente: o
+# desfoque aparece dentro de TODA janela, atras/fora nitido.
+# REGRA PERMANENTE: atualizacao de janela e TOTAL ou nao e -
+# nenhuma janela fora do caminho unico Motion->GlassPopup.
+grep -q "BACKDROP_TINT_DARK=0x59050607" "$PB" || { echo "veu escuro pesado voltou (esconde o blur)"; exit 1; }
+grep -q "BACKDROP_TINT_LIGHT=0x80F2F7FC" "$PB" || { echo "veu claro pesado voltou (esconde o blur)"; exit 1; }
+! grep -q "0x99050607\|0xCCF2F7FC" "$PB" || { echo "veu antigo da 1.80 voltou"; exit 1; }
+grep -q "SCALE=0.25f" "$PB" || { echo "captura do blur voltou a virar cor chapada"; exit 1; }
+grep -q "w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT))" "$GP" || { echo "vidro opaco atras do decor voltou"; exit 1; }
+# Nenhuma janela fora do caminho unico, em pagina nenhuma:
+if grep -rn --include='*.java' -E "new (Dialog|PopupWindow|BottomSheetDialog|DatePickerDialog|TimePickerDialog)\\(" app/src/main/java | grep -q .; then echo "janela fora do caminho unico (Dialog/PopupWindow proprio)"; exit 1; fi
+if grep -rn --include='*.java' "\\.show()" app/src/main/java | grep -v "core/Motion.java" | grep -v "Toast" | grep -q .; then echo "janela aberta fora do Motion.showDialog/showProgress"; exit 1; fi
+if grep -rn "new AlertDialog.Builder" app/src/main/java | grep -v "Motion.showDialog(new AlertDialog.Builder" | grep -v "AlertDialog.Builder b=new AlertDialog.Builder" | grep -q .; then echo "AlertDialog fora do caminho unico"; exit 1; fi
+if grep -rn "new ProgressDialog" app/src/main/java | grep -vq .; then :; fi
+for f in $(grep -rl "new ProgressDialog" app/src/main/java); do grep -q "Motion.showProgress" "$f" || { echo "progresso fora do caminho unico: $f"; exit 1; }; done
+grep -q "atualizacao de" "$GP" && grep -q "TOTAL ou nao e" "$GP" || { echo "regra permanente da janela total sumiu do GlassPopup"; exit 1; }
+grep -q "TOTAL ou nao e" ARQUITETURA.md || { echo "regra permanente da janela total sumiu da ARQUITETURA"; exit 1; }
+grep -q "TOTAL ou nao e" LEIA-ME-PARA-OUTRA-IA.md || { echo "regra permanente da janela total sumiu do LEIA-ME"; exit 1; }
+echo "verificar: OK 1.81"

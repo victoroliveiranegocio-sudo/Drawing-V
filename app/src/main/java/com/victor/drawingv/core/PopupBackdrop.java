@@ -17,9 +17,14 @@ import android.view.View;
  *  claro ou escuro, ja no primeiro quadro. O blur do sistema continua
  *  ligado por cima quando o aparelho permite. */
 final class PopupBackdrop{
- static final int BACKDROP_TINT_DARK=0x99050607;  // veu escuro 60% (vidro fosco)
- static final int BACKDROP_TINT_LIGHT=0xCCF2F7FC; // veu claro 80% (vidro fosco)
- private static final float SCALE=0.08f;          // captura 1/12,5
+ // 1.81: veu LEVE (escuro 35%, claro 50%). O veu antigo (60%/80%)
+ // sobre captura borrada ate virar cor chapada escondia o desfoque:
+ // a 1.80 nao mudou nada visivel em janela nenhuma (relato dele).
+ // Agora o fundo desfocado aparece de verdade dentro da janela,
+ // com texto legivel pela sombra difusa de 50%.
+ static final int BACKDROP_TINT_DARK=0x59050607;  // veu escuro 35%
+ static final int BACKDROP_TINT_LIGHT=0x80F2F7FC; // veu claro 50%
+ private static final float SCALE=0.25f;          // captura 1/4 (1.81)
  private static final int MAX_SIDE=720;           // teto de memoria
  private PopupBackdrop(){}
 
@@ -64,11 +69,15 @@ final class PopupBackdrop{
    // captura ja nasce reduzida (1/12,5), entao o custo continua baixo
    // e o desfoque e individual: cada janela borra o fundo real dela.
    float f=blur/100f;
-   int tw=Math.max(8,Math.min(160,Math.round(cw/(1f+3f*f))));
-   int th=Math.max(8,Math.min(160,Math.round(ch/(1f+3f*f))));
+   // 1.81: copia maior (captura 1/4) p/ o desfoque ser VISIVEL
+   // como vidro fosco com as formas/cores reais atras, nao uma
+   // cor media chapada. 0%=nitido, 70% (padrao)=fosco forte,
+   // 100%=maximo; a intensidade continua mandando em tudo.
+   int tw=Math.max(8,Math.min(320,Math.round(cw/(1f+3f*f))));
+   int th=Math.max(8,Math.min(320,Math.round(ch/(1f+3f*f))));
    Bitmap tiny=Bitmap.createScaledBitmap(crop,tw,th,true);
    crop.recycle();
-   int passes=Math.round(f*6f),radius=1+Math.round(f*5f);
+   int passes=Math.round(f*5f),radius=1+Math.round(f*4f);
    for(int i=0;i<passes;i++)tiny=boxBlur(tiny,radius);
    // Composicao final: fundo desfocado + veu do tema + cantos.
    int fw=Math.min(MAX_SIDE,width),fh=Math.max(2,Math.round(height*(fw/(float)width)));

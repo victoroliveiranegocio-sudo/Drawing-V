@@ -1,12 +1,24 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **1.80 / versionCode 81** (27/12/2026).
+Snapshot completo do app em **1.81 / versionCode 82** (27/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 1.79:
+Mudanças desde o snapshot 1.80:
+- **1.81**: correção TOTAL das janelas (relato dele: na 1.80
+  nenhuma janela de nenhuma página mudou — verdade: largura
+  94%→88%, altura igual nas opções comuns e blur escondido por
+  véu 60%/80% sobre captura borrada até virar cor chapada +
+  vidro 95% opaco atrás do decor). Agora véu leve (escuro 35%,
+  claro 50%), captura 1/4, fundo da janela transparente: o
+  desfoque do regulador (padrão 70%) aparece dentro de TODA
+  janela, atrás/fora nítido. **REGRA PERMANENTE: atualização de
+  janela é TOTAL ou nao e** — toda janela flutuante de toda
+  página pelo caminho único Motion→GlassPopup, sem exceção; a
+  trava reprova Dialog/PopupWindow/bottom sheet/.show() fora.
+Mudanças 1.80:
 - **1.80**: janelas flutuantes no formato da referência dele:
   88% da largura, canto 36dp, opções que não cabem miram
   janela de 64% da altura com rolagem interna da grade 3
@@ -106,7 +118,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 1.80, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 1.81, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -161,11 +173,11 @@ export JAVA_HOME=/caminho/jdk-17          # se javac não estiver no PATH
 export ANDROID_HOME=/caminho/android-sdk  # se não estiver num local comum
 bash tools/verificar.sh                   # trava anti-regressão (obrigatória)
 bash tools/build-apk.sh                   # versao de tools/versao.txt, chave debug
-bash tools/build-apk.sh 81 1.80 /tmp/DrawingV-1.80.apk
+bash tools/build-apk.sh 82 1.81 /tmp/DrawingV-1.81.apk
 # release (chave do dono, via ambiente — nunca grave senha em arquivo):
 DRAWINGV_KEYSTORE=/seguro/chave.keystore DRAWINGV_KEY_ALIAS=... \
 DRAWINGV_KEYSTORE_PASSWORD=... DRAWINGV_KEY_PASSWORD=... \
-  bash tools/build-apk.sh 81 1.80
+  bash tools/build-apk.sh 82 1.81
 ```
 
 Os PNGs do icone launcher nao sao arquivos do repositorio: viajam em
@@ -215,7 +227,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→1.80 (causas e correções)
+README.md                  histórico completo 1.0→1.81 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```
