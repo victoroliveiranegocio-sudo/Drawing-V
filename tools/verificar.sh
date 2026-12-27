@@ -1068,3 +1068,13 @@ grep -q "if(!job.hi){bmp=readDisk" "$IL"
 grep -q "!job.hi&&job.wanted<=900" "$IL"
 grep -q "createScaledBitmap" app/src/main/java/com/victor/drawingv/core/Ui.java
 echo "verificar: OK 1.73"
+
+# 1.74 prancheta sem piscar no zoom: bitmap mostrado em referencia
+# forte, upgrade so com gesto assentado, troca atomica p/ maior
+grep -q "LinkedHashMap<String,Bitmap> shown" "$BV"
+grep -q "void upgradeVisible()" "$BV"
+grep -q "postDelayed(settleRun,220)" "$BV"
+grep -q "scheduleUpgrade();}}" "$BV"
+grep -q "carried.addAll(o.waiters)" "$IL"
+grep -q "bmp.getByteCount()<=CACHE.maxSize()/3" "$IL"
+echo "verificar: OK 1.74"

@@ -109,6 +109,18 @@ public final class ImageLoader{
   if(hit!=null){done.accept(hit);return;}
   synchronized(PENDING){
    Request r=PENDING.get(k);
+   if(r==null&&hi){
+    // 1.74: pedido hi-res novo da mesma imagem substitui o pendente
+    // menor (faixa velha do zoom nao fica na fila decodificando a
+    // toa) e reaproveita um pendente maior se ja houver.
+    List<Waiter> carried=new ArrayList<>();
+    Iterator<Request> it=PENDING.values().iterator();
+    while(it.hasNext()){Request o=it.next();
+     if(o.hi&&o.path.equals(path)){
+      if(o.wanted>=wanted){r=o;break;}
+      carried.addAll(o.waiters);it.remove();}}
+    if(r==null){r=new Request(k,path,wanted,nextSeq++,hi);
+     r.waiters.addAll(carried);PENDING.put(k,r);}}
    if(r==null){r=new Request(k,path,wanted,nextSeq++,hi);PENDING.put(k,r);}
    r.waiters.add(new Waiter(done,target));}
   pump();}
@@ -167,7 +179,11 @@ public final class ImageLoader{
    if(!job.hi){bmp=readDisk(job.key);if(bmp!=null)fromDisk=true;}
    if(bmp==null)bmp=Ui.load(job.path,job.wanted);
   }catch(Throwable ignored){}
-  if(bmp!=null)CACHE.put(job.key,bmp);
+  // bitmap gigante (prancheta) nao entra no LRU compartilhado:
+  // expulsava todas as miniaturas/vizinhas (piscar da 1.73); quem
+  // segura ele e a propria prancheta, com referencia forte.
+  if(bmp!=null&&bmp.getByteCount()<=CACHE.maxSize()/3)
+   CACHE.put(job.key,bmp);
   final Bitmap out=bmp;
   MAIN.post(()->{
    synchronized(PENDING){active=Math.max(0,active-1);}

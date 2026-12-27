@@ -32,6 +32,20 @@ public class BoardView extends View{
  final List<float[]> pos=new ArrayList<>(); // x,y,w,h(0=proporcional)
  final Map<String,Float> aspects=new HashMap<>(); // path -> h/w
  final Set<String> loading=new HashSet<>();
+ // 1.74: bitmap JA MOSTRADO de cada imagem, referencia forte fora
+ // do LRU compartilhado. Na 1.73 o zoom trocava de faixa a cada
+ // movimento, disparava decode novo e o cache (com bitmaps de
+ // 2048-3200px) expulsava a imagem vizinha: ela sumia p/
+ // placeholder e voltava quando o decode chegava = piscar.
+ // Agora, como numa galeria: o que ja esta na tela NUNCA some;
+ // a resolucao so sobe em segundo plano, com o gesto assentado,
+ // e a troca e atomica (so entra bitmap maior que o atual).
+ final LinkedHashMap<String,Bitmap> shown=
+  new LinkedHashMap<>(16,0.75f,true);
+ final Map<String,Integer> shownBucket=new HashMap<>();
+ final Map<String,Object[]> visibleNeed=new HashMap<>(); // chave->{path,bucket}
+ final Handler settleHandler=new Handler(Looper.getMainLooper());
+ final Runnable settleRun=()->upgradeVisible();
  float panX=0,panY=0,zoom=1,fade=0f;
  int selected=-1;boolean connectMode=false;int connectFirst=-1;
  String connectFirstId=null; // id acompanha o item em remover/camada
@@ -155,30 +169,75 @@ public class BoardView extends View{
  // original; so o que esta visivel decodifica, e o cache LRU por
  // bytes segura o teto de memoria (prancheta de 800 nao estoura).
  static final int[] BUCKETS={512,1024,1536,2048,2560,3200};
+ int bucketFor(float need){
+  for(int bk:BUCKETS)if(need*1.1f<=bk)return bk;
+  return BUCKETS[BUCKETS.length-1];}
+ boolean interacting(){
+  return pinching||dragMode!=0||inertia!=null;}
+ /** Agenda a subida de resolucao p/ quando o gesto assentar:
+  *  durante pinca/arrasto/redimensionar/inercia nenhum decode
+  *  novo entra (era a fila de faixas velhas que piscava). */
+ void scheduleUpgrade(){
+  settleHandler.removeCallbacks(settleRun);
+  settleHandler.postDelayed(settleRun,220);}
+ void upgradeVisible(){
+  if(interacting()){scheduleUpgrade();return;}
+  for(Map.Entry<String,Object[]> en:
+      new ArrayList<>(visibleNeed.entrySet())){
+   String key=en.getKey();String path=(String)en.getValue()[0];
+   int want=(Integer)en.getValue()[1];
+   int have=shownBucket.getOrDefault(key,0);
+   if(want<=have||loading.contains(key))continue;
+   requestHiRes(key,path,want);}
+  trimShown();}
+ void requestHiRes(final String key,final String path,int bucket){
+  if(!loading.add(key))return;
+  ImageLoader.loadHiResFor(this,path,bucket,dec->{
+   loading.remove(key);
+   if(dec!=null){
+    Bitmap cur=shown.get(key);
+    // troca atomica e so p/ maior: nunca volta p/ menor/placeholder
+    if(cur==null||Math.max(dec.getWidth(),dec.getHeight())
+        >=Math.max(cur.getWidth(),cur.getHeight())){
+     shown.put(key,dec);shownBucket.put(key,bucket);
+     aspects.put(key,(float)dec.getHeight()
+      /Math.max(1,dec.getWidth()));}
+    trimShown();}
+   invalidate();});}
+ /** Memoria: segura o visivel; fora da tela sai do mais velho
+  *  quando passa do orcamento (prancheta de 800 nao estoura). */
+ void trimShown(){
+  long budget=Math.max(48L*1024*1024,
+   Math.min(160L*1024*1024,ActionNet.bitmapBudgetBytes()/2));
+  long total=0;for(Bitmap b:shown.values())total+=b.getByteCount();
+  if(total<=budget)return;
+  Iterator<Map.Entry<String,Bitmap>> it=shown.entrySet().iterator();
+  while(it.hasNext()&&total>budget){
+   Map.Entry<String,Bitmap> en=it.next();
+   if(visibleNeed.containsKey(en.getKey()))continue;
+   total-=en.getValue().getByteCount();
+   shownBucket.remove(en.getKey());it.remove();}}
  Bitmap thumb(int i){
   String path=imgs.get(i);
-  String stamp=stamp(path);
+  String key=path+"@"+stamp(path);
   float need=Math.max(finite(pos.get(i)[2],320),itemH(i))
    *finite(zoom,1);
-  int bucket=BUCKETS[BUCKETS.length-1];
-  for(int bk:BUCKETS)if(need<=bk){bucket=bk;break;}
-  String key=path+"@"+stamp+"@"+bucket;
-  Bitmap b=ImageLoader.cachedHiRes(path,bucket);
-  if(b!=null){aspects.put(path+"@"+stamp,
-   (float)b.getHeight()/Math.max(1,b.getWidth()));return b;}
-  // reaproveita o MAIOR tamanho ja decodificado enquanto o certo
-  // nao vem (nunca o menor: era o que mostrava pixelado no zoom);
-  // maior que o pedido ja serve e dispensa decode novo
+  int bucket=bucketFor(need);
+  visibleNeed.put(key,new Object[]{path,bucket});
+  Bitmap cur=shown.get(key); // toque no LRU proprio: visivel fica
+  if(cur!=null){
+   if(bucket>shownBucket.getOrDefault(key,0))scheduleUpgrade();
+   return cur;}
+  // primeira vez nesta sessao: adota o maior ja decodificado
   for(int j=BUCKETS.length-1;j>=0;j--){
    Bitmap o=ImageLoader.cachedHiRes(path,BUCKETS[j]);
-   if(o!=null){b=o;if(BUCKETS[j]>bucket)return b;break;}}
-  if(loading.add(key)){
-   ImageLoader.loadHiResFor(this,path,bucket,dec->{
-    loading.remove(key);
-    if(dec!=null)aspects.put(path+"@"+stamp,
-     (float)dec.getHeight()/Math.max(1,dec.getWidth()));
-    invalidate();});}
-  return b;}
+   if(o!=null){shown.put(key,o);shownBucket.put(key,BUCKETS[j]);
+    aspects.put(key,(float)o.getHeight()/Math.max(1,o.getWidth()));
+    if(bucket>BUCKETS[j])scheduleUpgrade();
+    return o;}}
+  // nunca mostrada: placeholder so ate o primeiro decode
+  requestHiRes(key,path,bucket);
+  return null;}
  protected void onDraw(Canvas cv){
   cv.drawColor(h.theme().bg());
   if(imgs.isEmpty()){
@@ -193,6 +252,7 @@ public class BoardView extends View{
   float vx0=-panX/zoom-80,vy0=-panY/zoom-80;
   float vx1=(getWidth()-panX)/zoom+80,vy1=(getHeight()-panY)/zoom+80;
   bmpPaint.setAlpha((int)(255*fade));
+  visibleNeed.clear(); // so o visivel deste quadro fica protegido
   // conexoes (arvore de ideias) entre centros, atras das imagens
   linePaint.setColor(h.theme().accent);linePaint.setStrokeWidth(3f/zoom);
   linePaint.setAlpha((int)(170*fade));
@@ -292,7 +352,8 @@ public class BoardView extends View{
    postInvalidateOnAnimation();});
   inertia.addListener(new android.animation.AnimatorListenerAdapter(){
    public void onAnimationEnd(android.animation.Animator a){
-    if(item>=0)persistItem(item);else persistCam();}});
+    if(item>=0)persistItem(item);else persistCam();
+    scheduleUpgrade();}});
   inertia.start();}
  /** ⌖ volta zoom/posicao ao normal, animado no relogio do app. */
  public void resetView(){
@@ -331,7 +392,8 @@ public class BoardView extends View{
   if(ow>0&&oh>0&&(w!=ow||hgt!=oh)){panX+=(w-ow)/2f;panY+=(hgt-oh)/2f;persistCam();}}
  protected void onDetachedFromWindow(){
   super.onDetachedFromWindow();
-  holdHandler.removeCallbacks(holdRun);cancelInertia();
+  holdHandler.removeCallbacks(holdRun);
+  settleHandler.removeCallbacks(settleRun);cancelInertia();
   if(fadeAnim!=null){fadeAnim.cancel();fadeAnim=null;fade=1f;}
   if(velocity!=null){velocity.recycle();velocity=null;}
   persistCam();}
@@ -381,7 +443,7 @@ public class BoardView extends View{
       pinchSpan=(float)Math.hypot(e.getX(i1)-e.getX(i0),e.getY(i1)-e.getY(i0));}
      return true;}
     if(pinching){
-     pinching=false;dragMode=0;moved=true; // dedo restante nao vira toque
+     pinching=false;dragMode=0;moved=true;scheduleUpgrade();
      float vx=0,vy=0;
      if(action!=MotionEvent.ACTION_CANCEL){
       velocity.computeCurrentVelocity(1000);
