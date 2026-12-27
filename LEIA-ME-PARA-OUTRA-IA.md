@@ -1,12 +1,25 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **1.83 / versionCode 84** (27/12/2026).
+Snapshot completo do app em **1.84 / versionCode 85** (27/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 1.82:
+Mudanças desde o snapshot 1.83:
+- **1.84**: Estudando agora saiu do Perfil/ESTUDO e mora na
+  página de Pranchetas, ACIMA das miniaturas
+  (`board/StudyingNow`): até 6 estudos, sem molduras e sem
+  tiles — só o nome (preto no claro, branco no escuro) e a
+  cor da prioridade (vermelho alta, amarelo média, verde
+  baixa), contadores, Ordenar por prioridade, setas ↑ ↓,
+  toque edita/exclui, Adicionar. **Não volte** o item p/ o
+  Perfil nem p/ as Estatísticas (remoção TOTAL); capa do
+  Perfil mantém ~62% medido no fim de Tempo de estudo.
+  Mesma chave/formato `studying` ("nome — alta"): migração e
+  backup antigo/novo sem perda; mais de 6 existentes são
+  preservados, limite só p/ novos.
+Mudanças 1.83:
 - **1.83**: identidades visuais claro/escuro das imagens dele
   (`core/ThemeIdentity` + assets/fundo-claro.jpg.b64/fundo-escuro.jpg.b64):
   claro branco/rosa e azul pastel, textos PRETOS; escuro roxo
@@ -146,7 +159,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 1.83, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 1.84, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -201,11 +214,11 @@ export JAVA_HOME=/caminho/jdk-17          # se javac não estiver no PATH
 export ANDROID_HOME=/caminho/android-sdk  # se não estiver num local comum
 bash tools/verificar.sh                   # trava anti-regressão (obrigatória)
 bash tools/build-apk.sh                   # versao de tools/versao.txt, chave debug
-bash tools/build-apk.sh 84 1.83 /tmp/DrawingV-1.83.apk
+bash tools/build-apk.sh 85 1.84 /tmp/DrawingV-1.84.apk
 # release (chave do dono, via ambiente — nunca grave senha em arquivo):
 DRAWINGV_KEYSTORE=/seguro/chave.keystore DRAWINGV_KEY_ALIAS=... \
 DRAWINGV_KEYSTORE_PASSWORD=... DRAWINGV_KEY_PASSWORD=... \
-  bash tools/build-apk.sh 84 1.83
+  bash tools/build-apk.sh 85 1.84
 ```
 
 Os PNGs do icone launcher nao sao arquivos do repositorio: viajam em
@@ -240,14 +253,14 @@ app/src/main/java/com/victor/drawingv/
   home/      inicial limpa: capa, ondas, foto de perfil, imagem inferior
              + gradiente regulável (LowerGradientConfig)
   folders/   Pastas, pasta aberta, visualizador, mosaicos/conexões
-  board/     Pranchetas (canvas até 800 imagens, gestos 1/2 dedos, pinça)
+  board/     Pranchetas (Estudando agora acima das miniaturas; canvas até 800 imagens, gestos 1/2 dedos, pinça)
   sites/     navegador interno, coletor de imagens, download em lote,
              retorno exato de rolagem/URL, adblock por site
   colors/    roda de cores, harmonias, mesclas, paletas, material
   books/     Livros (PDFs), capas PdfRenderer, leitor Xiaomi/interno
   themes/    Loja de Temas organizada por página, fontes, velocidades,
              cores dos botões, foto de perfil, imagem inferior…
-  profile/   Perfil, Estudando agora, tempo de estudo, aviso de pausa
+  profile/   Perfil, tempo de estudo, estatísticas, aviso de pausa
   backup/    exportar/importar (streaming, senha AES-GCM), ler VICTOR CRIA
   extras/    Aulas, Inspiração, Ajuda
 app/src/main/res/          animações de janela por duração, ícones launcher,
@@ -255,7 +268,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→1.83 (causas e correções)
+README.md                  histórico completo 1.0→1.84 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```

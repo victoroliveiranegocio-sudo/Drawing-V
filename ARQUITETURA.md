@@ -25,12 +25,12 @@ precisam bater com ela (a trava confere).
 | `core/` | Infraestrutura comum: `ActionNet` (eventos + lanes de trabalho + governador), `Store` (dados), `Nav`/`Host` (pilha de telas e contrato com as telas), `Motion` (relógio único de animação e janelas), `Theme`/`ThemeIdentity`/`Ui`/`Icons`/`ButtonColors` (visual: identidades claro pastel/escuro roxo 1.83, fundos embutidos em assets), `ImageLoader` (carregador único, incl. hi-res da prancheta), `GlassPopup`/`PopupBackdrop` (janelas flutuantes e blur), `DeviceProfile` (POCO), `PhantomItems`, `VirtualGrid`, `CrashReport`, `Fullscreen`, arquivos/pastas do aparelho. |
 | `home/` | Tela inicial limpa: capa (`CoverFadeView`, alfa real), ondas, foto de perfil, imagem inferior + gradiente regulável. A capa do Perfil reusa `CoverFadeView`. |
 | `folders/` | Pastas, pasta aberta, visualizador, mosaicos de capa e conexões. |
-| `board/` | Pranchetas: canvas (`BoardView`, gestos e hi-res), tela e importação. |
+| `board/` | Pranchetas: Estudando agora acima das miniaturas (`StudyingNow`, até 6, cor da prioridade, setas; saiu do Perfil na 1.84), canvas (`BoardView`, gestos e hi-res), tela e importação. |
 | `sites/` | Navegador interno (`SitesScreen`), coletor de imagens, seletor de imagens e adblock por site. |
 | `colors/` | Roda de cores/harmonias, mesclas, paletas, material e extração de paleta. |
 | `books/` | Livros (PDF): lista, capas (`PdfCoverCache`), abertura no leitor e leitor interno. |
 | `themes/` | Loja de Temas por página (`ThemeSections`): fontes, velocidades, cores de botões, foto de perfil, imagem inferior, blur das janelas (`PopupBlurSettings`) etc. |
-| `profile/` | Perfil (capa estendida até o fim de Estudando agora, alfa 0 no limite), estatísticas e aviso de pausa. |
+| `profile/` | Perfil (capa estendida até ~62%, fim de Tempo de estudo, alfa 0 no limite), estatísticas e aviso de pausa. |
 | `backup/` | Exportar/importar (`BackupUtil`, streaming, senha AES-GCM, lê VICTOR CRIA) e a página. |
 | `extras/` | Aulas (com `LessonLauncher`: app externo escolhido), Inspiração e Ajuda. |
 
@@ -103,3 +103,10 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
   (bitmap mostrado em referência forte, upgrade com gesto assentado).
 - `backup/BackupUtil.java`: formatos antigos e do VICTOR CRIA precisam
   continuar legíveis; tetos anti zip-bomb/traversal são intencionais.
+
+7. **Estudando agora (1.84)**: mora em Pranchetas acima das
+   miniaturas (`board/StudyingNow`), até 6, sem moldura/tile,
+   nome + cor da prioridade (vermelho/amarelo/verde), setas,
+   ordenar por prioridade. Removido TOTAL do Perfil e das
+   Estatísticas; mesma chave `studying` (migração/backup sem
+   perda, >6 existentes preservados).

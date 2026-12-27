@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-27, base 1.83/84.
+Ultima sincronizacao: 2026-12-27, base 1.84/85.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -96,10 +96,18 @@ Imagem em tela cheia: zoom, arrastar, deslizar entre imagens, Opcoes
 da imagem no +.
 Pedido: (vazio)
 
-### Pranchetas — pendente
+### Pranchetas — feito (1.84)
 Lista das pranchetas; + com Nova prancheta e Importar imagens. Le
 pranchetas do VICTOR CRIA.
-Pedido: (vazio)
+Pedido executado na 1.84 ("pode fazer" 2026-12-27, WhatsApp,
+print do Victor Cria): Estudando agora saiu do Perfil/ESTUDO e
+veio p/ esta pagina, ACIMA das miniaturas. Ate 6 estudos como
+no print MAS sem molduras e sem tiles: so nome (preto claro/
+branco escuro) e cor da prioridade (vermelho alta, amarelo
+media, verde baixa), contadores, Ordenar por prioridade,
+setas p/ organizar a ordem, toque edita/exclui, Adicionar.
+Mesma chave studying: atuais/backup antigo migram sem perda
+p/ o lugar novo; mais de 6 preservados, limite so p/ novos.
 
 ### Prancheta aberta — pendente
 Canvas da prancheta: mover e redimensionar imagens, conexoes, camera
@@ -169,7 +177,7 @@ Exportar total/parcial, importar backup do DRAWING V e do VICTOR CRIA,
 enviar para o Drive, importar pasta.
 Pedido: (vazio)
 
-### Perfil — feito (1.82)
+### Perfil — feito (1.84)
 Pedido executado: escolher em Temas como a foto de perfil aparece
 (formato, tamanho), sombra difusa 50% nas cores do fundo na inicial,
 borda nenhuma ou cor da roda com espessura, na inicial e no perfil.
@@ -185,3 +193,9 @@ capa e da imagem inferior sem teto de miniatura nem
 recompressao (causa: pedidos de 1200-1600px cortados p/
 384px no POCO + cache JPEG 82/RGB_565), aplicado TOTAL:
 Perfil, Inicial e previas em Temas (ver Inicio/Temas).
+
+Pedido executado na 1.84: Estudando agora removido do Perfil
+em todos os caminhos (tile de ESTUDO, janela e bloco das
+Estatisticas; Ajuda atualizada) e movido p/ Pranchetas (ver
+Pranchetas). Capa mantem ~62% medido no fim de Tempo de
+estudo; resto do Perfil intacto.

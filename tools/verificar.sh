@@ -776,14 +776,12 @@ echo "verificar: OK 1.59"
 # 1.60: prioridade por BOTAO de nivel (Sem/Baixa/Media/Alta, sem
 # digitar sufixo) + janela flutuante que abraca o conteudo e cabe
 # na tela (fundo sem altura minima, teto pos-layout, teclado)
-PR=app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
-grep -q "LEVEL_LABEL={\"Sem\",\"Baixa\",\"Média\",\"Alta\"}" "$PR"
-grep -q "studyForm(h,\"Adicionar\"" "$PR"
-grep -q "studyItem(txt,lv)" "$PR"
-grep -q "\"Prioridade baixa\"" "$PR"
-grep -q "\"Sem prioridade\"" "$PR"
-! grep -q "Ex.: mãos — alta" "$PR" || { echo "prioridade digitada no nome voltou"; exit 1; }
-grep -q "prioridade baixa" app/src/main/java/com/victor/drawingv/profile/StudyStatsScreen.java
+SN=app/src/main/java/com/victor/drawingv/board/StudyingNow.java
+grep -q "LEVEL_LABEL={\"Sem\",\"Baixa\",\"Média\",\"Alta\"}" "$SN"
+grep -q "studyForm(h,\"Adicionar estudo\"" "$SN"
+grep -q "studyItem(txt,lv)" "$SN"
+grep -q "\"Sem prioridade\"" "$SN"
+! grep -q "Ex.: mãos — alta" "$SN" || { echo "prioridade digitada no nome voltou"; exit 1; }
 GP=app/src/main/java/com/victor/drawingv/core/GlassPopup.java
 PB=app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "POPUP_FORM_MAX_DP=560" "$GP"
@@ -1260,7 +1258,7 @@ grep -q "COVER_END_SCREEN_FRACTION=0.62f" "$PR" || { echo "capa do Perfil sem o 
 grep -q "COVER_FADE_START=0.48f" "$PR" || { echo "capa do Perfil sem esmaecimento gradativo ate o limite"; exit 1; }
 grep -q "new CoverFadeView(c)" "$PR" || { echo "capa do Perfil fora da vista de alfa real"; exit 1; }
 grep -q "cover.setFadeStart(COVER_FADE_START)" "$PR" || { echo "capa do Perfil sem fade configurado"; exit 1; }
-grep -q "studyingTile.addOnLayoutChangeListener" "$PR" || { echo "limite da capa nao mede o fim real de Estudando agora"; exit 1; }
+grep -q "studyAnchorTile.addOnLayoutChangeListener" "$PR" || { echo "limite da capa nao mede o fim real de Tempo de estudo (1.84)"; exit 1; }
 grep -q "stack.addView(col" "$PR" || { echo "conteudo do Perfil nao esta na frente da capa"; exit 1; }
 grep -q "return Ui.scroll(c,stack)" "$PR" || { echo "capa do Perfil fora da rolagem (fixa atras)"; exit 1; }
 ! grep -q "GradientDrawable" "$PR" || { echo "veu de cor sobre a capa do Perfil voltou"; exit 1; }
@@ -1286,7 +1284,7 @@ done
 ! grep -q "ImageLoader.load(cur,1200" app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java || { echo "previa da inferior voltou p/ miniatura"; exit 1; }
 ! grep -q "ImageLoader.load(path,1200" app/src/main/java/com/victor/drawingv/themes/LowerGradientSettings.java || { echo "previa do gradiente voltou p/ miniatura"; exit 1; }
 ! grep -q 'ImageLoader.load(st.s("profile",""),500' app/src/main/java/com/victor/drawingv/themes/ProfilePhotoSettings.java || { echo "previa da foto voltou p/ miniatura"; exit 1; }
-grep -q "Perfil — feito (1.82)" PEDIDOS.md || { echo "PEDIDOS sem Perfil feito 1.82"; exit 1; }
+grep -q "Pedido executado na 1.82" PEDIDOS.md || { echo "PEDIDOS sem historico Perfil 1.82"; exit 1; }
 grep -q "Inicio — feito (1.82)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.82 (TOTAL)"; exit 1; }
 echo "verificar: OK 1.82"
 
@@ -1315,3 +1313,37 @@ grep -q "Escuro (roxo profundo)" app/src/main/java/com/victor/drawingv/themes/Th
 grep -q "Temas — feito (1.83)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
 grep -q "App inteiro — feito (1.83)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.83 (TOTAL)"; exit 1; }
 echo "verificar: OK 1.83"
+
+# 1.84 Estudando agora em Pranchetas ACIMA das miniaturas
+# (print dele, sem molduras/tiles: so nome + cor da prioridade
+# vermelho alta/amarelo media/verde baixa), ate 6, setas,
+# contadores, ordenar por prioridade, toque edita/exclui.
+# Remocao TOTAL do Perfil/ESTUDO e das Estatisticas; mesma
+# chave studying (migracao/backup sem perda, >6 preservados).
+SN=app/src/main/java/com/victor/drawingv/board/StudyingNow.java
+BS=app/src/main/java/com/victor/drawingv/board/BoardScreen.java
+PR=app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
+SS2=app/src/main/java/com/victor/drawingv/profile/StudyStatsScreen.java
+test -f "$SN" || { echo "StudyingNow sumiu"; exit 1; }
+grep -q "col.addView(StudyingNow.build(h))" "$BS" || { echo "Estudando agora fora de Pranchetas"; exit 1; }
+awk '/StudyingNow.build/{a=NR} /Ui.grid\(c,col,tiles/{b=NR} END{exit !(a&&b&&a<b)}' "$BS" || { echo "Estudando agora nao esta ACIMA das miniaturas"; exit 1; }
+grep -q "MAX_STUDIES=6" "$SN" || { echo "limite de 6 estudos sumiu"; exit 1; }
+grep -q "COLOR_ALTA=0xFFE53935" "$SN" || { echo "vermelho da prioridade alta sumiu"; exit 1; }
+grep -q "COLOR_MEDIA_DARK=0xFFFFC400" "$SN" || { echo "amarelo da prioridade media sumiu"; exit 1; }
+grep -q "COLOR_BAIXA_DARK=0xFF35D07F" "$SN" || { echo "verde da prioridade baixa sumiu"; exit 1; }
+grep -q '"↑"' "$SN" && grep -q '"↓"' "$SN" || { echo "setas de reordenar sumiram"; exit 1; }
+grep -q "Ordenar por prioridade" "$SN" || { echo "ordenar por prioridade sumiu"; exit 1; }
+grep -q "＋ Adicionar" "$SN" || { echo "Adicionar sumiu"; exit 1; }
+grep -q "Excluir estudo?" "$SN" || { echo "excluir estudo sumiu"; exit 1; }
+grep -q 'st.list("studying")' "$SN" || { echo "chave studying mudou (migracao/backup quebram)"; exit 1; }
+grep -q 'root.put("studying"' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "backup novo sem studying"; exit 1; }
+grep -q '"studying","palette"' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "backup antigo sem restaurar studying"; exit 1; }
+# sem moldura/tile/fundo atras do estudo ou dos botoes dele
+if grep -q -E "GradientDrawable|setBackgroundResource|menuTile|Ui\.glass|Ui\.pill" "$SN"; then echo "tile/moldura voltou no Estudando agora"; exit 1; fi
+# remocao TOTAL do lugar antigo, sem residuo
+if grep -q -E '"Estudando agora"|studying\(h\)|studyForm|list\("studying"\)' "$PR"; then echo "Estudando agora voltou ao Perfil"; exit 1; fi
+if grep -q -E '"Estudando agora"|list\("studying"\)' "$SS2"; then echo "Estudando agora voltou as Estatisticas"; exit 1; fi
+grep -q "Acima das miniaturas fica Estudando agora" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "Ajuda de Pranchetas sem Estudando agora"; exit 1; }
+grep -q "Pranchetas — feito (1.84)" PEDIDOS.md || { echo "PEDIDOS sem Pranchetas feito 1.84"; exit 1; }
+grep -q "Perfil — feito (1.84)" PEDIDOS.md || { echo "PEDIDOS sem Perfil feito 1.84 (remocao TOTAL)"; exit 1; }
+echo "verificar: OK 1.84"

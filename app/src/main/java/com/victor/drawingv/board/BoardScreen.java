@@ -12,6 +12,9 @@ public class BoardScreen{
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
   LinearLayout col=Ui.col(c);col.addView(Ui.text(c,t,"Pranchetas",28,true));
   col.addView(Ui.sub(c,t,"Toque para abrir · segure para renomear ou excluir"));
+  // 1.84: Estudando agora mora aqui, ACIMA das miniaturas
+  // das pranchetas (saiu do Perfil/ESTUDO).
+  col.addView(StudyingNow.build(h));
   PhantomItems.cleanBoards(st,false);
   List<String> boards=st.list("boards");
   // Sem gerar prancheta vazia so por abrir a lista (1.66).

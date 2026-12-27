@@ -4,7 +4,8 @@ import com.victor.drawingv.core.*;import java.text.*;import java.util.*;
 /** Estatisticas de estudo (1.38), tela nova pelo + do Perfil,
  *  retorno por gesto. Le o que o app ja guarda: tempo por
  *  prancheta (boardtime:<nome> e boardtime:<nome>:<dia>, gravado
- *  pela prancheta), estudando agora e lembrete de pausa. */
+ *  pela prancheta) e lembrete de pausa. Estudando agora mora
+ *  em Pranchetas desde a 1.84 (sem residuo aqui). */
 public final class StudyStatsScreen{
  private StudyStatsScreen(){}
  public static void open(Host h){
@@ -61,19 +62,7 @@ public final class StudyStatsScreen{
    try{label=labelFmt.format(df.parse(day));}catch(Exception ignored){}
    col.addView(Ui.sub(c,t,label+(day.equals(today)?" (hoje)":"")
     +": "+fmt(secs)));}
-  // Estudando agora + pausa.
-  List<String> studying=st.list("studying");
-  int high=0,medium=0,low=0;
-  for(String s:studying){
-   if(s.endsWith("— alta"))high++;
-   else if(s.endsWith("— média"))medium++;
-   else if(s.endsWith("— baixa"))low++;}
-  col.addView(Ui.text(c,t,"Estudando agora",20,true));
-  col.addView(Ui.sub(c,t,studying.isEmpty()
-   ?"Nada na lista ainda."
-   :studying.size()+" itens · "+high+" prioridade alta · "
-    +medium+" prioridade média · "+low+" prioridade baixa"));
-  for(String s:studying)col.addView(Ui.sub(c,t,"• "+s));
+  // Pausa (Estudando agora saiu p/ Pranchetas na 1.84).
   col.addView(Ui.text(c,t,"Pausa",20,true));
   col.addView(Ui.sub(c,t,"Lembrete a cada "+st.i("breakMins",50)
    +" min de estudo (Perfil → Tempo de estudo)."));
