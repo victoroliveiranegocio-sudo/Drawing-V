@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-27, base 1.85/86.
+Ultima sincronizacao: 2026-12-27, base 1.86/87.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -42,7 +42,7 @@ Ultima sincronizacao: 2026-12-27, base 1.85/86.
 
 ## Paginas
 
-### App inteiro — feito (1.85)
+### App inteiro — feito (1.86)
 Vale para todas as paginas: navegacao e retorno, botao + flutuante,
 fade entre telas, tela toda no POCO M6 Pro, segurar imagem abre opcoes.
 Pedido executado na 1.70: animacoes sincronizadas sem atrasos/falhas,
@@ -88,6 +88,22 @@ maximo), sombra 50% mantida. Captura so como reserva alinhada
 a area exata da janela onde o sistema nao borra entre janelas
 (API<31/isCrossWindowBlurEnabled falso). Trava reprova captura
 falsa como caminho principal e janela fora do caminho unico.
+Correcao executada na 1.86 (relato/print dele 2026-12-27
+18:42: esporas pontudas claras nos 4 cantos da janela, com
+o desfoque real funcionando; "sem prejudicar o
+funcionamento do app seja nos codigos ou no proprio app e
+suas ferramentas"): causa provada - a regiao do blur do
+sistema imita o OUTLINE do fundo da janela e o getOutline
+padrao do Drawable e quadrado; veu/reserva desenhavam
+arredondado sem declarar outline, blur vazava fora dos
+cantos. Agora TODAS as camadas de TODAS as janelas
+recortadas pelo mesmo canto 36dp (outline arredondado do
+veu/reserva/vidro, desenho recortado, decor clipToOutline
+p/ conteudo/rolagem, sombra do outline). Preservados:
+desfoque real, regulador 0-100% padrao 70%, atras nitido,
+rolagem interna, funcoes/ferramentas, fluidez,
+dados/backup. Trava reprova camada quadrada fora do
+outline e janela fora do caminho unico.
 
 ### Inicio — feito (1.82)
 Tela inicial: capa, foto de perfil, nome e foco, atalhos para as paginas.

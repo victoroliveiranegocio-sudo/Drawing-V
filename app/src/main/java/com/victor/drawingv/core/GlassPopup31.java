@@ -18,7 +18,10 @@ import android.view.WindowManager;
  *  translucida e flutuante (tema Theme.DrawingV.Dialog em
  *  res/values/styles.xml + formato TRANSLUCENT no GlassPopup) e
  *  o fundo da janela e o veu arredondado do PopupBackdrop: os
- *  limites/cantos do blur imitam os do fundo da janela.
+ *  limites/cantos do blur imitam os do OUTLINE do fundo da
+ *  janela - por isso ele declara getOutline arredondado
+ *  (1.86; sem declarar, o padrao quadrado vazava blur claro
+ *  nos 4 cantos, as esporas do print dele).
  *
  *  O aparelho pode nao suportar blur entre janelas (GPU/
  *  SurfaceFlinger) ou o sistema pode desliga-lo (economia de

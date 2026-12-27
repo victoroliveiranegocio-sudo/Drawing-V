@@ -66,7 +66,14 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
    como reserva alinhada à área exata da janela onde o sistema
    não borra entre janelas (`PopupBackdrop.applyFallback`);
    captura como caminho principal reprova na trava (era o
-   simulado até a 1.84).
+   simulado até a 1.84). Todas as camadas recortadas pelo
+   mesmo canto 36dp (1.86): a região do blur imita o outline
+   do fundo da janela, então véu/reserva declaram
+   `getOutline` arredondado (o padrão quadrado vazava blur
+   claro nos cantos — esporas) e recortam o desenho; decor
+   com `clipToOutline` recorta conteúdo/rolagem e a sombra
+   nasce do outline. Fundo de janela sem outline arredondado
+   reprova na trava.
 5. **Imagem grande de exibição (1.82)**: capa (Perfil/Inicial),
    imagem inferior, foto de perfil e prévias delas em Temas vão
    pelo caminho hi-res do `ImageLoader` (`loadHiResFor`,

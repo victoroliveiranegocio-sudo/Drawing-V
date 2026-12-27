@@ -1,12 +1,24 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **1.85 / versionCode 86** (27/12/2026).
+Snapshot completo do app em **1.86 / versionCode 87** (27/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 1.84:
+Mudanças desde o snapshot 1.85:
+- **1.86**: esporas pontudas nos cantos das janelas corrigidas,
+  TOTAL. Causa: a região do blur real imita o OUTLINE do fundo
+  da janela e o `Drawable.getOutline` padrão é o retângulo
+  quadrado; `VeilDrawable`/`StretchDrawable` desenhavam
+  arredondado sem declarar outline, então o blur claro vazava
+  fora dos cantos 36dp. Agora os dois declaram outline
+  arredondado no mesmo raio e recortam o desenho pelo mesmo
+  canto (vidro `GradientDrawable` já declarava); decor mantém
+  `clipToOutline` p/ conteúdo/rolagem e sombra do outline.
+  **Não volte** fundo de janela sem `getOutline` arredondado.
+  Desfoque real/regulador/rolagem/funções intactos.
+Mudanças 1.85:
 - **1.85**: desfoque REAL nas janelas flutuantes, TOTAL (print
   dele: fundo da janela nao batia com o de fora). Admitido: era
   SIMULADO (captura 1/4 esmagada + box blur opaca) e o blur do
@@ -174,7 +186,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 1.85, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 1.86, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -229,11 +241,11 @@ export JAVA_HOME=/caminho/jdk-17          # se javac não estiver no PATH
 export ANDROID_HOME=/caminho/android-sdk  # se não estiver num local comum
 bash tools/verificar.sh                   # trava anti-regressão (obrigatória)
 bash tools/build-apk.sh                   # versao de tools/versao.txt, chave debug
-bash tools/build-apk.sh 86 1.85 /tmp/DrawingV-1.85.apk
+bash tools/build-apk.sh 87 1.86 /tmp/DrawingV-1.86.apk
 # release (chave do dono, via ambiente — nunca grave senha em arquivo):
 DRAWINGV_KEYSTORE=/seguro/chave.keystore DRAWINGV_KEY_ALIAS=... \
 DRAWINGV_KEYSTORE_PASSWORD=... DRAWINGV_KEY_PASSWORD=... \
-  bash tools/build-apk.sh 86 1.85
+  bash tools/build-apk.sh 87 1.86
 ```
 
 Os PNGs do icone launcher nao sao arquivos do repositorio: viajam em
@@ -283,7 +295,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→1.85 (causas e correções)
+README.md                  histórico completo 1.0→1.86 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```

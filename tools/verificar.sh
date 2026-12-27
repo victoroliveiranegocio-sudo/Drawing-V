@@ -1216,7 +1216,7 @@ grep -q "a.dimAmount=0f" "$GP"
 grep -q "a.flags&=~WindowManager.LayoutParams.FLAG_DIM_BEHIND" "$GP"
 ! grep -q "flags|=.*FLAG_DIM_BEHIND" "$GP" || { echo "veu/dim atras da janela voltou"; exit 1; }
 grep -q "GlassPopup.POPUP_RADIUS_DP" "$PB"
-grep -q "App inteiro — feito (1.85)" PEDIDOS.md
+grep -q "App inteiro — feito (1.86)" PEDIDOS.md
 echo "verificar: OK 1.80"
 
 # 1.81 CORRECAO TOTAL das janelas (relato dele: na 1.80 nenhuma
@@ -1312,7 +1312,7 @@ if grep -rn --include='*.java' -E "0xFF2F7FC4|0xFF7FB6DE|0xFFF2F7FC|0xFF050607|0
 grep -q "Claro (rosa/azul pastel)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo claro pastel sumiu"; exit 1; }
 grep -q "Escuro (roxo profundo)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo escuro roxo sumiu"; exit 1; }
 grep -q "Temas — feito (1.83)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
-grep -q "App inteiro — feito (1.85)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.85 (TOTAL)"; exit 1; }
+grep -q "App inteiro — feito (1.86)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86 (TOTAL)"; exit 1; }
 echo "verificar: OK 1.83"
 
 # 1.84 Estudando agora em Pranchetas ACIMA das miniaturas
@@ -1380,5 +1380,40 @@ grep -q "decor.getLocationOnScreen" "$PB" || { echo "reserva sem posicao real da
 if grep -rn --include='*.java' -E "new (Dialog|PopupWindow|BottomSheetDialog|DatePickerDialog|TimePickerDialog)\\(|PopupMenu|Snackbar" app/src/main/java | grep -q .; then echo "janela fora do caminho unico voltou (1.85)"; exit 1; fi
 if grep -rn --include='*.java' "\\.show()" app/src/main/java | grep -v "core/Motion.java" | grep -v "Toast" | grep -q .; then echo "janela aberta fora do Motion (1.85)"; exit 1; fi
 grep -q "era SIMULADO" README.md || { echo "README sem admitir o simulado (1.85)"; exit 1; }
-grep -q "App inteiro — feito (1.85)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.85"; exit 1; }
+grep -q "App inteiro — feito (1.86)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
 echo "verificar: OK 1.85"
+
+# 1.86 esporas pontudas nos cantos das janelas, TOTAL (print
+# dele: blur real funcionando, pontas quadradas claras fora
+# dos 4 cantos). Causa: a regiao do blur do sistema imita o
+# OUTLINE do fundo da janela e o Drawable.getOutline padrao
+# e o retangulo QUADRADO; VeilDrawable/StretchDrawable
+# desenhavam arredondado sem declarar outline. Agora toda
+# camada (blur/veu/reserva/vidro/sombra/conteudo/rolagem)
+# recortada pelo mesmo canto 36dp; camada quadrada fora do
+# outline reprova. Sem prejudicar desfoque real, regulador,
+# rolagem, funcoes/ferramentas, fluidez, dados/backup.
+GP=app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+PB=app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+[ "$(grep -c 'public void getOutline(Outline outline)' "$PB")" = "2" ] || { echo "veu/reserva sem getOutline arredondado (esporas nos cantos)"; exit 1; }
+[ "$(grep -c 'outline.setRoundRect(b.left,b.top,b.right,b.bottom,radius)' "$PB")" = "2" ] || { echo "outline do fundo da janela nao e o canto arredondado"; exit 1; }
+! grep -q "outline.setRect" "$PB" "$GP" || { echo "outline quadrado de janela voltou (esporas)"; exit 1; }
+[ "$(grep -c 'canvas.clipPath(clip)' "$PB")" = "2" ] || { echo "desenho do veu/reserva sem recorte no canto"; exit 1; }
+grep -q "StretchDrawable(Bitmap b,float radiusPx)" "$PB" || { echo "reserva sem raio do canto"; exit 1; }
+grep -q "new StretchDrawable(out," "$PB" || { echo "reserva criada sem raio (1.86)"; exit 1; }
+grep -q "decor.setClipToOutline(true)" "$GP" || { echo "conteudo/rolagem sem recorte do decor"; exit 1; }
+grep -q "decor.invalidateOutline()" "$GP" || { echo "outline do decor sem invalidar (sombra/recorte)"; exit 1; }
+grep -q "setClipChildren(true)" "$GP" || { echo "filhos da janela sem recorte"; exit 1; }
+grep -q "o.setRoundRect(0,0,v.getWidth(),v.getHeight(),radiusPx)" "$GP" || { echo "outline arredondado do decor sumiu"; exit 1; }
+grep -q "g.setCornerRadius(radius)" "$GP" || { echo "vidro reserva sem canto arredondado"; exit 1; }
+# nenhum Drawable proprio fora do PopupBackdrop (fundo de
+# janela novo sem outline arredondado nao entra escondido)
+if grep -rn --include='*.java' "extends Drawable" app/src/main/java | grep -v "core/PopupBackdrop.java" | grep -q .; then echo "Drawable fora do caminho unico das janelas (sem outline conferido)"; exit 1; fi
+# fundo de janela so no caminho unico
+if grep -rn --include='*.java' "setBackgroundDrawable" app/src/main/java | grep -v "core/GlassPopup.java" | grep -v "core/PopupBackdrop.java" | grep -q .; then echo "fundo de janela fora do caminho unico"; exit 1; fi
+# nenhuma janela fora do caminho unico (TOTAL, todas as paginas)
+if grep -rn --include='*.java' -E "new (Dialog|PopupWindow|BottomSheetDialog|DatePickerDialog|TimePickerDialog)\(|PopupMenu|Snackbar" app/src/main/java | grep -q .; then echo "janela fora do caminho unico voltou (1.86)"; exit 1; fi
+if grep -rn --include='*.java' "\.show()" app/src/main/java | grep -v "core/Motion.java" | grep -v "Toast" | grep -q .; then echo "janela aberta fora do Motion (1.86)"; exit 1; fi
+grep -q "esporas pontudas" README.md || { echo "README sem a correcao das esporas (1.86)"; exit 1; }
+grep -q "App inteiro — feito (1.86)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
+echo "verificar: OK 1.86"

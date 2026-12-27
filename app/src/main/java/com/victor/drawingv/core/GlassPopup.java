@@ -36,7 +36,12 @@ import android.widget.*;
  *  unico, sem excecao; a trava reprova janela fora e captura
  *  falsa como caminho principal. Dentro dela NAO ha tiles
  *  (1.66, pedido dele): botoes, opcoes e campos sao so texto,
- *  com sombra difusa de 50% abaixo p/ leitura. */
+ *  com sombra difusa de 50% abaixo p/ leitura. 1.86: TODAS
+ *  as camadas recortadas pelo mesmo canto 36dp - blur real
+ *  (outline arredondado do fundo da janela, PopupBackdrop),
+ *  veu, reserva, sombra (outline do decor) e conteudo/
+ *  rolagem (clipToOutline do decor); camada quadrada fora
+ *  do outline reprova na trava (esporas nos cantos). */
 public final class GlassPopup{
  public static final int POPUP_GRID_COLS=3;
  public static final int POPUP_GRID_ROWS=3; // minimo visivel sem rolar
@@ -89,6 +94,9 @@ public final class GlassPopup{
   final float radiusPx=POPUP_RADIUS_DP*dens;
   decor.setOutlineProvider(new ViewOutlineProvider(){
    public void getOutline(View v,Outline o){o.setRoundRect(0,0,v.getWidth(),v.getHeight(),radiusPx);}});
+  decor.invalidateOutline(); // sombra/recorte no canto novo
+  if(decor instanceof ViewGroup)
+   ((ViewGroup)decor).setClipChildren(true);
   // A lista de opcoes so existe depois do show (o AlertDialog monta o
   // conteudo ao mostrar). Antes a tag era marcada ja na passada
   // pre-show, a transformacao nao achava lista nenhuma e a passada
@@ -253,6 +261,8 @@ public final class GlassPopup{
  static GradientDrawable glass(Theme t,int radius){
   // Reserva sem captura: quase opaco na cor do tema, para o texto
   // nunca ficar sobre fundo nitido. Sem borda/contorno.
+  // GradientDrawable declara getOutline com o corner radius:
+  // blur/sombra arredondados igual ao veu/reserva (1.86).
   GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
    new int[]{t.dark?0xF21D0A38:0xF7FFFFFF,t.dark?0xED0D0218:0xF2EFE6FF}); // 1.83 identidade
   g.setCornerRadius(radius);return g;

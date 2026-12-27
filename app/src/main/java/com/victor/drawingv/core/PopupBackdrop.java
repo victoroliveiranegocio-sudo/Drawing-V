@@ -32,7 +32,19 @@ import android.view.View;
  *     no mesmo lugar. Nunca captura estimada pre-show, nunca
  *     esmagar p/ mancha generica. Se nem capturar der, quem chama
  *     usa o vidro quase opaco do tema (leitura nunca sobre fundo
- *     nitido sem veu). */
+ *     nitido sem veu).
+ *
+ *  1.86 (print dele: esporas pontudas claras nos 4 cantos):
+ *  causa provada - a regiao do blur real do sistema imita os
+ *  limites/cantos do OUTLINE do fundo da janela, e o
+ *  Drawable.getOutline padrao e o retangulo QUADRADO dos
+ *  limites. VeilDrawable/StretchDrawable desenhavam
+ *  arredondado mas nao declaravam getOutline: o sistema
+ *  borrava o quadrado inteiro e sobrava blur claro fora dos
+ *  cantos 36dp. Agora os dois declaram outline arredondado
+ *  (mesmo raio) e recortam o desenho pelo mesmo canto; o
+ *  vidro reserva (GradientDrawable) ja declarava. Nenhuma
+ *  camada quadrada fora do outline, em janela nenhuma. */
 final class PopupBackdrop{
  // 1.81: veu LEVE (escuro 35%, claro 50%). O veu antigo (60%/80%)
  // escondia o desfoque ate virar cor chapada. Mantido na 1.85:
@@ -53,9 +65,20 @@ final class PopupBackdrop{
   private final float radius;private final Paint paint=new Paint();
   VeilDrawable(int tint,boolean dark,float radius){
    this.tint=tint;this.dark=dark;this.radius=radius;}
+  // 1.86: outline arredondado = regiao do blur do sistema e
+  // da sombra; sem ele o padrao e quadrado (esporas nos cantos).
+  public void getOutline(Outline outline){
+   Rect b=getBounds();
+   outline.setRoundRect(b.left,b.top,b.right,b.bottom,radius);
+   outline.setAlpha(1f);
+  }
   public void draw(Canvas canvas){
    Rect b=getBounds();if(b.width()<1||b.height()<1)return;
    RectF rf=new RectF(b);
+   int save=canvas.save();
+   Path clip=new Path();
+   clip.addRoundRect(rf,radius,radius,Path.Direction.CW);
+   canvas.clipPath(clip);
    paint.setShader(null);paint.setColor(tint);
    canvas.drawRoundRect(rf,radius,radius,paint);
    // Brilho fosco elegante: luz difusa no topo dissolvendo p/
@@ -64,6 +87,7 @@ final class PopupBackdrop{
     dark?0x2EFFFFFF:0x40FFFFFF,0x00FFFFFF,Shader.TileMode.CLAMP));
    canvas.drawRoundRect(rf,radius,radius,paint);
    paint.setShader(null);
+   canvas.restoreToCount(save);
   }
   public void setAlpha(int a){paint.setAlpha(a);}
   public void setColorFilter(ColorFilter f){paint.setColorFilter(f);}
@@ -148,7 +172,9 @@ final class PopupBackdrop{
    sheen.setShader(new LinearGradient(0,0,0,fh,
     t.dark?0x2EFFFFFF:0x40FFFFFF,0x00FFFFFF,Shader.TileMode.CLAMP));
    oc.drawRect(0,0,cw,ch,sheen);
-   StretchDrawable bg=new StretchDrawable(out);
+   StretchDrawable bg=new StretchDrawable(out,
+    GlassPopup.POPUP_RADIUS_DP
+     *decor.getResources().getDisplayMetrics().density);
    d.getWindow().setBackgroundDrawable(bg);
    decor.setTag(0x64767736,bg);
    decor.setTag(0x64767732,key);
@@ -160,12 +186,25 @@ final class PopupBackdrop{
   *  minimo e a janela de um campo so nascia com um vazio gigante
   *  embaixo (print do "Ex.: maos — alta"). Blur esticado nao marca. */
  static final class StretchDrawable extends Drawable{
-  private final Bitmap bmp;private final Paint paint=
-   new Paint(Paint.FILTER_BITMAP_FLAG);
-  StretchDrawable(Bitmap b){bmp=b;}
+  private final Bitmap bmp;private final float radius;
+  private final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG);
+  StretchDrawable(Bitmap b,float radiusPx){bmp=b;radius=radiusPx;}
+  // 1.86: mesmo outline arredondado do veu (sombra/blur nao
+  // podem nascer do retangulo quadrado padrao).
+  public void getOutline(Outline outline){
+   Rect b=getBounds();
+   outline.setRoundRect(b.left,b.top,b.right,b.bottom,radius);
+   outline.setAlpha(1f);
+  }
   public void draw(Canvas canvas){
-   if(bmp!=null&&!bmp.isRecycled())
-    canvas.drawBitmap(bmp,null,getBounds(),paint);}
+   if(bmp==null||bmp.isRecycled())return;
+   Rect b=getBounds();if(b.width()<1||b.height()<1)return;
+   int save=canvas.save();
+   Path clip=new Path();
+   clip.addRoundRect(new RectF(b),radius,radius,Path.Direction.CW);
+   canvas.clipPath(clip);
+   canvas.drawBitmap(bmp,null,b,paint);
+   canvas.restoreToCount(save);}
   public void setAlpha(int a){paint.setAlpha(a);}
   public void setColorFilter(ColorFilter f){paint.setColorFilter(f);}
   public int getOpacity(){return PixelFormat.TRANSLUCENT;}
