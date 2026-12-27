@@ -1,7 +1,6 @@
 package com.victor.drawingv.sites;
 import android.webkit.WebResourceResponse;
 import java.io.ByteArrayInputStream;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;

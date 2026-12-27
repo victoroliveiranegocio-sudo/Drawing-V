@@ -15,7 +15,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # Pasta com acento/espaco no nome exige UTF-8 no Java (senao javac quebra).
 export LANG="${LANG:-C.UTF-8}" LC_ALL="${LC_ALL:-C.UTF-8}"
 export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8"
-VERSION_CODE="${1:-77}"; VERSION_NAME="${2:-1.76}"
+read -r DEF_CODE DEF_NAME < "$ROOT/tools/versao.txt"
+VERSION_CODE="${1:-$DEF_CODE}"; VERSION_NAME="${2:-$DEF_NAME}"
 OUT="${3:-$ROOT/DrawingV-$VERSION_NAME.apk}"
 case "$OUT" in /*) ;; *) OUT="$PWD/$OUT" ;; esac
 if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/javac" ]; then export PATH="$JAVA_HOME/bin:$PATH"; fi

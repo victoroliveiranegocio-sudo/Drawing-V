@@ -1,7 +1,7 @@
 package com.victor.drawingv.extras;
 import android.app.*;import android.content.*;import android.graphics.*;import android.net.*;import android.view.*;import android.widget.*;
 import com.victor.drawingv.core.*;import com.victor.drawingv.folders.*;import com.victor.drawingv.sites.*;
-import java.io.File;import java.net.URLEncoder;import java.util.*;
+import java.net.URLEncoder;import java.util.*;
 /** Telas trazidas do VICTOR CRIA (3.51.3) adaptadas: Aulas, Inspiração e Ajuda. Entram pelo botão + da
  *  inicial, tela nova, retorno por gesto; aparência atual intacta. */
 public class ExtraScreens{

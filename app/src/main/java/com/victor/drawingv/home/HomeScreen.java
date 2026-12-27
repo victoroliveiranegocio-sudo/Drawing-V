@@ -1,4 +1,5 @@
 package com.victor.drawingv.home;
+/** Tela inicial limpa: capa, ondas, foto de perfil e imagem inferior. */
 import android.content.*;import android.graphics.*;import android.view.*;import android.widget.*;
 import com.victor.drawingv.core.*;import java.text.*;import java.util.*;
 public class HomeScreen{

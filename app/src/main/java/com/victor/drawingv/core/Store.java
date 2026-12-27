@@ -1,5 +1,6 @@
 
 package com.victor.drawingv.core;
+/** Dados persistidos (SharedPreferences tolerante a tipo); avisa a ActionNet ao mudar. */
 import android.content.*;import java.io.*;import java.util.*;
 public class Store{
  public final Context ctx; public final SharedPreferences p;

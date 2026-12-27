@@ -1,0 +1,81 @@
+# DRAWING V — mapa de arquitetura
+
+Como a cadeia de códigos está organizada, onde cada função mora e como
+uma mudança atravessa o app. Leia junto com `LEIA-ME-PARA-OUTRA-IA.md`
+(regras que não podem regredir) e `README.md` (histórico versão a
+versão com a causa de cada defeito). Versão atual: `tools/versao.txt`
+é a fonte única do número — README, LEIA-ME e o eco final da trava
+precisam bater com ela (a trava confere).
+
+## Princípios
+
+- Java puro, zero dependências, UI 100% programática, uma Activity.
+- Segmentado por função/tela: cada pacote é uma área do app; função
+  nova nasce em arquivo/pacote próprio, nunca dentro de outra tela.
+- Um caminho único para cada preocupação transversal (rede de ação,
+  dados, imagens, animação, janelas): tela nenhuma cria o seu.
+- Organizar sem mudar comportamento: refatoração só com a trava verde
+  antes e depois; parte arriscada sem ganho real não se mexe.
+
+## Pacotes (`app/src/main/java/com/victor/drawingv/`)
+
+| Pacote | Responsabilidade |
+|---|---|
+| (raiz) `MainActivity` | Hospeda navegação/chrome, seletores de arquivo/imagem, intents e o botão +. Não contém tela. |
+| `core/` | Infraestrutura comum: `ActionNet` (eventos + lanes de trabalho + governador), `Store` (dados), `Nav`/`Host` (pilha de telas e contrato com as telas), `Motion` (relógio único de animação e janelas), `Theme`/`Ui`/`Icons`/`ButtonColors` (visual), `ImageLoader` (carregador único, incl. hi-res da prancheta), `GlassPopup`/`PopupBackdrop` (janelas flutuantes e blur), `DeviceProfile` (POCO), `PhantomItems`, `VirtualGrid`, `CrashReport`, `Fullscreen`, arquivos/pastas do aparelho. |
+| `home/` | Tela inicial limpa: capa, ondas, foto de perfil, imagem inferior + gradiente regulável. |
+| `folders/` | Pastas, pasta aberta, visualizador, mosaicos de capa e conexões. |
+| `board/` | Pranchetas: canvas (`BoardView`, gestos e hi-res), tela e importação. |
+| `sites/` | Navegador interno (`SitesScreen`), coletor de imagens, seletor de imagens e adblock por site. |
+| `colors/` | Roda de cores/harmonias, mesclas, paletas, material e extração de paleta. |
+| `books/` | Livros (PDF): lista, capas (`PdfCoverCache`), abertura no leitor e leitor interno. |
+| `themes/` | Loja de Temas por página (`ThemeSections`): fontes, velocidades, cores de botões, foto de perfil, imagem inferior, blur das janelas (`PopupBlurSettings`) etc. |
+| `profile/` | Perfil, Estudando agora, estatísticas e aviso de pausa. |
+| `backup/` | Exportar/importar (`BackupUtil`, streaming, senha AES-GCM, lê VICTOR CRIA) e a página. |
+| `extras/` | Aulas (com `LessonLauncher`: app externo escolhido), Inspiração e Ajuda. |
+
+Classes `*31` (`GlassPopup31`, `BackgroundBlur31`, `ThumbBlur31`,
+`WavesBlur31`) isolam APIs do Android 12+ para o minSdk 26 não quebrar:
+quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
+
+## Como uma mudança atravessa o app
+
+1. **Tela** (`*Screen.build(Host)`): monta a vista com `Ui`/`Theme`,
+   lê/grava pelo `Store`, pede navegação/seletores pelo `Host` e
+   declara as opções do botão + da página.
+2. **Dados**: chave nova no `Store` ⇒ entra no backup
+   (`backup/BackupUtil` exportar/importar, com clamp/validação na
+   importação; backup antigo mescla, nunca apaga) e, se visível, na
+   Ajuda (`extras/ExtraScreens`).
+3. **Trabalho pesado** (decode, rede, disco): sempre pela `ActionNet`
+   (lanes interactive/io/heavy) e imagens pelo `ImageLoader`. Nada de
+   `new Thread`/pool/decode solto — a trava reprova.
+4. **Animação/janela**: durações via `Motion.duration(...)`; diálogo e
+   progresso via `Motion.showDialog/showProgress` → `GlassPopup`.
+   Nada de AlertDialog cru nem duração fixa fora do Motion.
+5. **Correção de defeito**: ganha regra nova em `tools/verificar.sh`
+   impedindo o retorno, na seção da versão que a introduziu.
+6. **Versão**: sobe `tools/versao.txt`, título/entrada do `README.md`,
+   snapshot do `LEIA-ME-PARA-OUTRA-IA.md` e o eco final da trava —
+   os quatro juntos (a trava confere a consistência).
+
+## Fluxo de trabalho entre frentes
+
+- Repositório `github.com/victoroliveiranegocio-sudo/Drawing-V` é a
+  fonte da verdade. Sincronizar antes de editar; push ao fim de toda
+  mudança; um editor por vez; divergência de outra frente = parar e
+  reportar. Push sem `.github/workflows` (workflow entra pela web) e
+  sem chave/segredos (assinatura só via variáveis de ambiente).
+- Antes de entregar: `bash tools/verificar.sh` verde, compilação
+  inteira assinada, pacote/versão/certificado conferidos no APK.
+  Comportamento final quem confirma é o dono no POCO.
+
+## Pontos sensíveis conhecidos (não fatiar sem necessidade)
+
+- `sites/SitesScreen.java` é a maior classe (navegador, retorno exato,
+  download em lote, miniaturas de conteúdo). Mexer nela exige o
+  trecho do README da área e teste do dono; não dividir por estética.
+- `board/BoardView.java` + hi-res do `ImageLoader`: regras 1.73/1.74
+  (bitmap mostrado em referência forte, upgrade com gesto assentado).
+- `backup/BackupUtil.java`: formatos antigos e do VICTOR CRIA precisam
+  continuar legíveis; tetos anti zip-bomb/traversal são intencionais.

@@ -1,5 +1,6 @@
 
 package com.victor.drawingv.core;
+/** Contrato entre MainActivity e as telas: navegação, seletores, + e voltar. */
 import android.view.View;
 public interface Host{
  Store store(); Theme theme(); void show(View v,String title);

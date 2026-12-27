@@ -1,5 +1,6 @@
 
 package com.victor.drawingv.backup;
+/** Motor do backup: exportar/importar streaming, mescla sem apagar, lê VICTOR CRIA. */
 import android.content.*;import android.net.*;import com.victor.drawingv.core.*;
 import java.io.*;import java.util.*;import java.util.zip.*;import org.json.*;
 public class BackupUtil{

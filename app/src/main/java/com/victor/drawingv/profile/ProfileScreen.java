@@ -1,5 +1,6 @@
 
 package com.victor.drawingv.profile;
+/** Página Perfil: capa, foto, dados e funções do perfil. */
 import android.app.*;import android.content.*;import android.graphics.*;import android.view.*;import android.widget.*;
 import com.victor.drawingv.core.*;import java.util.*;
 public class ProfileScreen{

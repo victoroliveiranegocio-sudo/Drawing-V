@@ -1,5 +1,6 @@
 
 package com.victor.drawingv.core;
+/** Fábrica visual comum: textos, vidro fosco, botões sem tile e grades. */
 import android.content.Context;import android.graphics.*;import android.graphics.drawable.*;import android.view.*;import android.widget.*;
 public class Ui{
  // Vidro fosco SO p/ superficies (janela flutuante), nunca atras de

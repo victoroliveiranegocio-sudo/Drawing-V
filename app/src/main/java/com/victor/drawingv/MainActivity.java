@@ -1,4 +1,5 @@
 package com.victor.drawingv;
+/** Hospeda navegação/chrome, seletores e intents; telas vivem nos pacotes. Ver ARQUITETURA.md. */
 import android.app.*;import android.content.*;import android.graphics.*;import android.net.*;import android.os.*;
 import android.provider.*;import android.view.*;import android.widget.*;
 import com.victor.drawingv.core.*;import com.victor.drawingv.home.*;import com.victor.drawingv.profile.*;

@@ -1,5 +1,6 @@
 
 package com.victor.drawingv.backup;
+/** Página Backup: exportar/importar total e parcial (motor em BackupUtil). */
 import android.app.*;import android.content.*;import android.view.*;import android.widget.*;
 import com.victor.drawingv.core.*;import java.util.*;
 public class BackupScreen{

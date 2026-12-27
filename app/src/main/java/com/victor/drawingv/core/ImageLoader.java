@@ -1,4 +1,5 @@
 package com.victor.drawingv.core;
+/** Carregador único de imagens: coalescência, prioridade, caches e hi-res da prancheta. */
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Bitmap;

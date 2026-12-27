@@ -1109,3 +1109,21 @@ grep -q "validPkg" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
 grep -q 'android:host="www.youtube.com"' app/src/main/AndroidManifest.xml
 ! grep -q "QUERY_ALL_PACKAGES" app/src/main/AndroidManifest.xml || { echo "QUERY_ALL_PACKAGES proibido"; exit 1; }
 echo "verificar: OK 1.76"
+
+# 1.77 organizacao profissional sem mudar comportamento: mapa de
+# arquitetura presente e cobrindo os pacotes, consistencia de versao
+# (versao.txt = README = LEIA-ME = eco final desta trava) e imports
+# mortos removidos nao voltam.
+test -f ARQUITETURA.md || { echo "falta ARQUITETURA.md"; exit 1; }
+for p in core home folders board sites colors books themes profile backup extras; do
+ grep -q "\`$p/\`" ARQUITETURA.md || { echo "ARQUITETURA.md sem pacote $p"; exit 1; }
+done
+read -r VC VN < tools/versao.txt
+grep -q "^# DRAWING V $VN" README.md || { echo "README fora da versao $VN"; exit 1; }
+grep -q "Snapshot completo do app em \*\*$VN / versionCode $VC\*\*" LEIA-ME-PARA-OUTRA-IA.md || { echo "LEIA-ME fora da versao $VN/$VC"; exit 1; }
+! grep -q "import java.io.File;" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "import morto voltou (ExtraScreens)"; exit 1; }
+! grep -q "import android.graphics.Bitmap;" app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java || { echo "import morto voltou (HomeLowerImage)"; exit 1; }
+! grep -q "import java.util.Collections;" app/src/main/java/com/victor/drawingv/sites/AdBlock.java || { echo "import morto voltou (AdBlock)"; exit 1; }
+! grep -q "import android.graphics.Typeface;" app/src/main/java/com/victor/drawingv/core/Motion.java || { echo "import morto voltou (Motion)"; exit 1; }
+grep -q 'read -r DEF_CODE DEF_NAME < "$ROOT/tools/versao.txt"' tools/build-apk.sh || { echo "build-apk com versao fixa defasada"; exit 1; }
+echo "verificar: OK 1.77"

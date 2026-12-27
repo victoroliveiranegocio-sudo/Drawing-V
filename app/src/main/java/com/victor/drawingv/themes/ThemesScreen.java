@@ -1,5 +1,6 @@
 
 package com.victor.drawingv.themes;
+/** Página Temas: seções por página do app (ThemeSections) + acesso rápido ao modo/fundo. */
 import android.content.*;import android.graphics.*;import android.view.*;import android.widget.*;
 import com.victor.drawingv.core.*;import java.util.*;
 public class ThemesScreen{

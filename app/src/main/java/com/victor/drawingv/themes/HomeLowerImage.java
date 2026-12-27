@@ -1,6 +1,5 @@
 package com.victor.drawingv.themes;
-import android.app.*;import android.content.*;import android.graphics.Bitmap;
-import android.text.*;import android.view.*;import android.widget.*;
+import android.app.*;import android.content.*;import android.text.*;import android.view.*;import android.widget.*;
 import com.victor.drawingv.core.*;import com.victor.drawingv.home.*;
 import com.victor.drawingv.sites.SitesScreen;
 import java.io.*;import java.util.*;

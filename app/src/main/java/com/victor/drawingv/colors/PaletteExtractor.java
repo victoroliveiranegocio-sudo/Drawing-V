@@ -1,7 +1,7 @@
 package com.victor.drawingv.colors;
 import android.content.*;import android.graphics.*;import android.net.*;
 import java.io.*;import java.util.*;
-// Extrai a paleta dominante de uma imagem (galeria ou pasta do aparelho).
+/** Extrai a paleta dominante de uma imagem (galeria ou pasta do aparelho). */
 public class PaletteExtractor{
  public static final int MAX_COLORS=8;
  public static List<Integer> extract(Context c,Uri uri){

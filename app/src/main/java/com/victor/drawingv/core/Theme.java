@@ -1,5 +1,6 @@
 
 package com.victor.drawingv.core;
+/** Estado visual ativo: modo, cores, fonte e intensidades (fundo, blur das janelas). */
 import android.graphics.*;
 public class Theme{
  static final java.util.Map<String,Typeface> FONT_CACHE=new java.util.HashMap<>();

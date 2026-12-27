@@ -2,8 +2,7 @@ package com.victor.drawingv.core;
 import android.animation.*;
 import android.app.*;
 import android.view.*;
-import android.view.animation.*;import android.widget.*;import android.graphics.Typeface;
-/** Relógio único de fade do DRAWING V: páginas, mídias, diálogos e PDF
+import android.view.animation.*;import android.widget.*;/** Relógio único de fade do DRAWING V: páginas, mídias, diálogos e PDF
  *  usam a mesma duração e a mesma curva, sincronizados. */
 public final class Motion{
  public static final long FADE_MS=320;
