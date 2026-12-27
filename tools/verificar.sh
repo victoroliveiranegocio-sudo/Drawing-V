@@ -1,6 +1,20 @@
 #!/bin/bash
 set -e
 cd "$(dirname "$0")/.."
+# Icones launcher sao binarios: no repositorio viajam em base64
+# (tools/icones-launcher.tar.gz.b64) e o build-ci.sh restaura antes
+# de compilar. A trava roda ANTES do build no CI, entao ela mesma
+# restaura os faltantes logo no inicio (idempotente), senao um
+# checkout limpo reprova com "falta icone mdpi" mesmo com o pacote
+# de icones presente no repo. Nao remova: trava anti-retorno no fim.
+for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+ if [ ! -f "app/src/main/res/mipmap-$d/ic_launcher.png" ] || [ ! -f "app/src/main/res/mipmap-$d/ic_launcher_foreground.png" ]; then
+  if [ -f tools/icones-launcher.tar.gz.b64 ]; then
+   base64 -d tools/icones-launcher.tar.gz.b64 | tar xzf - -C .
+  fi
+  break
+ fi
+done
 for p in core home profile backup folders board sites colors books themes; do
  test -d "app/src/main/java/com/victor/drawingv/$p" || { echo "falta pacote $p"; exit 1; }
 done
@@ -1127,3 +1141,12 @@ grep -q "Snapshot completo do app em \*\*$VN / versionCode $VC\*\*" LEIA-ME-PARA
 ! grep -q "import android.graphics.Typeface;" app/src/main/java/com/victor/drawingv/core/Motion.java || { echo "import morto voltou (Motion)"; exit 1; }
 grep -q 'read -r DEF_CODE DEF_NAME < "$ROOT/tools/versao.txt"' tools/build-apk.sh || { echo "build-apk com versao fixa defasada"; exit 1; }
 echo "verificar: OK 1.77"
+
+# Correcao de CI (sem versao nova, app 1.77 intacto): a trava roda
+# antes do build no GitHub Actions e os PNGs do icone nao sao
+# arquivos do repo (viajam em tools/icones-launcher.tar.gz.b64).
+# A trava restaura os faltantes no inicio, como o build-ci.sh;
+# sem isso checkout limpo reprova "falta icone mdpi".
+grep -q "icones-launcher.tar.gz.b64" tools/verificar.sh || { echo "trava sem restaurar icones do pacote b64"; exit 1; }
+grep -q "icones-launcher.tar.gz.b64" tools/build-ci.sh || { echo "build-ci sem restaurar icones do pacote b64"; exit 1; }
+echo "verificar: OK icones CI"

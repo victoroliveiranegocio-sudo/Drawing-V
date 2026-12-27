@@ -103,6 +103,13 @@ DRAWINGV_KEYSTORE_PASSWORD=... DRAWINGV_KEY_PASSWORD=... \
   bash tools/build-apk.sh 78 1.77
 ```
 
+Os PNGs do icone launcher nao sao arquivos do repositorio: viajam em
+`tools/icones-launcher.tar.gz.b64` e sao restaurados pelo
+`tools/build-ci.sh` antes de compilar e pela propria trava
+(`tools/verificar.sh`, logo no inicio) antes de conferir os icones.
+Sem a restauracao na trava, o CI reprova em checkout limpo com
+"falta icone mdpi" (a trava roda antes do build). Nao remova.
+
 O script roda a trava antes de compilar, gera R.java com aapt2, compila com
 javac contra android.jar, dex com d8, zipalign, assina e confere certificado
 + badging dentro do APK. Confira sempre pacote/versionCode/versionName na
