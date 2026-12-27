@@ -1,14 +1,26 @@
 # DRAWING V — Pedidos por página
 
-Espelho da planilha "DRAWING V — Páginas" do Muse, para os dois canais
-(JARVIS aqui e Muse do WhatsApp) lerem os mesmos pedidos.
+Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
+do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
+A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
+preenchimento de um dos lados; o que esta aqui e o que os dois leem.
 Ultima sincronizacao: 2026-12-27, base 1.74/75.
 
 ## Como funciona (fluxo "pode fazer")
 
-1. O usuario descreve desejos, erros e falhas por pagina na planilha do
-   Muse, com imagens de referencia quando quiser. Nada e executado
-   enquanto ele nao disser **"pode fazer"**.
+1. O usuario alimenta desejos, erros e falhas por pagina em QUALQUER
+   um dos dois assistentes, e os dois escrevem no mesmo lugar:
+   - no app do Muse (JARVIS): preenche a planilha "DRAWING V —
+     Páginas", com imagens de referencia, e o JARVIS espelha aqui e
+     faz push;
+   - no WhatsApp: diz "anota no PEDIDOS: pagina X, quero isso" (com
+     imagem de referencia se quiser) e o Muse do WhatsApp escreve
+     direto neste arquivo, na pagina certa, como `pendente`, e faz
+     push em lote unico.
+   Quem anota NAO executa nada ainda: pedido anotado so entra na
+   proxima atualizacao quando ele disser **"pode fazer"**. Antes de
+   anotar ou executar, sincronizar com o repositorio para nao apagar
+   pedido que o outro canal acabou de registrar.
 2. Ao dizer "pode fazer" para qualquer um dos dois canais, quem recebeu:
    - sincroniza com este repositorio e confere a versao instalada;
    - le este arquivo e executa TODOS os pedidos com status `pendente`
@@ -18,11 +30,13 @@ Ultima sincronizacao: 2026-12-27, base 1.74/75.
      perder dados) e entrega o APK;
    - marca cada pagina executada como `feito` aqui, com a versao em que
      entrou, e faz push em lote unico (sem `.github/workflows`).
-3. Pedido novo entra como `pendente` com o texto dele. Pagina sem texto
-   nao e pedido.
-4. Imagens de referencia ficam na planilha do Muse (nomes citados em
-   cada pagina); quem nao tiver acesso a elas pede ao usuario ou ao
-   outro canal antes de executar no escuro.
+3. Pedido novo entra como `pendente` com o texto dele, venha de qual
+   canal vier. Pagina sem texto nao e pedido. Ao executar, limpar o
+   texto executado e deixar a pagina pronta para a proxima rodada.
+4. Imagens de referencia: as da planilha ficam citadas pelo nome em
+   cada pagina; as mandadas no WhatsApp, quem recebeu cita o nome/
+   descreve a referencia aqui. Quem nao tiver acesso a imagem pede ao
+   usuario ou ao outro canal antes de executar no escuro.
 5. Nunca entregar versao menor ou igual a instalada. Nada vale como
    confirmado antes do teste dele no aparelho.
 
