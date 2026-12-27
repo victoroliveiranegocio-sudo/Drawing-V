@@ -1,0 +1,1070 @@
+#!/bin/bash
+set -e
+cd "$(dirname "$0")/.."
+for p in core home profile backup folders board sites colors books themes; do
+ test -d "app/src/main/java/com/victor/drawingv/$p" || { echo "falta pacote $p"; exit 1; }
+done
+grep -q "importVictorCria" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q "MAX_ITEMS=800" app/src/main/java/com/victor/drawingv/board/BoardView.java
+grep -q "originals" app/src/main/java/com/victor/drawingv/sites/ImageCollector.java
+grep -q "imageId" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q "boardcam" app/src/main/java/com/victor/drawingv/board/BoardView.java
+grep -q "boardconn" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q "FADE_MS" app/src/main/java/com/victor/drawingv/core/Motion.java
+grep -q "crossFade" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "activityFade" app/src/main/java/com/victor/drawingv/books/PdfOpener.java
+grep -q "LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES" app/src/main/java/com/victor/drawingv/core/Fullscreen.java
+grep -q 'maxAspectRatio="2.4"' app/src/main/AndroidManifest.xml
+grep -q 'android:icon="@mipmap/ic_launcher"' app/src/main/AndroidManifest.xml
+grep -q 'android:roundIcon="@mipmap/ic_launcher_round"' app/src/main/AndroidManifest.xml
+test -f app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+test -f app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+ test -f "app/src/main/res/mipmap-$d/ic_launcher.png" || { echo "falta icone $d"; exit 1; }
+ test -f "app/src/main/res/mipmap-$d/ic_launcher_foreground.png" || { echo "falta foreground $d"; exit 1; }
+done
+grep -q "FOLDER_GRID_COLS=3" app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java
+grep -q "folderThumbs" app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java
+grep -q "folderStyle" app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java
+grep -q "addThumbs(h,col,folder,imgs)" app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java # 1.46: organizacao configuravel, padrao Pinterest
+grep -q "harmonyOffsets" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "drawHarmonyMarkers" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "wheel.invalidate()" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q '"Complementar":return new float\[\]{0,180}' app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q '"Tríade":return new float\[\]{0,120,240}' app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "PaletteExtractor" app/src/main/java/com/victor/drawingv/colors/PaletteExtractor.java
+grep -q "Extrair paleta de imagem" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "pickImage(35)" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "code==35" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "Paleta da imagem" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+# 1.6: tag String nunca pode virar rota (bug abrir pasta -> inicial)
+! grep -rq "wireTiles" app/src/main/java || { echo "wireTiles voltou"; exit 1; }
+! grep -rq "setTag(path)" app/src/main/java/com/victor/drawingv/folders || { echo "setTag(path) voltou"; exit 1; }
+grep -q "void go(String name)" app/src/main/java/com/victor/drawingv/core/Host.java
+grep -q "default:return null;" app/src/main/java/com/victor/drawingv/MainActivity.java
+# 1.7: imagem pela galeria; PDF pelo ZArchiver/gestor com raiz guardada
+grep -q "ACTION_PICK" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "MediaStore.Images.Media.EXTERNAL_CONTENT_URI" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "ru.zdevs.zarchiver" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "EXTRA_INITIAL_URI" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "collectPdfs" app/src/main/java/com/victor/drawingv/books/BooksScreen.java
+# 1.39: rede de acao detalhada (funcoes comunicando, memoria/bateria)
+test -f app/src/main/java/com/victor/drawingv/core/ActionNet.java
+test -f app/src/main/java/com/victor/drawingv/core/ImageLoader.java
+grep -q "ActionNet.init(this)" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "ActionNet.subscribe" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "ActionNet.setForeground" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "onTrimMemory" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "static void changed" app/src/main/java/com/victor/drawingv/core/Store.java
+grep -q "ImageLoader.into" app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java
+grep -q "ImageLoader.loadHiResFor" app/src/main/java/com/victor/drawingv/board/BoardView.java # 1.73: prancheta em alta resolucao no carregador central
+grep -q "registerCache" app/src/main/java/com/victor/drawingv/books/PdfCoverCache.java # 1.61: capa PDF segmentada
+grep -q "canPrefetch" app/src/main/java/com/victor/drawingv/folders/ViewerScreen.java
+grep -q "canAnimate" app/src/main/java/com/victor/drawingv/home/CoverWaves.java
+grep -q "onPagePresented" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q 'ActionNet.heavy("backup:process"' app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q 'ActionNet.heavy("download:batch"' app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "bitmapBudgetBytes" app/src/main/java/com/victor/drawingv/core/ImageLoader.java
+# nada de pool/thread propria fora da rede (era a fonte de duplicacao/crash)
+if grep -RInE "Executors\.new|new Thread\(" app/src/main/java --exclude=ActionNet.java | grep -v "core/ActionNet.java"; then
+ echo "pool/thread fora da rede de acao"; exit 1; fi
+# 1.40: velocidade das animacoes (geracao IA e icones fora, a pedido dele)
+test -f app/src/main/java/com/victor/drawingv/themes/AnimSpeed.java
+grep -q "SPEED_KEYS" app/src/main/java/com/victor/drawingv/core/Motion.java
+grep -q "CAT_PAGES" app/src/main/java/com/victor/drawingv/core/Motion.java
+grep -q "CAT_WINDOWS" app/src/main/java/com/victor/drawingv/core/Motion.java
+grep -q "CAT_MEDIA" app/src/main/java/com/victor/drawingv/core/Motion.java
+grep -q "Motion.configure(store)" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "Animações e transições" app/src/main/java/com/victor/drawingv/themes/*.java
+grep -q "SPEED_KEYS" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q "fadeAnim.start()" app/src/main/java/com/victor/drawingv/board/BoardView.java
+# (1.42: geracao IA voltou so p/ imagem inferior, via Muse; sem AiBackgrounds generico)
+! grep -Rq "AiBackgrounds" app/src/main/java || { echo "AiBackgrounds generico voltou"; exit 1; }
+! grep -q "vcicones" app/src/main/java/com/victor/drawingv/themes/*.java || { echo "icones instalaveis nao era para trazer"; exit 1; }
+# 1.41: janela flutuante desfocada de verdade (blur proprio, sem depender do sistema)
+test -f app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+grep -q "PopupBackdrop.apply(d,t,side,bh)" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+grep -q "BACKDROP_TINT_DARK=0x99050607" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+grep -q "BACKDROP_TINT_LIGHT=0xCCF2F7FC" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+grep -q "behind.draw(sc)" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+grep -q "boxBlur(tiny,4)" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+grep -q "decor.setBackground(glass(t,64))" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+! grep -q "0x40FFFFFF" app/src/main/java/com/victor/drawingv/core/GlassPopup.java || { echo "celula cinza sobre fundo nitido voltou"; exit 1; }
+echo "verificar ok"
+# 1.8: sites sem piscar, retorno exato, leitura X/play
+! grep -q "Motion.fadeIn(v)" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java || { echo "fade no site voltou (piscar)"; exit 1; }
+grep -q "canGoBack" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "setBackInterceptor" app/src/main/java/com/victor/drawingv/core/Host.java
+grep -q "showNoFade" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "Ler imagens da tela" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "Retomar" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "Retornar ao app" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+
+# 1.9: pilha deterministica, permanencia, retorno em todas as janelas
+grep -q "popTo" app/src/main/java/com/victor/drawingv/core/Nav.java
+grep -q "class Entry" app/src/main/java/com/victor/drawingv/core/Nav.java
+! grep -q "recreate()" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "recreate voltou (volta a inicial)"; exit 1; }
+grep -q "rebuildEntry" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "nav.popTo(key)" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "permanece na pasta/prancheta aberta" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "Supplier<View> factory" app/src/main/java/com/victor/drawingv/core/Host.java
+
+# 1.10: respiro entre botoes de harmonia em Cores
+grep -q "HARMONY_BUTTON_GAP=32" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "lp.setMargins(HARMONY_BUTTON_GAP/2,8,HARMONY_BUTTON_GAP/2,8)" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+
+# 1.11: capa PDF + rodape recolhe + casinha + gesto de borda
+grep -q "renderFirstPage" app/src/main/java/com/victor/drawingv/books/PdfCoverCache.java
+grep -q "PdfRenderer" app/src/main/java/com/victor/drawingv/books/PdfCoverCache.java
+grep -q "updateChrome" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "dispatchTouchEvent" app/src/main/java/com/victor/drawingv/MainActivity.java
+
+# 1.12: extincao de bordas (paginas, cartoes e miniaturas)
+! grep -rq "setStroke(" app/src/main/java/com/victor/drawingv/core/Ui.java || { echo "stroke/borda voltou no vidro"; exit 1; }
+! grep -rq "clipRound" app/src/main/java || { echo "recorte de miniatura voltou"; exit 1; }
+! grep -q "setBackground(Ui.glass" app/src/main/java/com/victor/drawingv/core/Icons.java || { echo "cartao atras do tile voltou"; exit 1; }
+! grep -q "setBackground(Ui.glass" app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java || { echo "cartao de pasta voltou"; exit 1; }
+! grep -q "setBackground(Ui.glass" app/src/main/java/com/victor/drawingv/books/BooksScreen.java || { echo "cartao de livro voltou"; exit 1; }
+
+# 1.13: salvar paleta extraida em Paletas do usuário
+grep -q "Salvar em Paletas do usuário" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "PaletteSaver.save" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q 'FOLDER="Paletas do usuário"' app/src/main/java/com/victor/drawingv/colors/PaletteSaver.java
+grep -q 'folders.contains(FOLDER)' app/src/main/java/com/victor/drawingv/colors/PaletteSaver.java
+grep -q '"imgs:"+FOLDER' app/src/main/java/com/victor/drawingv/colors/PaletteSaver.java
+grep -q "renderCard" app/src/main/java/com/victor/drawingv/colors/PaletteSaver.java
+
+# 1.14: giro da roda suave/sincronizado (sem reconstruir por evento)
+grep -q "postOnAnimation" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "requestDisallowInterceptTouchEvent(true)" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "static void updateColors(State" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "new Wheel(c,st,()->updateColors(st))" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+! grep -q "render(h,results));wheelRef" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java || { echo "giro reconstruindo pagina voltou"; exit 1; }
+
+# 1.15: aba Paletas do usuário no + de Cores
+ grep -q "setPlusOptions" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+ grep -q "h.go(PaletteSaver.FOLDER)" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+ grep -q "case PaletteSaver.FOLDER" app/src/main/java/com/victor/drawingv/MainActivity.java
+ grep -q "FoldersScreen.detail(this,PaletteSaver.FOLDER)" app/src/main/java/com/victor/drawingv/MainActivity.java
+
+# 1.16: segurar imagem abre menu em todo lugar
+IA=app/src/main/java/com/victor/drawingv/core/ImageActions.java
+test -f "$IA"
+for o in "Renomear" "Girar" "Deletar para a lixeira" "Deletar definitivamente" "Adicionar à prancheta" "Enviar para a galeria do aparelho"; do
+ grep -q "$o" "$IA" || { echo "falta opcao $o"; exit 1; }
+done
+grep -q "ImageActions.attach(h,iv,imgs.get(idx)" app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java
+grep -q "CoverMosaic.build" app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java
+grep -q "ImageActions.show(host,imgs.get(idx)" app/src/main/java/com/victor/drawingv/folders/ViewerScreen.java
+grep -q "ImageActions.show(h,path,\"board:\"+name" app/src/main/java/com/victor/drawingv/board/BoardScreen.java
+grep -q 'ImageActions.attach(h,cover' app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q 'ImageActions.attach(h,prof' app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
+grep -q '"paletteImage"' app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "ImageActions.showTrash(h)" app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
+grep -q "Pictures/DRAWING V" "$IA"
+grep -q "referencedElsewhere" "$IA"
+grep -q "removeBoardIndex" "$IA"
+
+# 1.17: + em todas as paginas, opcoes da pagina + Inicio, sem rodape
+test -f app/src/main/java/com/victor/drawingv/core/PlusOption.java
+grep -q "void setPlus(String label,Runnable r)" app/src/main/java/com/victor/drawingv/core/Host.java
+grep -q "setPlusOptions(PlusOption... options)" app/src/main/java/com/victor/drawingv/core/Host.java
+grep -q "List<PlusOption> plusOptions" app/src/main/java/com/victor/drawingv/core/Nav.java
+grep -q "void openPlusMenu()" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q 'new PlusOption("Início","⌂",()->go("Início"))' app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "plusFab.setVisibility(View.VISIBLE)" app/src/main/java/com/victor/drawingv/MainActivity.java
+! grep -q "footerBar\|homeFab\|View footer()" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "rodape/casinha voltou"; exit 1; }
+for o in "Nova pasta" "Importar imagens da galeria" "Opções da imagem" "Nova prancheta" "Salvar site" "Funções do site" "Trocar pasta de PDFs (ZArchiver)" "Exportar backup total" "Editar perfil"; do
+ grep -rq "setPlus(\"$o\"\|PlusOption(\"$o\"" app/src/main/java || { echo "falta opcao do +: $o"; exit 1; }
+done
+grep -q 'new PlusOption("Extrair paleta de imagem"' app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q 'PlusOption.page("Paletas do usuário"' app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+
+# 1.18: nitidez do fundo com blur real, nunca opacidade/transparencia
+test -f app/src/main/java/com/victor/drawingv/core/BackgroundBlur.java
+test -f app/src/main/java/com/victor/drawingv/core/BackgroundBlur31.java
+grep -q "createBlurEffect" app/src/main/java/com/victor/drawingv/core/BackgroundBlur31.java
+grep -q "boxBlur" app/src/main/java/com/victor/drawingv/core/BackgroundBlur.java
+grep -q "view.setAlpha(1f)" app/src/main/java/com/victor/drawingv/core/BackgroundBlur.java
+grep -q '"Nitidez do fundo"' app/src/main/java/com/victor/drawingv/themes/*.java
+grep -q 'Esquerda: desfoque máximo • Direita: nítido' app/src/main/java/com/victor/drawingv/themes/*.java
+grep -q "h.previewBackground(p)" app/src/main/java/com/victor/drawingv/themes/*.java
+grep -q "void previewBackground(int sharpness)" app/src/main/java/com/victor/drawingv/core/Host.java
+grep -q "BackgroundBlur.apply(bgView,bgBitmap,theme.bgSharpness)" app/src/main/java/com/victor/drawingv/MainActivity.java
+! grep -rq "bgOpacity\|Opacidade do fundo\|desfocado/transparente" app/src/main/java || { echo "opacidade/transparencia do fundo voltou"; exit 1; }
+
+# 1.19: funcoes VC adaptadas, + abre nova tela, retorno por gesto
+grep -q "nova tela de Funcoes\|NOVA TELA" app/src/main/java/com/victor/drawingv/MainActivity.java || grep -q "Funções" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q 'show(Ui.scroll(this,col),"Funções")' app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "handleShare" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "android.intent.action.SEND" app/src/main/AndroidManifest.xml
+grep -q "pauseAll" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "mediaMap" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q "exportToCache" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+test -f app/src/main/java/com/victor/drawingv/core/ShareProvider.java
+grep -q "typeface(boolean bold)" app/src/main/java/com/victor/drawingv/core/Theme.java
+grep -q "studyTimer" app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
+! grep -q "DRAWING V 1.18" app/src/main/java/com/victor/drawingv/home/HomeScreen.java || { echo "versao hardcoded voltou"; exit 1; }
+
+# 1.20: inicial limpa sem tiles; + da inicial = funcoes do app; Inicio volta sem funcoes
+! grep -q "Icons.tile" app/src/main/java/com/victor/drawingv/home/HomeScreen.java || { echo "tiles de funcoes voltaram a inicial"; exit 1; }
+grep -q "appFunctions()" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q 'boolean home="Início".equals(currentTitle)' app/src/main/java/com/victor/drawingv/MainActivity.java
+for o in Pastas Pranchetas Sites Cores Livros Temas Backup Perfil; do
+ grep -q "\"$o\"" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "falta funcao do app no +: $o"; exit 1; }
+done
+
+# 1.21: retorno site sempre exato/suave, sem congelamento de uma vez so
+grep -q "BrowserState" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "h.setBackInterceptor(bs.back)" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "scheduleRestore" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "expectReturn" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+! grep -q "pendingRestore\|postDelayed(restore" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java || { echo "restauracao de uma vez/saltos voltou"; exit 1; }
+
+# 1.22: capa maior proporcional + ondas gradiente transparente animadas sem reinicio
+test -f app/src/main/java/com/victor/drawingv/home/CoverWaves.java
+grep -q "COVER_SCREEN_FRACTION=0.54f" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "setWaveColors" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+! grep -q "760" app/src/main/java/com/victor/drawingv/home/HomeScreen.java || { echo "capa fixa 760 voltou"; exit 1; }
+grep -q "WAVE_PERIOD_MS=14000" app/src/main/java/com/victor/drawingv/home/CoverWaves.java
+grep -q "Choreographer.FrameCallback" app/src/main/java/com/victor/drawingv/home/CoverWaves.java
+grep -q "phase-=2\*Math.PI" app/src/main/java/com/victor/drawingv/home/CoverWaves.java
+grep -q "LinearGradient" app/src/main/java/com/victor/drawingv/home/CoverWaves.java
+grep -q "Math.sin(Math.PI\*Math.pow(x,0.82))" app/src/main/java/com/victor/drawingv/home/CoverWaves.java # alfa 0 nas pontas do sino
+! grep -q "ValueAnimator\|ObjectAnimator\|setRepeat" app/src/main/java/com/victor/drawingv/home/CoverWaves.java || { echo "animacao com reinicio voltou nas ondas"; exit 1; }
+grep -q "onDetachedFromWindow" app/src/main/java/com/victor/drawingv/home/CoverWaves.java
+
+# 1.23: retorno site suave sem travada, todos os sites (logica unica)
+grep -q "RESTORE_CHECK_MS=90" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "RESTORE_TOLERANCE_PX=24" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "RESTORE_STABLE_CHECKS=2" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q 'covering\[0\]?50:RESTORE_CHECK_MS' app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "putScrollState" app/src/main/java/com/victor/drawingv/core/Store.java
+grep -q "st.putScrollState(rootUrl,curUrl\[0\],lastY\[0\])" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+! grep -q "restoreHoldUntil" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java || { echo "correcao por quadro no retorno voltou (travada)"; exit 1; }
+! grep -q "Math.abs(y-target2)>2" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java || { echo "micro-correcao de rolagem voltou"; exit 1; }
+
+# 1.24: nome do app no topo + capa/ondas sem corte seco (transparencia real)
+test -f app/src/main/java/com/victor/drawingv/home/CoverFadeView.java
+grep -q 'Ui.text(c,t,"DRAWING V",17,true)' app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "Gravity.TOP|Gravity.START" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "new CoverFadeView(c)" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "PorterDuff.Mode.DST_IN" app/src/main/java/com/victor/drawingv/home/CoverFadeView.java
+grep -q "FADE_START=0.34f" app/src/main/java/com/victor/drawingv/home/CoverFadeView.java
+! grep -q "t.bg()}" app/src/main/java/com/victor/drawingv/home/HomeScreen.java || { echo "faixa opaca da capa voltou (corte seco)"; exit 1; }
+grep -q "int\[\] alpha={95,120,145}" app/src/main/java/com/victor/drawingv/home/CoverWaves.java
+! grep -q "alpha={120,150,255}" app/src/main/java/com/victor/drawingv/home/CoverWaves.java || { echo "onda terminando opaca voltou (corte seco)"; exit 1; }
+
+# 1.66 substitui 1.28/1.29: texto FIXO pela cor do modo (sem
+# adaptatividade trocando preto/branco) + sombra difusa 50% abaixo
+test ! -f app/src/main/java/com/victor/drawingv/core/ReadableTextView.java
+test ! -f app/src/main/java/com/victor/drawingv/core/AdaptiveTextView.java
+test ! -f app/src/main/java/com/victor/drawingv/core/Backdrop.java
+! grep -rq "ReadableTextView\|setHaloColor\|AdaptiveTextView\|Backdrop\.register\|Backdrop\.luminanceBehind" app/src/main/java || { echo "texto adaptativo/halo voltou"; exit 1; }
+grep -q "TEXT_SHADOW_ALPHA=128" app/src/main/java/com/victor/drawingv/core/Ui.java
+grep -q "readableShadow(v,t)" app/src/main/java/com/victor/drawingv/core/Ui.java
+grep -q "public int text(){return dark?0xFFFFFFFF:0xFF0B1622;}" app/src/main/java/com/victor/drawingv/core/Theme.java
+grep -q "0xFFD6DADE:0xFF2B3D52" app/src/main/java/com/victor/drawingv/core/Theme.java
+! grep -q "setTextColor(0xFFFFFFFF)" app/src/main/java/com/victor/drawingv/home/HomeScreen.java || { echo "texto da inicial fora da cor do modo voltou"; exit 1; }
+
+# 1.26: ondas com cores do papel de fundo (bgphoto), nao acentos fixos
+test -f app/src/main/java/com/victor/drawingv/home/WallpaperPalette.java
+grep -q "WallpaperPalette.waveColors(bmp,t)" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q 'st.s("bgphoto","")' app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "WAVE_COLOR_COUNT=3" app/src/main/java/com/victor/drawingv/home/WallpaperPalette.java
+grep -q "MIN_WAVE_DISTANCE=56" app/src/main/java/com/victor/drawingv/home/WallpaperPalette.java
+grep -q "int\[\] cols=waveColors" app/src/main/java/com/victor/drawingv/home/CoverWaves.java
+! grep -q "int\[\] cols={t.accent,t.accent2,t.bg()}" app/src/main/java/com/victor/drawingv/home/CoverWaves.java || { echo "ondas com acentos fixos voltaram"; exit 1; }
+
+# 1.27: textos da inicial de volta (comentario nao pode engolir setText)
+grep -q "v.setText(s);v.setTextSize(t.scaledText(sp));v.setTextColor(t.text());" app/src/main/java/com/victor/drawingv/core/Ui.java
+! grep -q "fundov.setText\|capaappName" app/src/main/java/com/victor/drawingv/core/Ui.java app/src/main/java/com/victor/drawingv/home/HomeScreen.java || { echo "comentario engolindo codigo voltou"; exit 1; }
+grep -q "Gravity.TOP|Gravity.END" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "Ui.text(c,t,version(c),15,true)" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "userName=Ui.text" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "ProfilePhotoView.widthFor" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "info.addView(dateView);" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q '"Objetivo: "+st.s("goal"' app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+
+# 1.30: fontes externas (memoria/site/Google Fonts), previa na propria fonte, backup
+test -f app/src/main/java/com/victor/drawingv/themes/Fonts.java
+grep -q "Da memória interna" app/src/main/java/com/victor/drawingv/themes/Fonts.java
+grep -q "Instalar do site" app/src/main/java/com/victor/drawingv/themes/Fonts.java
+grep -q "fonts.googleapis.com/css2" app/src/main/java/com/victor/drawingv/themes/Fonts.java
+grep -q "isFontMagic" app/src/main/java/com/victor/drawingv/themes/Fonts.java
+grep -q "MAX_FONT_BYTES" app/src/main/java/com/victor/drawingv/themes/Fonts.java
+grep -q "tv.setTypeface(tf)" app/src/main/java/com/victor/drawingv/themes/Fonts.java
+grep -q "AaBbGg" app/src/main/java/com/victor/drawingv/themes/Fonts.java
+grep -q '"ext:"+file' app/src/main/java/com/victor/drawingv/themes/Fonts.java
+grep -q 'font.startsWith("ext:")' app/src/main/java/com/victor/drawingv/core/Theme.java
+grep -q "FONT_CACHE" app/src/main/java/com/victor/drawingv/core/Theme.java
+grep -q "void pickFiles(int code,String mime)" app/src/main/java/com/victor/drawingv/core/Host.java
+grep -q "code==36" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "Fonts.installFromUri" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q 'Fonts.build(h),"Fontes"' app/src/main/java/com/victor/drawingv/themes/*.java
+grep -q 'root.put("fonts"' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q "Fonts.installed(st)" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+! grep -q "setItems(f" app/src/main/java/com/victor/drawingv/themes/*.java || { echo "dialogo antigo de fontes voltou"; exit 1; }
+
+grep -q 'new PlusOption("Foto de fundo"' app/src/main/java/com/victor/drawingv/themes/*.java
+# 1.30b: fonte aplicada em tudo (paginas, menus, dialogos, progresso)
+grep -q "applyFont" app/src/main/java/com/victor/drawingv/core/Motion.java
+grep -q "fontDialog(d)" app/src/main/java/com/victor/drawingv/core/Motion.java
+grep -q "showProgress" app/src/main/java/com/victor/drawingv/core/Motion.java
+! grep -rq "pd.show()" app/src/main/java || { echo "progresso sem fonte do app voltou"; exit 1; }
+! grep -q "Typeface.MONOSPACE" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java || { echo "hex fora da fonte do app voltou"; exit 1; }
+grep -q "theme.typeface(true)" app/src/main/java/com/victor/drawingv/colors/PaletteSaver.java
+
+# 1.31: estilos de organizacao do menu + tamanhos botoes/icones/textos
+test -f app/src/main/java/com/victor/drawingv/themes/MenuLayout.java
+for st in grade2 grade3 grade4 lista icones texto; do grep -q "\"$st\"" app/src/main/java/com/victor/drawingv/themes/MenuLayout.java || { echo "falta estilo menu $st"; exit 1; }; done
+for k in buttonScale iconScale textScale menuStyle; do grep -rq "$k" app/src/main/java/com/victor/drawingv/themes/MenuLayout.java app/src/main/java/com/victor/drawingv/core/Theme.java || { echo "falta controle $k"; exit 1; }; done
+grep -q "Tamanho dos botões" app/src/main/java/com/victor/drawingv/themes/MenuLayout.java
+grep -q "Tamanho dos ícones" app/src/main/java/com/victor/drawingv/themes/MenuLayout.java
+grep -q "Tamanho dos textos" app/src/main/java/com/victor/drawingv/themes/MenuLayout.java
+grep -q "Prévia do menu" app/src/main/java/com/victor/drawingv/themes/MenuLayout.java
+grep -q "menuTile" app/src/main/java/com/victor/drawingv/core/Icons.java
+grep -q "menuGrid" app/src/main/java/com/victor/drawingv/core/Ui.java
+grep -q "PinterestMenu.section(this,theme,col" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "Menu e tamanhos" app/src/main/java/com/victor/drawingv/themes/*.java
+grep -q "scaledText" app/src/main/java/com/victor/drawingv/core/Ui.java
+grep -q 'root.put("menuStyle"' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q "FOLDER_GRID_COLS=3" app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java
+
+# 1.32: PDF direto no leitor Xiaomi, nunca Xodo/padrao generico
+test -f app/src/main/java/com/victor/drawingv/books/PdfOpener.java
+grep -q "cn.wps.xiaomi.abroad.lite" app/src/main/java/com/victor/drawingv/books/PdfOpener.java
+grep -q "com.android.fileexplorer" app/src/main/java/com/victor/drawingv/books/PdfOpener.java
+grep -q "com.mi.android.globalFileexplorer" app/src/main/java/com/victor/drawingv/books/PdfOpener.java
+grep -q "isXodo" app/src/main/java/com/victor/drawingv/books/PdfOpener.java
+grep -q "PdfOpener.open(h,doc)" app/src/main/java/com/victor/drawingv/books/BooksScreen.java
+grep -q "grantUriPermission" app/src/main/java/com/victor/drawingv/books/PdfOpener.java
+grep -q "cn.wps.xiaomi.abroad.lite" app/src/main/AndroidManifest.xml
+! grep -q "ACTION_VIEW" app/src/main/java/com/victor/drawingv/books/BooksScreen.java || { echo "PDF generico (Xodo) voltou"; exit 1; }
+
+# 1.33: linha do gradiente difusa/imperceptivel (capa+ondas+fundo)
+grep -q "smootherstep" app/src/main/java/com/victor/drawingv/home/CoverFadeView.java
+grep -q "int n=25" app/src/main/java/com/victor/drawingv/home/CoverFadeView.java
+grep -q "bell\*bell" app/src/main/java/com/victor/drawingv/home/CoverWaves.java
+test -f app/src/main/java/com/victor/drawingv/home/WavesBlur31.java
+grep -q "WAVE_BLUR_RADIUS=58f" app/src/main/java/com/victor/drawingv/home/WavesBlur31.java
+grep -q "WavesBlur31.apply(this)" app/src/main/java/com/victor/drawingv/home/CoverWaves.java
+grep -q "wavesH\*1.45f" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+! grep -q "0xB3000000" app/src/main/java/com/victor/drawingv/home/CoverFadeView.java || { echo "quina de gradiente da capa voltou"; exit 1; }
+
+# 1.34: janelas popup 3x3 vidro transparente com blur atras (todas)
+test -f app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+test -f app/src/main/java/com/victor/drawingv/core/GlassPopup31.java
+grep -q "POPUP_GRID_COLS=3" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+grep -q "POPUP_GRID_ROWS=3" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+grep -q "POPUP_BLUR_RADIUS=140" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+grep -q "a.height=WindowManager.LayoutParams.WRAP_CONTENT" app/src/main/java/com/victor/drawingv/core/GlassPopup.java # 1.60: altura do conteudo, sem quadrado vazio
+grep -q "a.dimAmount=0f" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+grep -q "setBackgroundBlurRadius" app/src/main/java/com/victor/drawingv/core/GlassPopup31.java
+grep -q "GlassPopup.apply(d,t)" app/src/main/java/com/victor/drawingv/core/Motion.java
+grep -q "showDialog(AlertDialog.Builder b)" app/src/main/java/com/victor/drawingv/core/Motion.java
+grep -q "showProgress(ProgressDialog d){present(d);}" app/src/main/java/com/victor/drawingv/core/Motion.java
+if grep -rn "new AlertDialog.Builder" app/src/main/java | grep -v "Motion.showDialog(new AlertDialog.Builder" | grep -v "AlertDialog.Builder b=new AlertDialog.Builder" | grep -q .; then echo "dialogo fora do popup 3x3 voltou"; exit 1; fi
+if grep -rn '\.show()' app/src/main/java --include=*.java | grep -v "core/Motion.java" | grep -v "Toast.makeText" | grep -q .; then echo "show direto de dialogo voltou"; exit 1; fi
+
+# 1.35: layout Pinterest (lista/secoes) + desfoque de fundo agressivo
+test -f app/src/main/java/com/victor/drawingv/core/PinterestMenu.java
+grep -q 'STYLE="pinterest"' app/src/main/java/com/victor/drawingv/core/PinterestMenu.java
+grep -q "PinterestMenu.row" app/src/main/java/com/victor/drawingv/core/Icons.java
+grep -q "PinterestMenu.active(t)" app/src/main/java/com/victor/drawingv/core/Ui.java
+grep -q 'menuStyle="pinterest"' app/src/main/java/com/victor/drawingv/core/Theme.java
+grep -q "menuStyleV135" app/src/main/java/com/victor/drawingv/core/Theme.java
+grep -q '"pinterest","☰","Pinterest (lista)"' app/src/main/java/com/victor/drawingv/themes/MenuLayout.java
+grep -q 'PinterestMenu.section(this,theme,col,"Estudar"' app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q 'PinterestMenu.section(this,theme,col,"Conta e ajustes"' app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q 'PinterestMenu.section(c,t,col,"Aparência"' app/src/main/java/com/victor/drawingv/themes/*.java
+grep -q 'PinterestMenu.section(c,t,inner,"Conta"' app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
+grep -q 'PinterestMenu.section(c,t,col,"Exportar"' app/src/main/java/com/victor/drawingv/backup/BackupScreen.java
+grep -q "MAX_BLUR_RADIUS=160f" app/src/main/java/com/victor/drawingv/core/BackgroundBlur.java
+grep -q "reduced(bitmap,sharpness,r)" app/src/main/java/com/victor/drawingv/core/BackgroundBlur.java
+grep -q "Esquerda: desfoque máximo" app/src/main/java/com/victor/drawingv/themes/*.java
+! grep -q "56.0" app/src/main/java/com/victor/drawingv/core/BackgroundBlur.java || { echo "blur fraco antigo voltou"; exit 1; }
+
+# 1.36: crash do + nos sites / coletor limitado / selecionar imagens
+test -f app/src/main/java/com/victor/drawingv/sites/ImageCollector.java
+test -f app/src/main/java/com/victor/drawingv/sites/ImagePickerScreen.java
+grep -q "MAX_PER_READ=800" app/src/main/java/com/victor/drawingv/sites/ImageCollector.java
+grep -q "MAX_READ_TOTAL=1200" app/src/main/java/com/victor/drawingv/sites/ImageCollector.java
+grep -q "data-original" app/src/main/java/com/victor/drawingv/sites/ImageCollector.java
+grep -q "JSON.stringify(out)" app/src/main/java/com/victor/drawingv/sites/ImageCollector.java
+grep -q "pollBusy" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "readingStops" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "Baixar em lote as imagens lidas" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "Selecionar imagens lidas manualmente" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "Selecionar todas" app/src/main/java/com/victor/drawingv/sites/ImagePickerScreen.java
+grep -q "Baixar selecionadas" app/src/main/java/com/victor/drawingv/sites/ImagePickerScreen.java
+grep -q "ActionNet.io" app/src/main/java/com/victor/drawingv/sites/ImagePickerScreen.java
+! grep -q "querySelectorAll('\*')" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java || { echo "coletor varrendo pagina inteira voltou"; exit 1; }
+! grep -q "getComputedStyle" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java || { echo "getComputedStyle no coletor voltou"; exit 1; }
+! grep -q "v.postDelayed(o.action" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "acao do + em tile desanexado voltou"; exit 1; }
+grep -q "Handler(android.os.Looper.getMainLooper())" app/src/main/java/com/victor/drawingv/MainActivity.java
+
+# 1.37: pranchetas com comportamento/opcoes do VICTOR CRIA adaptados
+BV=app/src/main/java/com/victor/drawingv/board/BoardView.java
+BS=app/src/main/java/com/victor/drawingv/board/BoardScreen.java
+test -f "$BV"; test -f app/src/main/java/com/victor/drawingv/board/BoardImport.java
+grep -q "pinchSpan" "$BV"          # pinca 1:1 no foco, conta unica
+grep -q "dragMode=2" "$BV"         # um dedo no vazio passeia
+grep -q "hitHandle" "$BV"          # alca redimensiona so a imagem
+grep -q "VelocityTracker" "$BV"    # inercia suave
+grep -q "handleConnectTap" "$BV"   # conectar / arvore de ideias
+grep -q "moveLayer" "$BV"          # camadas frente/tras
+grep -q "removeItem" "$BV"         # tirar da prancheta
+grep -q "fitAll" "$BV"; grep -q "resetView" "$BV"
+grep -q "LruCache" "$BV"           # miniaturas fora da UI com cache
+for o in "Adicionar das pastas" "Adicionar da galeria" "Notas da selecionada" "Conectar imagens" "Tirar selecionada" "Enquadrar tudo" "Zoom normal" "Girar tela" "Como usar (gestos)" "Renomear prancheta" "Excluir prancheta" "Trazer para a frente" "Jogar para trás"; do
+ grep -q "$o" "$BS" || { echo "falta opcao da prancheta: $o"; exit 1; }
+done
+grep -q "ImageActions.notes" "$BS"
+grep -q '"notes"' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q "Selecionar todas" app/src/main/java/com/victor/drawingv/board/BoardImport.java
+! grep -q "Ui.load(imgs.get(i),500)" "$BS" || { echo "decode sincrono na prancheta voltou"; exit 1; }
+
+# 1.37b: popup legivel (blur forte + vidro com contraste do tema)
+grep -q "0xF217191C" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+grep -q "tv.setTypeface(t.typeface(true))" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+# 1.37c: pastas com opcoes do VICTOR CRIA + notas em todo lugar
+test -f app/src/main/java/com/victor/drawingv/folders/FolderSelect.java
+for o in "Selecionar imagens" "Renomear pasta" "Excluir pasta"; do
+ grep -q "$o" app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java || { echo "falta opcao de pasta: $o"; exit 1; }
+done
+for o in "Enviar para prancheta" "Mover para pasta" "Selecionar todas"; do
+ grep -q "$o" app/src/main/java/com/victor/drawingv/folders/FolderSelect.java || { echo "falta selecao: $o"; exit 1; }
+done
+grep -q '"Notas"' app/src/main/java/com/victor/drawingv/core/ImageActions.java
+grep -q "Trocar de prancheta" app/src/main/java/com/victor/drawingv/board/BoardScreen.java
+grep -q "Tempo de estudo" app/src/main/java/com/victor/drawingv/board/BoardScreen.java
+
+grep -q "Compartilhar" app/src/main/java/com/victor/drawingv/core/ImageActions.java
+grep -q "Editar em outro app" app/src/main/java/com/victor/drawingv/core/ImageActions.java
+grep -q "Recarregar página" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "Editar endereço" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "Remover capa" app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
+grep -q "Remover foto de fundo" app/src/main/java/com/victor/drawingv/themes/*.java
+grep -q "getParcelableArrayListExtra" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "Ordenar A-Z" app/src/main/java/com/victor/drawingv/books/BooksScreen.java
+grep -q "miniPlayer" app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
+
+# 1.38: funcoes do VICTOR CRIA adaptadas + varredura
+for o in "Aulas" "Inspiração" "Ajuda"; do
+ grep -q "\"$o\"" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "falta pagina $o"; exit 1; }
+done
+! grep -q 'case "Imagens"' app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "pagina Imagens nao era para trazer"; exit 1; }
+! grep -q 'case "Histórico"' app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "historico de links nao era para trazer"; exit 1; }
+grep -q "instanceof Uri" app/src/main/java/com/victor/drawingv/MainActivity.java # SEND_MULTIPLE sem crash
+grep -q "transformList" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+grep -q "AdBlock" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "destroyBrowser" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "PdfReaderScreen" app/src/main/java/com/victor/drawingv/books/BooksScreen.java
+grep -q "PalettesScreen" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "BackupCrypto" app/src/main/java/com/victor/drawingv/backup/BackupScreen.java
+grep -q "folderStyle" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q "zip-bomb" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+# 1.39: rede de acao detalhada (funcoes comunicando, memoria/bateria)
+test -f app/src/main/java/com/victor/drawingv/core/ActionNet.java
+test -f app/src/main/java/com/victor/drawingv/core/ImageLoader.java
+grep -q "ActionNet.init(this)" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "ActionNet.subscribe" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "ActionNet.setForeground" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "onTrimMemory" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "static void changed" app/src/main/java/com/victor/drawingv/core/Store.java
+grep -q "ImageLoader.into" app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java
+grep -q "ImageLoader.loadHiResFor" app/src/main/java/com/victor/drawingv/board/BoardView.java # 1.73: prancheta em alta resolucao no carregador central
+grep -q "registerCache" app/src/main/java/com/victor/drawingv/books/PdfCoverCache.java # 1.61: capa PDF segmentada
+grep -q "canPrefetch" app/src/main/java/com/victor/drawingv/folders/ViewerScreen.java
+grep -q "canAnimate" app/src/main/java/com/victor/drawingv/home/CoverWaves.java
+grep -q "onPagePresented" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q 'ActionNet.heavy("backup:process"' app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q 'ActionNet.heavy("download:batch"' app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "bitmapBudgetBytes" app/src/main/java/com/victor/drawingv/core/ImageLoader.java
+# nada de pool/thread propria fora da rede (era a fonte de duplicacao/crash)
+if grep -RInE "Executors\.new|new Thread\(" app/src/main/java --exclude=ActionNet.java | grep -v "core/ActionNet.java"; then
+ echo "pool/thread fora da rede de acao"; exit 1; fi
+# 1.40: velocidade das animacoes (geracao IA e icones fora, a pedido dele)
+test -f app/src/main/java/com/victor/drawingv/themes/AnimSpeed.java
+grep -q "SPEED_KEYS" app/src/main/java/com/victor/drawingv/core/Motion.java
+grep -q "CAT_PAGES" app/src/main/java/com/victor/drawingv/core/Motion.java
+grep -q "CAT_WINDOWS" app/src/main/java/com/victor/drawingv/core/Motion.java
+grep -q "CAT_MEDIA" app/src/main/java/com/victor/drawingv/core/Motion.java
+grep -q "Motion.configure(store)" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "Animações e transições" app/src/main/java/com/victor/drawingv/themes/*.java
+grep -q "SPEED_KEYS" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q "fadeAnim.start()" app/src/main/java/com/victor/drawingv/board/BoardView.java
+# (1.42: geracao IA voltou so p/ imagem inferior, via Muse; sem AiBackgrounds generico)
+! grep -Rq "AiBackgrounds" app/src/main/java || { echo "AiBackgrounds generico voltou"; exit 1; }
+! grep -q "vcicones" app/src/main/java/com/victor/drawingv/themes/*.java || { echo "icones instalaveis nao era para trazer"; exit 1; }
+echo "verificar ok"
+
+# 1.42: imagem inferior de inicio (Temas: galeria/pastas/sites/IA Muse, blur na conexao)
+test -f app/src/main/java/com/victor/drawingv/home/LowerHomeImageView.java
+test -f app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java
+grep -q "SHARP_TOP_FULL" app/src/main/java/com/victor/drawingv/home/LowerHomeImageView.java
+grep -q "WavesBlur31.apply(blurred," app/src/main/java/com/victor/drawingv/home/LowerHomeImageView.java
+grep -q "WavesBlur31.apply(ambient," app/src/main/java/com/victor/drawingv/home/LowerHomeImageView.java
+grep -q 'st.s("homeLower","")' app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q '"Imagem inferior de início"' app/src/main/java/com/victor/drawingv/themes/*.java
+for o in "Galeria do aparelho" "Pastas do app" "Buscar nos sites salvos" "Gerar com IA no Muse" "Enviar pedido ao Muse"; do
+ grep -q "$o" app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java || { echo "falta fonte inferior: $o"; exit 1; }
+done
+grep -q "h.pickImage(37)" app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java
+grep -q "code==37" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "PENDING_AI" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "showHomeLower" app/src/main/java/com/victor/drawingv/sites/ImagePickerScreen.java
+grep -q "downloadHomeLower" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q '"homeLower"' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q '"homeLower"' app/src/main/java/com/victor/drawingv/core/ImageActions.java
+
+# 1.43: pastas abrem no clique, vazias removidas, miniaturas fundidas
+test -f app/src/main/java/com/victor/drawingv/folders/ThumbBlendView.java
+test -f app/src/main/java/com/victor/drawingv/folders/ThumbBlur31.java
+FS=app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java
+grep -q "pruneEmptyFolders" "$FS"
+grep -q "folderKeep:" "$FS"
+grep -q "downloaded.isEmpty())return" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java # 1.66: pasta so nasce com download
+grep -q "keepEmpty" app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
+grep -q "v.setOnClickListener(z->open.run())" app/src/main/java/com/victor/drawingv/folders/CoverMosaic.java # toque na miniatura abre
+grep -q "CoverMosaic" "$FS"
+grep -q "CONNECT_FRACTION" app/src/main/java/com/victor/drawingv/folders/ThumbBlendView.java
+grep -q "ThumbBlur31.apply(blurred)" app/src/main/java/com/victor/drawingv/folders/ThumbBlendView.java
+! grep -q "gapLp" "$FS" || { echo "brecha no mosaico voltou (miniaturas desconectadas)"; exit 1; }
+
+# 1.44: estilos na mostra de pranchetas + perfil POCO M6 Pro 4G
+BS=app/src/main/java/com/victor/drawingv/board/BoardScreen.java
+grep -q "boardStyle" "$BS"
+grep -q '"Estilo das pranchetas"' "$BS"
+grep -q "CoverMosaic" "$BS"
+grep -q '"board:"+board' "$BS"
+grep -q "boardStyle" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q "boardStyle" app/src/main/java/com/victor/drawingv/core/Store.java
+test -f app/src/main/java/com/victor/drawingv/core/DeviceProfile.java
+DP=app/src/main/java/com/victor/drawingv/core/DeviceProfile.java
+grep -q "pocoM6Pro4g" "$DP"
+grep -q "preferredDisplayModeId" "$DP"
+grep -q "targetRefresh" "$DP"
+grep -q "laneSizes" "$DP"
+grep -q "DeviceProfile.applyDisplay" app/src/main/java/com/victor/drawingv/core/Fullscreen.java
+grep -q "DeviceProfile.init" app/src/main/java/com/victor/drawingv/core/ActionNet.java
+grep -q "hardwareAccelerated" app/src/main/AndroidManifest.xml
+echo "verificar: OK"
+
+# 1.45: ambientacao padrao da inferior como a capa, p/ toda troca futura
+LH=app/src/main/java/com/victor/drawingv/home/LowerHomeImageView.java
+grep -q "PADRAO DE AMBIENTACAO" "$LH"
+grep -q "alphaFor" "$LH"
+grep -q "llp.setMargins(0,-220,0,0)" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "ambientação padrão" app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java
+! grep -q "0.92f\*(1f-s)" "$LH" || { echo "topo opaco da inferior voltou"; exit 1; }
+echo "verificar: OK 1.45"
+
+# 1.46: panoramica/conexoes igual VICTOR CRIA, tamanho em Temas,
+# organizacao dentro da pasta com padrao Pinterest
+CM=app/src/main/java/com/victor/drawingv/folders/CoverMosaic.java
+FL=app/src/main/java/com/victor/drawingv/themes/FolderLayout.java
+test -f "$CM"; test -f "$FL"
+grep -q "FADE_DP=18" "$CM"
+grep -q "PANORAMA_RATIO=0.36f" "$CM"
+grep -q "x-=fade;cw+=fade" "$CM"
+grep -q "y-=fade;ch+=fade" "$CM"
+grep -q "new ThumbBlendView(c,edges,fade,expansiveGradient)" "$CM"
+grep -q "countLabel" "$CM"
+grep -q "rampPx" app/src/main/java/com/victor/drawingv/folders/ThumbBlendView.java
+grep -q 'cols=("panoramica".equals(style)||"detalhada".equals(style))?1' "$FS"
+grep -q 'cols=("panoramica".equals(style)||"detalhada".equals(style))?1' "$BS"
+grep -q "CoverMosaic.coverScale" "$FS"
+grep -q "CoverMosaic.coverScale" "$BS"
+grep -q '"Pastas e miniaturas"' app/src/main/java/com/victor/drawingv/themes/*.java
+grep -q '"Tamanho das capas (pastas e pranchetas)"' "$FL"
+grep -q '"coverScale"' "$FL"
+grep -q '"thumbScale"' "$FL"
+grep -q 'st.s("thumbLayout","pinterest")' "$FS"
+for o in pinterest grade3 grade2 grade4 lista panoramica; do
+ grep -q "\"$o\"" "$FS" || { echo "falta organizacao miniaturas: $o"; exit 1; }
+done
+grep -q "aspectRatio" "$FS"
+grep -q '"Organização das miniaturas"' "$FS"
+for k in coverScale thumbLayout thumbScale; do
+ grep -q "\"$k\"" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "backup sem $k"; exit 1; }
+ grep -q "\"$k\"" app/src/main/java/com/victor/drawingv/core/Store.java || { echo "rede sem $k"; exit 1; }
+done
+! grep -q 'previewH=previewW\*9/16' "$FS" || { echo "panoramica antiga 2 colunas voltou"; exit 1; }
+echo "verificar: OK 1.46"
+
+# 1.47: desfoque de fundo invadindo mais a inferior, bordas invisiveis
+grep -q "SHARP_TOP_FULL=0.78f" "$LH"
+! grep -q "SIDE_FEATHER" "$LH" || { echo "pena retangular antiga voltou (borda visivel)"; exit 1; }
+echo "verificar: OK 1.47"
+
+# 1.48: gradiente expansivo de transparencia real so nas pastas
+grep -q "EXPANSIVE_FRACTION=0.60f" "$CM"
+grep -q "EXPANSIVE_MAX_FRACTION=0.68f" "$CM"
+grep -q "open,null,true" "$FS"
+grep -q "open,null,true" "$FL"
+grep -q "a\*(1f-a)\*0.90f" app/src/main/java/com/victor/drawingv/folders/ThumbBlendView.java
+! grep -q "open,null,true" "$BS" || { echo "gradiente expansivo vazou p/ pranchetas"; exit 1; }
+echo "verificar: OK 1.48"
+
+# 1.50: inferior SEM contorno oval/vinheta — alfa so depende
+# de y, foto sangra ate as laterais, dissolucao so topo/base
+grep -q "SHARP_TOP_FULL=0.78f" "$LH"
+grep -q "alphaFor(int layer,float y)" "$LH"
+grep -q "PorterDuff.Mode.DST_IN" "$LH"
+! grep -q "EXPONENT" "$LH" || { echo "superelipse/oval da inferior voltou"; exit 1; }
+! grep -q "setScaleX" "$LH" || { echo "escala lateral da inferior voltou"; exit 1; }
+! grep -q "sideMask" "$LH" || { echo "mascara lateral da inferior voltou"; exit 1; }
+echo "verificar: OK 1.50"
+
+# 1.51: configuracao do gradiente da inferior (formato/intensidade/
+# quatro lados, grafico, previa) com transparencia real no alfa
+LG=app/src/main/java/com/victor/drawingv/home/LowerGradientConfig.java
+LGS=app/src/main/java/com/victor/drawingv/themes/LowerGradientSettings.java
+test -f "$LG";test -f "$LGS"
+grep -q "DEF_TOP=78" "$LG";grep -q "DEF_BOTTOM=0" "$LG"
+grep -q "DEF_LEFT=0" "$LG";grep -q "DEF_RIGHT=0" "$LG"
+grep -q "clampIntensity" "$LG";grep -q "clampSide" "$LG"
+for f in suave linear expansivo concentrado; do
+ grep -q "\"$f\"" "$LG" || { echo "falta formato gradiente $f"; exit 1; }
+done
+grep -q "setGradientConfig" "$LH"
+grep -q "config.alpha(layer,x,y)" "$LH"
+grep -q "LowerGradientConfig.fromStore(st)" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "Regular gradiente" app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java
+grep -q "GradientGraphView" "$LGS"
+grep -q "Intensidade geral" "$LGS"
+for o in Topo Base Esquerda Direita; do
+ grep -q "\"$o\"" "$LGS" || { echo "falta lado gradiente $o"; exit 1; }
+done
+grep -q "homeLowerGrad" app/src/main/java/com/victor/drawingv/core/Store.java
+grep -q "K_INTENSITY" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q 'title.equals("Gradiente da imagem inferior")' app/src/main/java/com/victor/drawingv/MainActivity.java
+echo "verificar: OK 1.51"
+
+# 1.52: graficos mandam na TRANSPARENCIA REAL das bordas — blur/
+# ambiente sem alcance proprio invadindo os cantos (so faixa de
+# transicao a*(1-a), ambiente minimo); sem botoes duplicados embaixo
+grep -q "4f\*a\*(1f-a)" "$LG"
+grep -q "layer==1?0.30f:0.06f" "$LG"
+! grep -q "otherF" "$LG" || { echo "blur/ambiente com alcance proprio voltou (invade cantos)"; exit 1; }
+! grep -q "topF" "$LG" || { echo "blur/ambiente dissolvendo antes da nitida voltou"; exit 1; }
+grep -q "WavesBlur31.apply(blurred,18f)" "$LH"
+grep -q "WavesBlur31.apply(ambient,28f)" "$LH"
+! grep -q '"Predefinições"' "$LGS" || { echo "botoes duplicados embaixo voltaram"; exit 1; }
+! grep -q "prow" "$LGS" || { echo "fileira de botoes duplicados voltou"; exit 1; }
+echo "verificar: OK 1.52"
+
+# 1.53: inferior ENCAIXADA embaixo/laterais como a capa em cima
+# (base/laterais 0, foto ancorada na base, sem respiro final) e
+# progressao do gradiente mais agressiva na transparencia
+grep -q "DEF_INTENSITY=110" "$LG"
+grep -q "K_FITTED" "$LG"
+grep -q "c.bottom=0;c.left=0;c.right=0" "$LG"
+grep -q "a\*a\*(3f-2f\*a)" "$LG"
+grep -q "fitMatrix" "$LH"
+grep -q "h-bh\*scale" "$LH"
+grep -q "ScaleType.MATRIX" "$LH"
+! grep -q "setScaleY" "$LH" || { echo "ampliacao blur/ambiente deslocando inferior das bordas voltou"; exit 1; }
+grep -q "screenH\*0.50f" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "hasLower?0:160" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+echo "verificar: OK 1.53"
+
+# 1.54: roda de cores sem auto-reset (Cores nao se reconstroi pela
+# propria gravacao; matiz grava so ao soltar) + cores dos botoes
+# padrao do app inteiro (fundo/tema/neutro, config em Temas)
+BC=app/src/main/java/com/victor/drawingv/core/ButtonColors.java
+BCS=app/src/main/java/com/victor/drawingv/themes/ButtonColorSettings.java
+test -f "$BC";test -f "$BCS"
+grep -q 'title.equals("Cores")' app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "return ActionNet.T_THEME.equals(topic)||ActionNet.T_DATA.equals(topic);" app/src/main/java/com/victor/drawingv/MainActivity.java
+! grep -q "saveHue(false)" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java || { echo "matiz gravando durante o giro voltou (auto-reset)"; exit 1; }
+grep -q "st.saveHue(true); // matiz atual" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "Ui.restylePill" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q 'FUNDO="fundo"' "$BC";grep -q 'TEMA="tema"' "$BC";grep -q 'NEUTRO="neutro"' "$BC"
+grep -q 'st.s("bgphoto"' "$BC";grep -q "onColor" "$BC"
+grep -q "buttonPalette=ButtonColors.palette" app/src/main/java/com/victor/drawingv/core/Theme.java
+grep -q "t.buttonColor(idx)" app/src/main/java/com/victor/drawingv/core/Ui.java
+grep -q "t.buttonPalette" app/src/main/java/com/victor/drawingv/core/Icons.java
+grep -q "Icons.icon(glyph,idx,t)" app/src/main/java/com/victor/drawingv/core/PinterestMenu.java
+grep -q "Icons.icon(glyph,idx,theme)" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "t.buttonColor(0)" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+grep -q '"Cores dos botões"' app/src/main/java/com/victor/drawingv/themes/*.java
+grep -q "ButtonColors.KEY" app/src/main/java/com/victor/drawingv/core/Store.java
+grep -q "ButtonColors.KEY" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+! grep -q "g.setColor(t.dark?0xFFFFFFFF:0xFF111827)" app/src/main/java/com/victor/drawingv/core/Ui.java || { echo "botao preto/branco fixo voltou"; exit 1; }
+echo "verificar: OK 1.54"
+
+# 1.55: inferior desce ate cobrir o rodape da tela (folga medida
+# no layout real vira altura da vista; laterais/gradiente intactos)
+grep -q "col.getHeight()-lowerView.getBottom()" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "llp.height+=gap" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "addOnLayoutChangeListener" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+echo "verificar: OK 1.55"
+
+# 1.56: crash em Sites/qualquer pagina salva — interceptador do
+# bloqueador roda FORA da UI e nao pode tocar na WebView (getUrl
+# fora da thread da tela derrubava o processo em qualquer site)
+SS=app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "AtomicReference<String> pageHost" "$SS"
+grep -q "pageHost.set(hostOf(u))" "$SS"
+grep -q "AtomicBoolean adBlock" "$SS"
+grep -q "String ph=pageHost.get()" "$SS"
+! grep -Eq '(^|[^A-Za-z])v\.getUrl\(\)' "$SS" || { echo "WebView tocada fora da UI no interceptador voltou (crash em sites)"; exit 1; }
+grep -q "renderFails\[0\]>2" "$SS"
+grep -q "reopenDestroyed" "$SS"
+grep -q "SitesScreen.reopenDestroyed" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "SitesScreen.onPagePresented(nav.top" app/src/main/java/com/victor/drawingv/MainActivity.java
+! grep -q "SitesScreen.pauseAll(false)" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "WebView escondida retomando voltou"; exit 1; }
+grep -q "browserFallback" "$SS"
+grep -q '"fav:"+host' "$SS"
+echo "verificar: OK 1.56"
+
+# 1.57: pinca diminuindo nao pode empurrar a foto para fora da tela
+# (zoom ancorado no foco + clampPan + assentamento ao soltar)
+VS=app/src/main/java/com/victor/drawingv/folders/ViewerScreen.java
+grep -q "void clampPan()" "$VS"
+grep -q "void settleZoom()" "$VS"
+grep -q "tx=focusX-cx-ns\*(lastFocusX-cx-tx)/scale" "$VS"
+grep -q "scale=ns;clampPan()" "$VS"
+grep -q "tx+=mx;ty+=my;clampPan()" "$VS"
+grep -q "lastDist=0;settleZoom()" "$VS"
+! grep -q "scale=Math.max(1,Math.min(6,scale\*d/lastDist))" "$VS" || { echo "escala solta sem ancora/clamp voltou (foto some ao diminuir o zoom)"; exit 1; }
+echo "verificar: OK 1.57"
+
+# 1.58: retorno de site sem travadas duras fora de sincronismo —
+# tela congelada no ato do toque cobre o retorno, restauracao
+# escondida embaixo, revelacao so com o ponto estavel
+grep -q "PixelCopy.request" "$SS"
+grep -q "freezeForce\[0\]=true;freezePage.run()" "$SS"
+grep -q "cover.setImageBitmap(frozen\[0\])" "$SS"
+grep -q "covering\[0\]=true" "$SS"
+grep -q "revealCover.run()" "$SS"
+grep -q "history.scrollRestoration='manual'" "$SS"
+grep -q "dest.equals(frozenUrl\[0\])" "$SS"
+! grep -q "postDelayed(revealCover,2800)" "$SS" && { echo "capa de retorno sem teto (pode prender a tela)"; exit 1; } || true
+grep -q "uiHandler.postDelayed(revealCover,2800)" "$SS"
+echo "verificar: OK 1.58"
+
+# 1.59: tocar na imagem inferior da inicial NAO abre as
+# configuracoes dela — acesso so pelo + > Temas (tile e opcao
+# do + de Temas); segurar segue o menu geral da imagem
+HS=app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+! grep -q "lowerView.setOnClickListener" "$HS" || { echo "clique na imagem inferior abrindo configuracoes voltou"; exit 1; }
+! grep -q "HomeLowerImage.build" "$HS" || { echo "inicial abrindo configuracoes da inferior voltou"; exit 1; }
+grep -q "lowerView.setClickable(false)" "$HS"
+grep -q 'ImageActions.attach(h,lowerView,lower,"homeLower")' "$HS"
+grep -q '"Imagem inferior de início",0' app/src/main/java/com/victor/drawingv/themes/*.java
+grep -q '"Imagem inferior de início",0' app/src/main/java/com/victor/drawingv/themes/*.java
+echo "verificar: OK 1.59"
+
+# 1.60: prioridade por BOTAO de nivel (Sem/Baixa/Media/Alta, sem
+# digitar sufixo) + janela flutuante que abraca o conteudo e cabe
+# na tela (fundo sem altura minima, teto pos-layout, teclado)
+PR=app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
+grep -q "LEVEL_LABEL={\"Sem\",\"Baixa\",\"Média\",\"Alta\"}" "$PR"
+grep -q "studyForm(h,\"Adicionar\"" "$PR"
+grep -q "studyItem(txt,lv)" "$PR"
+grep -q "\"Prioridade baixa\"" "$PR"
+grep -q "\"Sem prioridade\"" "$PR"
+! grep -q "Ex.: mãos — alta" "$PR" || { echo "prioridade digitada no nome voltou"; exit 1; }
+grep -q "prioridade baixa" app/src/main/java/com/victor/drawingv/profile/StudyStatsScreen.java
+GP=app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+PB=app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+grep -q "POPUP_FORM_MAX_DP=560" "$GP"
+grep -q "POPUP_MAX_HEIGHT_PCT=88" "$GP"
+grep -q "SOFT_INPUT_ADJUST_RESIZE" "$GP"
+grep -q "decor.post(()->refit(d,t,fside))" "$GP"
+grep -q "styleActionButton" "$GP"
+! grep -q "a.height=grid?side" "$GP" || { echo "quadrado vazio da janela voltou"; exit 1; }
+grep -q "class StretchDrawable" "$PB"
+grep -q "getIntrinsicHeight(){return -1;}" "$PB"
+! grep -q "new BitmapDrawable" "$PB" || { echo "fundo com altura minima (vazio gigante) voltou"; exit 1; }
+echo "verificar: OK 1.60"
+
+# 1.61: carregamento de todas as paginas/funcoes (fila por
+# visibilidade + cache disco + crossfade) e pagina escolhida no
+# menu voltando ao MENU, nao a inicial
+IL=app/src/main/java/com/victor/drawingv/core/ImageLoader.java
+grep -q "loadFor" "$IL"
+grep -q "eligible(Request r)" "$IL"
+grep -q "thumb-cache" "$IL"
+grep -q "deliverBatched" "$IL"
+grep -q "MAX_ACTIVE=2" "$IL"
+! grep -q "WeakReference<Consumer" "$IL" || { echo "callback fraco de imagem voltou (imagem pode nunca chegar)"; exit 1; }
+grep -q "ImageLoader.loadFor" app/src/main/java/com/victor/drawingv/folders/ThumbBlendView.java
+grep -q "ImageLoader.loadHiResFor" app/src/main/java/com/victor/drawingv/board/BoardView.java # 1.73: prancheta em alta resolucao no carregador central
+grep -q "Lane.INTERACTIVE" app/src/main/java/com/victor/drawingv/folders/ViewerScreen.java
+grep -q "Lane.INTERACTIVE" app/src/main/java/com/victor/drawingv/books/PdfReaderScreen.java
+grep -q "FAV_MEM" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "buttonPaletteCache" app/src/main/java/com/victor/drawingv/core/ButtonColors.java
+BS=app/src/main/java/com/victor/drawingv/books/BooksScreen.java
+PC=app/src/main/java/com/victor/drawingv/books/PdfCoverCache.java
+test -f "$PC"
+grep -q "booksIndex" "$BS"
+grep -q "TILE_BATCH" "$BS"
+grep -q "refreshWhenIdle" "$BS"
+grep -q "pdf-covers" "$PC"
+grep -q "eligible(Request r)" "$PC"
+! grep -q "POOL.execute" "$BS" || { echo "capa PDF FIFO voltou"; exit 1; }
+grep -q "startsWith(\"booksIndex\")" app/src/main/java/com/victor/drawingv/core/Store.java
+grep -q "opensPage" app/src/main/java/com/victor/drawingv/core/PlusOption.java
+grep -q "PlusOption.page(name" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "o.opensPage" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "ImageLoader.wake" app/src/main/java/com/victor/drawingv/MainActivity.java
+echo "verificar: OK 1.61"
+
+# 1.62: pontos fracos da auditoria resolvidos sem quebrar o
+# existente — backup em streaming (nada do zip inteiro em
+# memoria), grades grandes virtualizadas com reciclagem e
+# relatorio de falha proprio
+BU=app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q "static Staged readZip" "$BU"
+grep -q "backup-import-" "$BU"
+grep -q "staged.cleanup()" "$BU"
+grep -q "copyFile(data,f)" "$BU"
+! grep -q "Map<String,byte\[\]>" "$BU" || { echo "backup lendo zip inteiro em memoria voltou"; exit 1; }
+VG=app/src/main/java/com/victor/drawingv/core/VirtualGrid.java
+test -f "$VG"
+grep -q "OVERSCAN_PX" "$VG"
+grep -q "pool.pollFirst()" "$VG"
+grep -q "indexOf=new IdentityHashMap" "$VG"
+! grep -q "v.setTag(i)" "$VG" || { echo "indice na tag da vista (conflita com token do ImageLoader)"; exit 1; }
+grep -q "addOnScrollChangedListener" "$VG"
+! grep -q "scroller.setOnScrollChangeListener" "$VG" || { echo "grade virtual roubando ouvinte da pagina"; exit 1; }
+FS=app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java
+grep -q "VIRTUAL_MIN=60" "$FS"
+grep -q "addThumbsVirtual" "$FS"
+grep -q "imgs.size()>VIRTUAL_MIN" "$FS"
+grep -q "FoldersScreen.VIRTUAL_MIN" app/src/main/java/com/victor/drawingv/folders/FolderSelect.java
+CR=app/src/main/java/com/victor/drawingv/core/CrashReport.java
+test -f "$CR"
+grep -q "setDefaultUncaughtExceptionHandler" "$CR"
+grep -q "prev.uncaughtException" "$CR"
+grep -q "CrashReport.install(this)" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "CrashReport.offerIfAny(this)" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "Relatório de falha" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java
+echo "verificar: OK 1.62"
+
+# 1.63: tela de funcao abre inteira e REABRE ao voltar ao menu —
+# sem trava permanente no tile do menu retido (1.61) e animacao
+# padrao de entrada/saida sincronizada sem sobrescrever
+MO=app/src/main/java/com/victor/drawingv/core/Motion.java
+MA=app/src/main/java/com/victor/drawingv/MainActivity.java
+! grep -q "setTag(Boolean.TRUE)" "$MA" || { echo "trava permanente no tile do menu voltou (pagina nao reabre)"; exit 1; }
+grep -q "crossFadeGen" "$MO"
+grep -q "pageTransitionRemainingMs" "$MO"
+grep -q "cancelPageTransition" "$MO"
+grep -q "Motion.cancelPageTransition(content)" "$MA"
+grep -q "if(!stale(top))return;" "$MA"
+grep -q "Motion.pageTransitionRemainingMs()" "$MA"
+grep -q "scheduleNetRebuild" "$MA"
+echo "verificar: OK 1.63"
+
+# 1.64: transicao de pagina sem fantasma (video dele: Cores/Inspiracao
+# sobre o menu Funcoes) — relogio UNICO sequencial: antiga sai na
+# primeira metade, nova entra na segunda, nunca as duas visiveis;
+# navegar no meio assenta a anterior; escudo segura toque no fade
+grep -q "pageAnimator" "$MO"
+grep -q "t<0.5f" "$MO"
+grep -q "applyExit(gone,style,dir,slide" "$MO"
+grep -q "next.setAlpha(0f)" "$MO"
+grep -q "shield.setClickable(true)" "$MO"
+grep -q "previewPageTransition" "$MO"
+! grep -q "gone.animate().alpha(1f)" "$MO" || { echo "antiga solida sob a nova voltou (fantasma)"; exit 1; }
+echo "verificar: OK 1.64"
+
+# 1.65: pacote de mascote de pausas REMOVIDO a pedido dele (tela,
+# emocoes instalaveis e opcoes no + do Perfil/Pranchetas/Estatisticas);
+# fica SO a janela flutuante de aviso de pausa (profile/PauseNotice,
+# chamada pelo tempo de estudo, com +5 min).
+test ! -f app/src/main/java/com/victor/drawingv/profile/PauseMascot.java || { echo "PauseMascot voltou"; exit 1; }
+test -f app/src/main/java/com/victor/drawingv/profile/PauseNotice.java
+grep -q "PauseNotice.show" app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
+grep -q 'setTitle("Pausa")' app/src/main/java/com/victor/drawingv/profile/PauseNotice.java
+grep -q '"+5 min"' app/src/main/java/com/victor/drawingv/profile/PauseNotice.java
+! grep -Rq "PauseMascot\|pauseMascots\|Mascote de pausas" app/src/main/java || { echo "mascote de pausas voltou ao codigo"; exit 1; }
+echo "verificar: OK 1.65"
+
+# 1.66: itens invisiveis removidos e sem gerar de novo; GIF mascote
+# removido; janela flutuante de vidro fosco elegante SEM tiles
+PI=app/src/main/java/com/victor/drawingv/core/PhantomItems.java
+test -f "$PI"
+grep -q "validImage(String path,boolean deep)" "$PI"
+grep -q "cleanFolderImages" "$PI"
+grep -q "cleanBoardImages" "$PI"
+grep -q "boardKeep:" "$PI"
+grep -q "PhantomItems.cleanAll(store,false)" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q 'ActionNet.io("phantom:clean"' app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "PhantomItems.cleanAll(st,true)" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+! grep -q 'boards.add("Prancheta 1");st.list("boards",boards)' app/src/main/java/com/victor/drawingv/board/BoardScreen.java || { echo "prancheta vazia automatica voltou"; exit 1; }
+! grep -q 'folders.add("Referências");st.list("folders",folders)' app/src/main/java/com/victor/drawingv/board/BoardImport.java || { echo "pasta vazia automatica voltou"; exit 1; }
+! grep -Rq '"GIF mascote"\|"Remover mascote"\|pickFile(34\|code==34\|st.s("mascot"' app/src/main/java || { echo "GIF mascote voltou"; exit 1; }
+grep -q 'st.p.contains("mascot")' "$PI" # migracao apaga a chave antiga
+GP=app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+! grep -q "cellGlass" "$GP" || { echo "tile dentro da janela flutuante voltou"; exit 1; }
+grep -q "e.setBackgroundColor(Color.TRANSPARENT); // campo sem tile" "$GP"
+grep -q "b.setBackgroundColor(Color.TRANSPARENT);" "$GP"
+grep -q "Ui.readableShadow(b,t)" "$GP"
+grep -q "PILL_POPUP_TAG" app/src/main/java/com/victor/drawingv/core/Ui.java
+grep -q "LinearGradient(0,0,0,fh" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+echo "verificar: OK 1.66"
+
+# 1.67: texto adaptativo fora de vez; velocidade condizente com o
+# valor selecionado no app inteiro (um relogio so: core/Motion)
+test ! -f app/src/main/java/com/victor/drawingv/core/AdaptiveTextView.java
+test ! -f app/src/main/java/com/victor/drawingv/core/Backdrop.java
+! grep -Rq "AdaptiveTextView\|Backdrop\.register\|Backdrop\.luminanceBehind\|luminanceBehind" app/src/main/java || { echo "texto adaptativo voltou"; exit 1; }
+MO=app/src/main/java/com/victor/drawingv/core/Motion.java
+grep -q "public static double factor(int cat)" "$MO"
+grep -q "Math.max(16,Math.min(8000,d))" "$MO"
+! grep -q "Math.max(60,Math.min(1600" "$MO" || { echo "piso/teto distorcendo velocidade voltou"; exit 1; }
+grep -q "windowStyleRes(d.getContext())" "$MO"
+grep -q "animRes(a,CAT_PAGES,true)" "$MO"
+! grep -q "android.R.style.Animation_Dialog" "$MO" || { echo "animacao de janela fixa do sistema voltou"; exit 1; }
+for ms in 80 107 142 160 213 284 320 427 569 640 853 1280; do
+  test -f "app/src/main/res/anim/fade_in_$ms.xml" || { echo "fade_in_$ms sumiu"; exit 1; }
+  test -f "app/src/main/res/anim/fade_out_$ms.xml" || { echo "fade_out_$ms sumiu"; exit 1; }
+  grep -q "WindowAnim_$ms" app/src/main/res/values/styles.xml || { echo "WindowAnim_$ms sumiu"; exit 1; }
+done
+grep -q "inertia.setDuration(Motion.duration(Motion.CAT_MEDIA,650))" app/src/main/java/com/victor/drawingv/board/BoardView.java
+! grep -q "inertia.setDuration(650)" app/src/main/java/com/victor/drawingv/board/BoardView.java || { echo "inercia fixa voltou"; exit 1; }
+grep -q "Motion.generalFactor()" app/src/main/java/com/victor/drawingv/home/CoverWaves.java
+! grep -Rq "Motion.fadeIn(tile)" app/src/main/java || { echo "fade proprio de tile dessincronizado voltou"; exit 1; }
+! grep -q "Math.max(60,Motion.duration" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java || { echo "piso de 60ms na revelacao do site voltou"; exit 1; }
+# nenhuma duracao de animacao fixa fora do relogio unico
+! grep -Rn "setDuration([0-9]" app/src/main/java --include="*.java" | grep -v "core/Motion.java" | grep -q . || { echo "duracao fixa fora de core/Motion"; grep -Rn "setDuration([0-9]" app/src/main/java --include="*.java" | grep -v "core/Motion.java"; exit 1; }
+echo "verificar: OK 1.67"
+
+# 1.68: lote direto no + do site (app/galeria/aparelho), miniaturas
+# selecionadas sempre visiveis, mesmo lote nas pastas baixadas,
+# capas PDF pre-aquecidas/sincronas e fontes FONTES/nova/instalar
+SS=app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
+grep -q "Baixar em lote as imagens lidas" "$SS"
+grep -q "Selecionar imagens lidas manualmente" "$SS"
+grep -q "Baixar pasta do Pinterest" "$SS"
+grep -q "updatePlusForView" "$SS"
+grep -q "Galeria do celular · Pictures/DRAWING V" "$SS"
+grep -q "Escolher pasta do aparelho" "$SS"
+grep -q "Dest.gallery" "$SS"
+grep -q "Salvar site de fontes" "$SS"
+grep -q "FONTES na memória interna" "$SS"
+grep -q "Criar nova pasta na memória interna" "$SS"
+grep -q "Instalar fonte no app" "$SS"
+grep -q "collectFontLinks" "$SS"
+test -f app/src/main/java/com/victor/drawingv/core/DeviceFolders.java
+grep -q "pickFolderTree" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "og:image" app/src/main/java/com/victor/drawingv/sites/ImageCollector.java
+grep -q "Selecionadas para baixar:" app/src/main/java/com/victor/drawingv/sites/ImagePickerScreen.java
+grep -q "THUMB_WAITERS" app/src/main/java/com/victor/drawingv/sites/ImagePickerScreen.java
+grep -q "Baixar/exportar selecionadas em lote" app/src/main/java/com/victor/drawingv/folders/FolderSelect.java
+grep -q "exportToGalleryFolder" app/src/main/java/com/victor/drawingv/core/ImageActions.java
+grep -q "public static void prewarm" app/src/main/java/com/victor/drawingv/books/BooksScreen.java
+grep -q "BooksScreen.prewarm(this)" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "step\[0\].doFrame(0)" app/src/main/java/com/victor/drawingv/books/BooksScreen.java
+grep -q "static void prewarm" app/src/main/java/com/victor/drawingv/books/PdfCoverCache.java
+grep -q "fontSites" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+echo "verificar: OK 1.68"
+
+# 1.69: "Retornar ao app" sai direto sem andar no historico do
+# site (Instagram nao executava, Google Imagens retrocedia) e
+# capas de PDF sem atraso: promocao do prewarm, lane interativa
+# p/ capa na tela, longe da tela nao renderiza, scan atrasado
+grep -q "void leavePage(View v)" app/src/main/java/com/victor/drawingv/core/Host.java
+grep -q "public void leavePage(View v)" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "Runnable returnToApp" "$SS"
+grep -q "h.leavePage(f)" "$SS"
+! grep "h\.back();" "$SS" | grep -v "public void back(){h.back();}" | grep -q . || { echo "retornar ao app voltou a andar no historico do site"; exit 1; }
+PC=app/src/main/java/com/victor/drawingv/books/PdfCoverCache.java
+grep -q "r.prewarm=false; // vista na tela promove" "$PC"
+grep -q "ACTIVE.get(key)" "$PC"
+grep -q "ActionNet.interactive(null" "$PC"
+grep -q "MAX_ACTIVE=4" "$PC"
+grep -q "waiterState" "$PC"
+grep -q "prewarmCap" "$PC"
+! grep -q "500000+r.seq" "$PC" || { echo "prewarm depriorizado voltou"; exit 1; }
+BS=app/src/main/java/com/victor/drawingv/books/BooksScreen.java
+grep -q "ActionNet.uiDelayed(col,1200" "$BS"
+grep -q "col.post(PdfCoverCache::wake)" "$BS"
+echo "verificar: OK 1.69"
+
+# 1.70 planilha: transicoes sincronizadas c/ opcoes, claro gelo/
+# escuro prata, icones/botoes sem tile/borda so forma + sombra 50%,
+# ZArchiver internos + nativo so backup, sites conteudo Pinterest,
+# ordem das misturas, livros organizacoes, temas por pagina +
+# paleta gerada inteligente, foto perfil formato/tamanho/borda
+MO=app/src/main/java/com/victor/drawingv/core/Motion.java
+grep -q "animTransitionStyle" "$MO"
+grep -q "crossFade(ViewGroup parent,View next,boolean forward)" "$MO"
+for st in sequencial deslize zoom desvanecer; do grep -q "$st" app/src/main/java/com/victor/drawingv/themes/AnimSpeed.java || { echo "transicao $st sumiu"; exit 1; }; done
+test -f app/src/main/res/anim/slide_in_320.xml
+test -f app/src/main/res/anim/zoom_in_320.xml
+grep -q "WindowAnimSlide_320" app/src/main/res/values/styles.xml
+grep -q "0xFFF2F7FC\|F2F7FC" app/src/main/java/com/victor/drawingv/core/Theme.java
+grep -q "0xFF050607\|050607" app/src/main/java/com/victor/drawingv/core/Theme.java
+! grep -q "drawRoundRect" app/src/main/java/com/victor/drawingv/core/Icons.java || { echo "tile de icone voltou"; exit 1; }
+grep -q "TEXT_SHADOW_ALPHA" app/src/main/java/com/victor/drawingv/core/Ui.java
+grep -q "ru.zdevs.zarchiver" app/src/main/java/com/victor/drawingv/core/InternalFiles.java
+grep -q "ZArchiver não encontrado" app/src/main/java/com/victor/drawingv/MainActivity.java
+grep -q "sitesLayout" "$SS"
+grep -q "site-snaps" "$SS"
+grep -q "Organização dos sites" "$SS"
+grep -q "Ordem das cores" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "booksLayout" "$BS"
+for lo in grade2 grade3 grade4 grade6 lista pinterest; do grep -q "$lo" "$BS" || { echo "livros $lo sumiu"; exit 1; }; done
+test -f app/src/main/java/com/victor/drawingv/themes/ThemeSections.java
+test -f app/src/main/java/com/victor/drawingv/themes/AppPaletteSettings.java
+grep -q "themePalette" app/src/main/java/com/victor/drawingv/colors/PalettesScreen.java
+test -f app/src/main/java/com/victor/drawingv/core/ProfilePhotoView.java
+test -f app/src/main/java/com/victor/drawingv/themes/ProfilePhotoSettings.java
+grep -q "profileBorderHue" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q "animTransitionStyle" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+echo "verificar: OK 1.70"
+
+# 1.71 foto de perfil na frente e nitida: sombra com pincel
+# proprio, foto sempre opaca, bringToFront inicial/perfil
+PP=app/src/main/java/com/victor/drawingv/core/ProfilePhotoView.java
+grep -q "shadowPaint" "$PP"
+grep -q "paint.setAlpha(255)" "$PP"
+grep -q "c.drawPath(path,shadowPaint)" "$PP"
+! grep -q "c.drawPath(path,paint)" "$PP" || { echo "sombra voltou ao pincel da foto (alfa vaza)"; exit 1; }
+grep -q "prof.bringToFront()" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "prof.bringToFront()" app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
+echo "verificar: OK 1.71"
+
+# 1.72 Sites salvos: Conteudo Pinterest padrao + miniatura de
+# conteudo gerada sozinha p/ site sem snapshot (print: so icone)
+grep -q "sitesLayout172" "$SS"
+grep -q 'st.s("sitesLayout","conteudo")' "$SS"
+grep -q "Conteúdo · Pinterest (padrão)" "$SS"
+! grep -q 'st.s("sitesLayout","logo")' "$SS" || { echo "Sites voltou p/ Logo como padrao"; exit 1; }
+grep -q "ensureContentThumb" "$SS"
+grep -q "contentImageCandidates" "$SS"
+grep -q "og:image" "$SS"
+grep -q "sitesnaptry:" "$SS"
+grep -q "snapshotKey" "$SS"
+grep -q "getLocationInWindow" "$SS"
+! grep -q "wv.getLocationOnScreen" "$SS" || { echo "PixelCopy voltou p/ coordenada da tela"; exit 1; }
+grep -q "isBlankFrame" "$SS"
+grep -q "drawFallback" "$SS"
+grep -q "postDelayed(freezePage,2200)" "$SS"
+grep -q "sitesLayout172" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+echo "verificar: OK 1.72"
+
+# 1.73 prancheta em alta resolucao: sem teto de miniatura (384px
+# no POCO pixelava no zoom), sem disco recomprimido, decode pelo
+# tamanho na tela (item x zoom, faixas ate 3200)
+BV=app/src/main/java/com/victor/drawingv/board/BoardView.java
+IL=app/src/main/java/com/victor/drawingv/core/ImageLoader.java
+grep -q "loadHiResFor" "$BV"
+grep -q "cachedHiRes" "$BV"
+grep -q "BUCKETS={512,1024,1536,2048,2560,3200}" "$BV"
+! grep -q "ImageLoader.loadFor(this,path,bucket" "$BV" || { echo "prancheta voltou p/ decode de miniatura (pixelado no zoom)"; exit 1; }
+! grep -q "need<=360?360:need<=720?720:1080" "$BV" || { echo "teto 1080 da prancheta voltou"; exit 1; }
+grep -q "loadHiResFor" "$IL"
+grep -q "hiWanted" "$IL"
+grep -q "if(!job.hi){bmp=readDisk" "$IL"
+grep -q "!job.hi&&job.wanted<=900" "$IL"
+grep -q "createScaledBitmap" app/src/main/java/com/victor/drawingv/core/Ui.java
+echo "verificar: OK 1.73"

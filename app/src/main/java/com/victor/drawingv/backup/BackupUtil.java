@@ -1,0 +1,420 @@
+
+package com.victor.drawingv.backup;
+import android.content.*;import android.net.*;import com.victor.drawingv.core.*;
+import java.io.*;import java.util.*;import java.util.zip.*;import org.json.*;
+public class BackupUtil{
+ public static void exportZip(Host h,Uri dest,boolean total)throws Exception{
+  Store st=h.store();OutputStream os=h.activity().getContentResolver().openOutputStream(dest);
+  ZipOutputStream z=new ZipOutputStream(os);
+  JSONObject root=new JSONObject();
+  root.put("app","DRAWING V");root.put("total",total);
+  for(String k:new String[]{"name","focus","goal","font","booksTree","paletteImage","paletteSavedSig"})
+   root.put(k,st.s(k,""));
+  root.put("dark",st.b("dark",false));root.put("a11y",st.b("a11y",false));
+  root.put("accent",st.i("accent",0));root.put("accent2",st.i("accent2",0));
+  root.put("bgsharp",st.i("bgsharp",st.i("bgop",55)));
+  root.put("menuStyle",st.s("menuStyle","pinterest"));root.put(ButtonColors.KEY,st.s(ButtonColors.KEY,ButtonColors.FUNDO));root.put("folderStyle",st.s("folderStyle","quadrada"));root.put("boardStyle",st.s("boardStyle","quadrada"));root.put("thumbLayout",st.s("thumbLayout","pinterest"));root.put("coverScale",st.i("coverScale",100));root.put("thumbScale",st.i("thumbScale",100));root.put("folderSort",st.s("folderSort",""));root.put("imgSort",st.s("imgSort",""));root.put("buttonScale",st.i("buttonScale",100));root.put("iconScale",st.i("iconScale",100));root.put("textScale",st.i("textScale",100));
+  root.put("studying",new JSONArray(st.list("studying")));
+  root.put("palette",new JSONArray(st.list("palette")));
+  root.put("trash",new JSONArray(total?st.list("trash"):new ArrayList<>()));
+  JSONObject mediaMap=new JSONObject();
+  for(String k:new String[]{"cover","profile","bgphoto","paletteImage","homeLower"}){
+   String path=st.s(k,"");if(!path.isEmpty())mediaMap.put(k,new File(path).getName());}
+  root.put("mediaMap",mediaMap);root.put("homeLowerSource",st.s("homeLowerSource",""));
+  // 1.51: gradiente da inferior (formato/intensidade/quatro lados)
+  com.victor.drawingv.home.LowerGradientConfig lgc=
+   com.victor.drawingv.home.LowerGradientConfig.fromStore(st);
+  root.put(com.victor.drawingv.home.LowerGradientConfig.K_FORMAT,lgc.format);
+  root.put(com.victor.drawingv.home.LowerGradientConfig.K_INTENSITY,lgc.intensity);
+  root.put(com.victor.drawingv.home.LowerGradientConfig.K_TOP,lgc.top);
+  root.put(com.victor.drawingv.home.LowerGradientConfig.K_BOTTOM,lgc.bottom);
+  root.put(com.victor.drawingv.home.LowerGradientConfig.K_LEFT,lgc.left);
+  root.put(com.victor.drawingv.home.LowerGradientConfig.K_RIGHT,lgc.right);
+  root.put("folders",new JSONArray(st.list("folders")));
+  root.put("boards",new JSONArray(st.list("boards")));
+  root.put("sites",new JSONArray(st.list("sites")));
+  root.put("fonts",new JSONArray(st.list("fonts"))); // fontes externas instaladas
+  root.put("history",new JSONArray(st.list("history")));
+  root.put("favLessons",new JSONArray(st.list("favLessons")));
+  root.put("savedPalettes",new JSONArray(st.list("savedPalettes")));
+  root.put("materials",new JSONArray(st.list("materials")));
+  root.put("booksInternalReader",st.b("booksInternalReader",false));
+  for(String ak:Motion.SPEED_KEYS)root.put(ak,st.i(ak,100)); // velocidades
+  root.put("breakMins",st.i("breakMins",0));root.put("colorHue",st.i("colorHue",0));
+  root.put("colorMode",st.s("colorMode",""));root.put("menuStyleV135",st.b("menuStyleV135",false));
+  // 1.70 planilha: transicao, paleta do app, foto de perfil,
+  // organizacao de Sites/Livros e paleta gerada em Cores
+  for(String k:new String[]{"animTransitionStyle","appPaletteColors","appPaletteName","profileShape","sitesLayout","booksLayout","themePaletteName","themePaletteSource","themePaletteAt"})
+   root.put(k,st.s(k,""));
+  root.put("sitesLayout172",st.b("sitesLayout172",false));
+  root.put("profileSize",st.i("profileSize",100));
+  root.put("profileBorderHue",st.i("profileBorderHue",-1));
+  root.put("profileBorderWidth",st.i("profileBorderWidth",0));
+  root.put("themePalette",new JSONArray(st.list("themePalette")));
+  JSONObject siteNames=new JSONObject();
+  for(Map.Entry<String,?> e:st.p.getAll().entrySet())
+   if(e.getKey().startsWith("sitename:")&&e.getValue() instanceof String)
+    siteNames.put(e.getKey().substring(9),e.getValue());
+  root.put("siteNames",siteNames);
+  JSONArray fontSites=new JSONArray();
+  for(Map.Entry<String,?> e:st.p.getAll().entrySet())
+   if(e.getKey().startsWith("fontsite:")
+    &&Boolean.TRUE.equals(e.getValue()))
+    fontSites.put(e.getKey().substring(9));
+  root.put("fontSites",fontSites);
+  JSONObject imgs=new JSONObject();
+  if(total){for(String f:st.list("folders"))imgs.put(f,new JSONArray(st.list("imgs:"+f)));
+   for(String b:st.list("boards"))imgs.put("board:"+b,new JSONArray(st.list("board:"+b)));}
+  root.put("images",imgs);
+  JSONObject boardMeta=new JSONObject();
+  for(String b:total?st.list("boards"):new ArrayList<String>()){JSONObject m=new JSONObject();
+   JSONArray pos=new JSONArray();
+   for(int i=0;i<st.list("board:"+b).size();i++)
+    pos.put(st.s("boardpos:"+b+":"+i,""));
+   m.put("pos",pos);m.put("cam",st.s("boardcam:"+b,""));
+   m.put("conn",new JSONArray(st.list("boardconn:"+b)));
+   m.put("ids",new JSONArray(st.list("boardids:"+b)));
+   boardMeta.put(b,m);}
+  root.put("boardMeta",boardMeta);
+  JSONObject notes=new JSONObject(); // notas das imagens (prancheta)
+  for(Map.Entry<String,?> e:st.p.getAll().entrySet()){
+   if(e.getKey().startsWith("note:")&&e.getValue() instanceof String
+    &&!((String)e.getValue()).isEmpty())
+    notes.put(new File(e.getKey().substring(5)).getName(),e.getValue());}
+  root.put("notes",notes);
+  z.putNextEntry(new ZipEntry("drawing-v.json"));
+  z.write(root.toString().getBytes("UTF-8"));z.closeEntry();
+  if(total){Set<String> done=new HashSet<>();
+   List<String> all=new ArrayList<>();
+   for(String f:st.list("folders"))all.addAll(st.list("imgs:"+f));
+   for(String b:st.list("boards"))all.addAll(st.list("board:"+b));
+   for(String[] fe:com.victor.drawingv.themes.Fonts.installed(st))
+    all.add(new File(st.dir("fonts"),fe[1]).getAbsolutePath());
+   all.add(st.s("cover",""));all.add(st.s("profile",""));all.add(st.s("bgphoto",""));all.add(st.s("paletteImage",""));all.add(st.s("homeLower",""));
+   for(String p:all){if(p==null||p.isEmpty()||!done.add(p))continue;File f=new File(p);
+    if(!f.exists())continue;z.putNextEntry(new ZipEntry("media/"+f.getName()));
+    FileInputStream in=new FileInputStream(f);byte[]buf=new byte[8192];int n;
+    while((n=in.read(buf))>0)z.write(buf,0,n);in.close();z.closeEntry();}}
+  z.close();if(os!=null)os.close();
+ }
+ public static java.io.File exportToCache(Host h,boolean total)throws Exception{
+  java.io.File f=new java.io.File(h.activity().getCacheDir(),
+   "drawing-v-backup-"+(total?"total":"parcial")+".zip");
+  exportZip(h,Uri.fromFile(f),total);return f;}
+ /** 1.62: importacao em STREAMING. Antes o zip inteiro era lido
+  *  para um mapa de byte[] em memoria (ate o teto de 768MB) —
+  *  backup gigante podia derrubar por falta de memoria. Agora
+  *  cada entrada e extraida em fluxo para um arquivo temporario
+  *  na area de preparo (cache), com os mesmos tetos anti
+  *  zip-bomb/traversal, e quem usa copia do arquivo em fluxo.
+  *  A area e apagada ao fim da importacao (sucesso ou erro). */
+ static class Staged{
+  final Map<String,File> map=new LinkedHashMap<>();
+  File dir;
+  void cleanup(){
+   if(dir==null)return;
+   File[] fs=dir.listFiles();
+   if(fs!=null)for(File f:fs)f.delete();
+   dir.delete();dir=null;map.clear();}
+ }
+ static Staged readZip(Host h,Uri src)throws Exception{
+  InputStream is=h.activity().getContentResolver().openInputStream(src);
+  if(is==null)throw new IOException("Não consegui abrir o arquivo");
+  // Preparo orfao de importacao interrompida (processo morto no
+  // meio) nao acumula no cache.
+  File[] stale=h.activity().getCacheDir().listFiles(
+   (d,n)->n.startsWith("backup-import-"));
+  if(stale!=null)for(File d:stale){
+   File[] fs=d.listFiles();if(fs!=null)for(File f:fs)f.delete();
+   d.delete();}
+  Staged st=new Staged();
+  st.dir=new File(h.activity().getCacheDir(),
+   "backup-import-"+System.nanoTime());
+  if(!st.dir.mkdirs()){try{is.close();}catch(Exception ignored){}
+   throw new IOException("Sem espaço para preparar a importação");}
+  ZipInputStream z=new ZipInputStream(is);
+  long totalBytes=0;int count=0;
+  try{ZipEntry e;
+   while((e=z.getNextEntry())!=null){if(e.isDirectory())continue;
+    if(++count>20000)throw new IOException("Backup com itens demais");
+    String name=e.getName().replace("\\","/");
+    if(name.contains("../")||name.startsWith("/"))continue;
+    // Nome no disco e so o indice: entrada nenhuma escolhe caminho.
+    File out=new File(st.dir,count+".bin");
+    long item=0;
+    try(FileOutputStream o=new FileOutputStream(out)){
+     byte[]buf=new byte[32768];int n;
+     while((n=z.read(buf))>0){item+=n;totalBytes+=n;
+      if(item>200L*1024*1024)throw new IOException("Item grande demais no backup");
+      if(totalBytes>768L*1024*1024)throw new IOException("Backup grande demais");
+      o.write(buf,0,n);}}
+    st.map.put(name,out);}
+  }catch(Exception ex){st.cleanup();throw ex;}
+  finally{try{z.close();}catch(Exception ignored){}
+   try{is.close();}catch(Exception ignored){}}
+  return st;
+ }
+ /** JSON do backup: unico item lido inteiro (e texto de listas,
+  *  nao midia), com teto proprio bem abaixo do total. */
+ static byte[] readJson(File f)throws Exception{
+  if(f==null)return null;
+  if(f.length()>64L*1024*1024)
+   throw new IOException("Índice do backup grande demais");
+  try(FileInputStream in=new FileInputStream(f);
+      ByteArrayOutputStream b=new ByteArrayOutputStream()){
+   byte[]buf=new byte[32768];int n;
+   while((n=in.read(buf))>0)b.write(buf,0,n);
+   return b.toByteArray();}}
+ static void copyFile(File from,File to)throws Exception{
+  try(FileInputStream in=new FileInputStream(from);
+      FileOutputStream o=new FileOutputStream(to)){
+   byte[]buf=new byte[32768];int n;
+   while((n=in.read(buf))>0)o.write(buf,0,n);}}
+ static String safeBase(String name){
+  String base=new File(name==null?"":name).getName();
+  return base.replaceAll("[^A-Za-z0-9._-]","_");}
+ static final Map<String,String> mediaCache=new HashMap<>();
+ static String saveMedia(Host h,Map<String,File> map,String entry){
+  if(entry==null||entry.isEmpty())return null;
+  String key=null;File data=map.get(entry);
+  if(data!=null)key=entry;
+  if(data==null){ // tenta por nome do arquivo em qualquer pasta do zip
+   String base=new File(entry).getName();
+   for(String k:map.keySet())if(k.endsWith("/"+base)||k.equals(base)){data=map.get(k);key=k;break;}}
+  if(data==null||!data.exists())return null;
+  String cached=mediaCache.get(key);
+  if(cached!=null&&new File(cached).exists())return cached;
+  try{File f=new File(h.store().dir("images"),"imp"+System.nanoTime()+".img");
+   copyFile(data,f); // fluxo arquivo->arquivo, sem byte[] da midia
+   mediaCache.put(key,f.getAbsolutePath());return f.getAbsolutePath();}
+  catch(Exception e){return null;}
+ }
+ /** Acha a mídia de um imageId do VICTOR CRIA mesmo fora das pastas:
+  *  procura images/<id>.* ou qualquer entrada com esse nome-base. */
+ static String saveByImageId(Host h,Map<String,File> map,String imageId){
+  if(imageId==null||imageId.isEmpty())return null;
+  for(String k:map.keySet()){
+   String base=new File(k).getName();
+   int dot=base.lastIndexOf('.');
+   String stem=dot>0?base.substring(0,dot):base;
+   if(stem.equals(imageId))return saveMedia(h,map,k);}
+  return null;
+ }
+ public static String importDrawingV(Host h,Uri src)throws Exception{
+  mediaCache.clear();
+  Staged staged=readZip(h,src);
+  try{return importDrawingVStaged(h,staged.map);}
+  finally{staged.cleanup();}
+ }
+ static String importDrawingVStaged(Host h,Map<String,File> map)throws Exception{
+  byte[] j=readJson(map.get("drawing-v.json"));
+  if(j==null)throw new IOException("Não é backup DRAWING V");
+  JSONObject r=new JSONObject(new String(j,"UTF-8"));Store st=h.store();
+  st.putS("name",r.optString("name",st.s("name","Victor Oliveira")));
+  st.putS("focus",r.optString("focus",""));st.putS("goal",r.optString("goal",""));
+  if(r.has("dark"))st.putB("dark",r.optBoolean("dark"));
+  if(r.has("a11y"))st.putB("a11y",r.optBoolean("a11y"));
+  if(r.optInt("accent",0)!=0)st.putI("accent",r.optInt("accent"));
+  if(r.optInt("accent2",0)!=0)st.putI("accent2",r.optInt("accent2"));
+  if(r.has("bgsharp")){st.putI("bgsharp",r.optInt("bgsharp",55));st.putI("bgop",r.optInt("bgsharp",55));}
+  if(!r.optString("menuStyle").isEmpty())st.putS("menuStyle",r.optString("menuStyle"));
+  if(r.has(ButtonColors.KEY))st.putS(ButtonColors.KEY,ButtonColors.valid(r.optString(ButtonColors.KEY)));
+  for(String fk:new String[]{"folderStyle","boardStyle","thumbLayout","folderSort","imgSort","animTransitionStyle","appPaletteColors","appPaletteName","profileShape","sitesLayout","booksLayout","themePaletteName","themePaletteSource","themePaletteAt"})
+   if(!r.optString(fk).isEmpty())st.putS(fk,r.optString(fk));
+  if(r.has("sitesLayout172"))st.putB("sitesLayout172",r.optBoolean("sitesLayout172"));
+  for(String sk:new String[]{"buttonScale","iconScale","textScale","coverScale","thumbScale"})if(r.has(sk))st.putI(sk,Theme.clampScale(r.optInt(sk,100)));
+  if(!r.optString("font").isEmpty())st.putS("font",r.optString("font"));
+  if(!r.optString("booksTree").isEmpty())st.putS("booksTree",r.optString("booksTree"));
+  for(String lk:new String[]{"studying","palette","history","favLessons","savedPalettes","materials","themePalette"}){
+   List<String> cur=st.list(lk);
+   for(String x:toList(r.optJSONArray(lk)))if(!cur.contains(x))cur.add(x);
+   st.list(lk,cur);}
+  JSONObject mm=r.optJSONObject("mediaMap");
+  if(mm!=null)for(String k:new String[]{"cover","profile","bgphoto","paletteImage","homeLower"}){
+    if(!mm.has(k))continue;
+    String saved=saveMedia(h,map,"media/"+safeBase(mm.optString(k)));
+    if(saved!=null)st.putS(k,saved);}
+  if(mm!=null&&mm.has("homeLower")&&!r.optString("homeLowerSource").isEmpty())st.putS("homeLowerSource",r.optString("homeLowerSource"));
+  // 1.51: gradiente da inferior volta com clamp (backup velho sem
+  // as chaves mantem o ajuste atual).
+  if(r.has(com.victor.drawingv.home.LowerGradientConfig.K_FORMAT))
+   st.putS(com.victor.drawingv.home.LowerGradientConfig.K_FORMAT,
+    com.victor.drawingv.home.LowerGradientConfig.validFormat(
+     r.optString(com.victor.drawingv.home.LowerGradientConfig.K_FORMAT)));
+  if(r.has(com.victor.drawingv.home.LowerGradientConfig.K_INTENSITY))
+   st.putI(com.victor.drawingv.home.LowerGradientConfig.K_INTENSITY,
+    com.victor.drawingv.home.LowerGradientConfig.clampIntensity(
+     r.optInt(com.victor.drawingv.home.LowerGradientConfig.K_INTENSITY,100)));
+  for(String gk:new String[]{com.victor.drawingv.home.LowerGradientConfig.K_TOP,
+    com.victor.drawingv.home.LowerGradientConfig.K_BOTTOM,
+    com.victor.drawingv.home.LowerGradientConfig.K_LEFT,
+    com.victor.drawingv.home.LowerGradientConfig.K_RIGHT})
+   if(r.has(gk))st.putI(gk,
+    com.victor.drawingv.home.LowerGradientConfig.clampSide(r.optInt(gk,0)));
+  JSONObject sn=r.optJSONObject("siteNames");
+  if(sn!=null){Iterator<String> si=sn.keys();
+   while(si.hasNext()){String k=si.next();st.putS("sitename:"+k,sn.optString(k));}}
+  for(String u:toList(r.optJSONArray("fontSites")))
+   st.putB("fontsite:"+u,true);
+  if(r.has("breakMins"))st.putI("breakMins",r.optInt("breakMins"));
+  if(r.has("colorHue"))st.putI("colorHue",r.optInt("colorHue"));
+  if(!r.optString("colorMode").isEmpty())st.putS("colorMode",r.optString("colorMode"));
+  if(r.has("menuStyleV135"))st.putB("menuStyleV135",r.optBoolean("menuStyleV135"));
+  if(r.has("booksInternalReader"))st.putB("booksInternalReader",r.optBoolean("booksInternalReader"));
+  for(String ak:Motion.SPEED_KEYS)if(r.has(ak))st.putI(ak,Motion.clampSpeed(r.optInt(ak,100)));
+  if(r.has("profileSize"))st.putI("profileSize",Math.max(70,Math.min(140,r.optInt("profileSize",100))));
+  if(r.has("profileBorderHue"))st.putI("profileBorderHue",Math.max(-1,Math.min(359,r.optInt("profileBorderHue",-1))));
+  if(r.has("profileBorderWidth"))st.putI("profileBorderWidth",Math.max(0,Math.min(28,r.optInt("profileBorderWidth",0))));
+  Motion.configure(st);
+  // mescla, nunca apaga o existente em silencio
+  List<String> folders=new ArrayList<>(st.list("folders"));
+  for(String f:toList(r.optJSONArray("folders")))if(!folders.contains(f))folders.add(f);
+  st.list("folders",folders);
+  List<String> boardsM=new ArrayList<>(st.list("boards"));
+  for(String b:toList(r.optJSONArray("boards")))if(!boardsM.contains(b))boardsM.add(b);
+  st.list("boards",boardsM);
+  // fontes externas: mescla sem apagar; arquivo volta p/ files/fonts
+  List<String> fontsM=new ArrayList<>(st.list("fonts"));
+  for(String fe:toList(r.optJSONArray("fonts"))){int i=fe.lastIndexOf('|');if(i<=0)continue;
+   String fname=safeBase(fe.substring(i+1));
+   File fd=map.get("media/"+fname);
+   File ff=new File(st.dir("fonts"),fname);
+   if(fd==null&&!ff.exists())continue; // parcial sem arquivo e sem fonte local
+   if(fd!=null&&!ff.exists()){try{copyFile(fd,ff);}catch(Exception ignored){}}
+   if(ff.exists()&&!fontsM.contains(fe))fontsM.add(fe);}
+  st.list("fonts",fontsM);
+  List<String> sitesM=new ArrayList<>(st.list("sites"));
+  for(String s:toList(r.optJSONArray("sites")))if(!sitesM.contains(s))sitesM.add(s);
+  st.list("sites",sitesM);
+  JSONObject imgs=r.optJSONObject("images");int n=0;
+  if(imgs!=null){Iterator<String> it=imgs.keys();
+   while(it.hasNext()){String k=it.next();
+    String key=k.startsWith("board:")?k:"imgs:"+k;
+    List<String> out=new ArrayList<>(st.list(key));
+    for(String p:toList(imgs.optJSONArray(k))){String s=saveMedia(h,map,"media/"+new File(p).getName());
+     if(s!=null&&!out.contains(s)){out.add(s);n++;}}
+    st.list(key,out);}}
+  JSONObject bm=r.optJSONObject("boardMeta");
+  if(bm!=null){Iterator<String> it=bm.keys();
+   while(it.hasNext()){String b=it.next();JSONObject m=bm.optJSONObject(b);if(m==null)continue;
+    // Prancheta existente com itens: nao sobrescrever posicoes/conexoes
+    // (desalinharia das imagens mescladas).
+    if(!st.list("boardids:"+b).isEmpty()&&st.list("board:"+b).size()!=toList(m.optJSONArray("ids")).size())continue;
+    JSONArray pos=m.optJSONArray("pos");
+    if(pos!=null)for(int i=0;i<pos.length();i++)
+     if(!pos.optString(i).isEmpty())st.putS("boardpos:"+b+":"+i,pos.optString(i));
+    if(!m.optString("cam").isEmpty())st.putS("boardcam:"+b,m.optString("cam"));
+    st.list("boardconn:"+b,toList(m.optJSONArray("conn")));
+    st.list("boardids:"+b,toList(m.optJSONArray("ids")));}}
+  JSONObject notes=r.optJSONObject("notes");
+  if(notes!=null){Iterator<String> ni=notes.keys();
+   while(ni.hasNext()){String fname=ni.next();
+    String saved=saveMedia(h,map,"media/"+fname);
+    if(saved!=null&&st.s("note:"+saved,"").isEmpty())
+     st.putS("note:"+saved,notes.optString(fname));}}
+  PhantomItems.cleanAll(st,true);
+  return st.list("folders").size()+" pastas, "+n+" imagens importadas";
+ }
+ /** Compatível VICTOR CRIA: zip com data.json + images/<file>.
+  *  Formato real: topics[].images[]={id,file}; boards[].items[]=
+  *  {id,imageId,x,y,w,h} (imageId aponta p/ a imagem da pasta),
+  *  boards[]={name,scale,tx,ty,connections[{from,to}]}. */
+ public static String importVictorCria(Host h,Uri src)throws Exception{
+  mediaCache.clear();
+  Staged staged=readZip(h,src);
+  try{return importVictorCriaStaged(h,staged.map);}
+  finally{staged.cleanup();}
+ }
+ static String importVictorCriaStaged(Host h,Map<String,File> map)throws Exception{
+  byte[] j=readJson(map.get("data.json"));
+  if(j==null)for(String k:map.keySet())
+   if(k.endsWith("data.json")){j=readJson(map.get(k));break;}
+  if(j==null)throw new IOException("Não achei data.json do VICTOR CRIA");
+  JSONObject r=new JSONObject(new String(j,"UTF-8"));Store st=h.store();
+  JSONObject prof=r.optJSONObject("profile");
+  if(prof!=null){st.putS("name",prof.optString("name",st.s("name","Victor Oliveira")));
+   st.putS("focus",prof.optString("focus",""));}
+  String cover=saveMedia(h,map,"profile-cover.img");if(cover!=null)st.putS("cover",cover);
+  String photo=saveMedia(h,map,"profile-photo.img");if(photo!=null)st.putS("profile",photo);
+  String theme=saveMedia(h,map,"theme-photo.img");if(theme!=null)st.putS("bgphoto",theme);
+  // sites
+  List<String> sites=new ArrayList<>(st.list("sites"));
+  collectUrls(r.optJSONArray("socialLinks"),sites);collectUrls(r.optJSONArray("sites"),sites);
+  st.list("sites",sites);
+  // pastas (topics): id da imagem -> caminho salvo (a prancheta usa o id)
+  Map<String,String> byImageId=new HashMap<>();
+  List<String> folders=new ArrayList<>(st.list("folders"));int imgCount=0,folderCount=0;
+  JSONArray topics=r.optJSONArray("topics");
+  if(topics!=null)for(int i=0;i<topics.length();i++){JSONObject tp=topics.optJSONObject(i);if(tp==null)continue;
+   String name=tp.optString("name",tp.optString("title","Pasta "+(i+1)));
+   if(!folders.contains(name))folders.add(name);folderCount++;
+   List<String> out=new ArrayList<>(st.list("imgs:"+name));
+   JSONArray arr=tp.optJSONArray("images");if(arr==null)arr=tp.optJSONArray("items");
+   if(arr!=null)for(int k=0;k<arr.length();k++){Object o=arr.opt(k);
+    String id="",file="";
+    if(o instanceof JSONObject){JSONObject io=(JSONObject)o;
+     id=io.optString("id","");
+     file=io.optString("file",io.optString("path",io.optString("uri","")));}
+    else if(o!=null)file=o.toString();
+    String saved=null;
+    if(!file.isEmpty())saved=saveMedia(h,map,"images/"+new File(file).getName());
+    if(saved==null&&!file.isEmpty())saved=saveMedia(h,map,file);
+    if(saved==null&&!id.isEmpty())saved=saveByImageId(h,map,id);
+    if(saved!=null){if(!out.contains(saved)){out.add(saved);imgCount++;}
+     if(!id.isEmpty())byImageId.put(id,saved);
+     if(o instanceof JSONObject){String nt=((JSONObject)o).optString("note","");
+      if(!nt.isEmpty()&&st.s("note:"+saved,"").isEmpty())
+       st.putS("note:"+saved,nt);}}}
+   st.list("imgs:"+name,out);}
+  st.list("folders",folders);
+  // pranchetas: item.imageId -> imagem; posição x,y,w,h; câmera; conexões
+  List<String> boards=new ArrayList<>(st.list("boards"));int boardCount=0,boardImgs=0;
+  JSONArray bs=r.optJSONArray("boards");
+  if(bs!=null)for(int i=0;i<bs.length();i++){JSONObject b=bs.optJSONObject(i);if(b==null)continue;
+   String name=b.optString("name",b.optString("title","Prancheta "+(i+1)));
+   // não sobrescreve prancheta existente com itens: agrega com sufixo
+   if(boards.contains(name)&&!st.list("board:"+name).isEmpty()){
+    String base=name;int n=2;
+    while(boards.contains(name)){name=base+" (VICTOR CRIA"+(n>2?" "+n:"")+")";n++;}}
+   if(!boards.contains(name))boards.add(name);boardCount++;
+   List<String> out=new ArrayList<>();List<String> ids=new ArrayList<>();
+   JSONArray items=b.optJSONArray("items");
+   if(items!=null)for(int k=0;k<items.length()&&out.size()<800;k++){
+    JSONObject io=items.optJSONObject(k);if(io==null)continue;
+    String imageId=io.optString("imageId","");
+    String file=io.optString("file",io.optString("path",io.optString("image","")));
+    String saved=byImageId.get(imageId);
+    if(saved==null&&!file.isEmpty())saved=saveMedia(h,map,"images/"+new File(file).getName());
+    if(saved==null)saved=saveByImageId(h,map,imageId);
+    if(saved==null)continue;
+    int idx=out.size();out.add(saved);boardImgs++;
+    ids.add(io.optString("id","item"+idx));
+    st.putS("boardpos:"+name+":"+idx,
+     io.optDouble("x",40)+","+io.optDouble("y",120)+","
+     +io.optDouble("w",320)+","+io.optDouble("h",320));}
+   st.list("board:"+name,out);
+   st.list("boardids:"+name,ids);
+   st.putS("boardcam:"+name,
+    b.optDouble("scale",1)+","+b.optDouble("tx",0)+","+b.optDouble("ty",0));
+   List<String> conn=new ArrayList<>();
+   JSONArray cs=b.optJSONArray("connections");
+   if(cs!=null)for(int k=0;k<cs.length();k++){JSONObject co=cs.optJSONObject(k);
+    if(co==null)continue;
+    String from=co.optString("from",""),to=co.optString("to","");
+    if(ids.contains(from)&&ids.contains(to))conn.add(from+">"+to);}
+   st.list("boardconn:"+name,conn);}
+  st.list("boards",boards);
+  PhantomItems.cleanAll(st,true);
+  return "VICTOR CRIA: "+folderCount+" pastas, "+boardCount+" pranchetas ("
+   +boardImgs+" imagens nas pranchetas), "+imgCount+" imagens, "
+   +sites.size()+" sites";
+ }
+ static void collectUrls(JSONArray a,List<String> out){
+  if(a==null)return;for(int i=0;i<a.length();i++){Object o=a.opt(i);String u=null;
+   if(o instanceof JSONObject){JSONObject jo=(JSONObject)o;
+    u=jo.optString("url",jo.optString("link",jo.optString("href","")));}
+   else if(o!=null)u=o.toString();
+   if(u!=null&&u.startsWith("http")&&!out.contains(u))out.add(u);}}
+ static List<String> toList(JSONArray a){List<String> o=new ArrayList<>();
+  if(a!=null)for(int i=0;i<a.length();i++){String v=a.optString(i);if(v!=null&&!v.equals("null"))o.add(v);}return o;}
+}

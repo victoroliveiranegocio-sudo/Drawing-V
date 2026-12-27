@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.67: animacao de janela por duracao do valor selecionado
+     (Janelas e popups x Geral). core/Motion escolhe o estilo. -->
+<resources>
+    <style name="WindowAnim_80">
+        <item name="android:windowEnterAnimation">@anim/fade_in_80</item>
+        <item name="android:windowExitAnimation">@anim/fade_out_80</item>
+    </style>
+    <style name="WindowAnim_107">
+        <item name="android:windowEnterAnimation">@anim/fade_in_107</item>
+        <item name="android:windowExitAnimation">@anim/fade_out_107</item>
+    </style>
+    <style name="WindowAnim_142">
+        <item name="android:windowEnterAnimation">@anim/fade_in_142</item>
+        <item name="android:windowExitAnimation">@anim/fade_out_142</item>
+    </style>
+    <style name="WindowAnim_160">
+        <item name="android:windowEnterAnimation">@anim/fade_in_160</item>
+        <item name="android:windowExitAnimation">@anim/fade_out_160</item>
+    </style>
+    <style name="WindowAnim_213">
+        <item name="android:windowEnterAnimation">@anim/fade_in_213</item>
+        <item name="android:windowExitAnimation">@anim/fade_out_213</item>
+    </style>
+    <style name="WindowAnim_284">
+        <item name="android:windowEnterAnimation">@anim/fade_in_284</item>
+        <item name="android:windowExitAnimation">@anim/fade_out_284</item>
+    </style>
+    <style name="WindowAnim_320">
+        <item name="android:windowEnterAnimation">@anim/fade_in_320</item>
+        <item name="android:windowExitAnimation">@anim/fade_out_320</item>
+    </style>
+    <style name="WindowAnim_427">
+        <item name="android:windowEnterAnimation">@anim/fade_in_427</item>
+        <item name="android:windowExitAnimation">@anim/fade_out_427</item>
+    </style>
+    <style name="WindowAnim_569">
+        <item name="android:windowEnterAnimation">@anim/fade_in_569</item>
+        <item name="android:windowExitAnimation">@anim/fade_out_569</item>
+    </style>
+    <style name="WindowAnim_640">
+        <item name="android:windowEnterAnimation">@anim/fade_in_640</item>
+        <item name="android:windowExitAnimation">@anim/fade_out_640</item>
+    </style>
+    <style name="WindowAnim_853">
+        <item name="android:windowEnterAnimation">@anim/fade_in_853</item>
+        <item name="android:windowExitAnimation">@anim/fade_out_853</item>
+    </style>
+    <style name="WindowAnim_1280">
+        <item name="android:windowEnterAnimation">@anim/fade_in_1280</item>
+        <item name="android:windowExitAnimation">@anim/fade_out_1280</item>
+    </style>
+    <!-- 1.70: estilos de transicao das janelas (deslize/zoom),
+         mesma duracao do valor selecionado; core/Motion escolhe. -->
+    <style name="WindowAnimSlide_80">
+        <item name="android:windowEnterAnimation">@anim/slide_in_80</item>
+        <item name="android:windowExitAnimation">@anim/slide_out_80</item>
+    </style>
+    <style name="WindowAnimZoom_80">
+        <item name="android:windowEnterAnimation">@anim/zoom_in_80</item>
+        <item name="android:windowExitAnimation">@anim/zoom_out_80</item>
+    </style>
+    <style name="WindowAnimSlide_107">
+        <item name="android:windowEnterAnimation">@anim/slide_in_107</item>
+        <item name="android:windowExitAnimation">@anim/slide_out_107</item>
+    </style>
+    <style name="WindowAnimZoom_107">
+        <item name="android:windowEnterAnimation">@anim/zoom_in_107</item>
+        <item name="android:windowExitAnimation">@anim/zoom_out_107</item>
+    </style>
+    <style name="WindowAnimSlide_142">
+        <item name="android:windowEnterAnimation">@anim/slide_in_142</item>
+        <item name="android:windowExitAnimation">@anim/slide_out_142</item>
+    </style>
+    <style name="WindowAnimZoom_142">
+        <item name="android:windowEnterAnimation">@anim/zoom_in_142</item>
+        <item name="android:windowExitAnimation">@anim/zoom_out_142</item>
+    </style>
+    <style name="WindowAnimSlide_160">
+        <item name="android:windowEnterAnimation">@anim/slide_in_160</item>
+        <item name="android:windowExitAnimation">@anim/slide_out_160</item>
+    </style>
+    <style name="WindowAnimZoom_160">
+        <item name="android:windowEnterAnimation">@anim/zoom_in_160</item>
+        <item name="android:windowExitAnimation">@anim/zoom_out_160</item>
+    </style>
+    <style name="WindowAnimSlide_213">
+        <item name="android:windowEnterAnimation">@anim/slide_in_213</item>
+        <item name="android:windowExitAnimation">@anim/slide_out_213</item>
+    </style>
+    <style name="WindowAnimZoom_213">
+        <item name="android:windowEnterAnimation">@anim/zoom_in_213</item>
+        <item name="android:windowExitAnimation">@anim/zoom_out_213</item>
+    </style>
+    <style name="WindowAnimSlide_284">
+        <item name="android:windowEnterAnimation">@anim/slide_in_284</item>
+        <item name="android:windowExitAnimation">@anim/slide_out_284</item>
+    </style>
+    <style name="WindowAnimZoom_284">
+        <item name="android:windowEnterAnimation">@anim/zoom_in_284</item>
+        <item name="android:windowExitAnimation">@anim/zoom_out_284</item>
+    </style>
+    <style name="WindowAnimSlide_320">
+        <item name="android:windowEnterAnimation">@anim/slide_in_320</item>
+        <item name="android:windowExitAnimation">@anim/slide_out_320</item>
+    </style>
+    <style name="WindowAnimZoom_320">
+        <item name="android:windowEnterAnimation">@anim/zoom_in_320</item>
+        <item name="android:windowExitAnimation">@anim/zoom_out_320</item>
+    </style>
+    <style name="WindowAnimSlide_427">
+        <item name="android:windowEnterAnimation">@anim/slide_in_427</item>
+        <item name="android:windowExitAnimation">@anim/slide_out_427</item>
+    </style>
+    <style name="WindowAnimZoom_427">
+        <item name="android:windowEnterAnimation">@anim/zoom_in_427</item>
+        <item name="android:windowExitAnimation">@anim/zoom_out_427</item>
+    </style>
+    <style name="WindowAnimSlide_569">
+        <item name="android:windowEnterAnimation">@anim/slide_in_569</item>
+        <item name="android:windowExitAnimation">@anim/slide_out_569</item>
+    </style>
+    <style name="WindowAnimZoom_569">
+        <item name="android:windowEnterAnimation">@anim/zoom_in_569</item>
+        <item name="android:windowExitAnimation">@anim/zoom_out_569</item>
+    </style>
+    <style name="WindowAnimSlide_640">
+        <item name="android:windowEnterAnimation">@anim/slide_in_640</item>
+        <item name="android:windowExitAnimation">@anim/slide_out_640</item>
+    </style>
+    <style name="WindowAnimZoom_640">
+        <item name="android:windowEnterAnimation">@anim/zoom_in_640</item>
+        <item name="android:windowExitAnimation">@anim/zoom_out_640</item>
+    </style>
+    <style name="WindowAnimSlide_853">
+        <item name="android:windowEnterAnimation">@anim/slide_in_853</item>
+        <item name="android:windowExitAnimation">@anim/slide_out_853</item>
+    </style>
+    <style name="WindowAnimZoom_853">
+        <item name="android:windowEnterAnimation">@anim/zoom_in_853</item>
+        <item name="android:windowExitAnimation">@anim/zoom_out_853</item>
+    </style>
+    <style name="WindowAnimSlide_1280">
+        <item name="android:windowEnterAnimation">@anim/slide_in_1280</item>
+        <item name="android:windowExitAnimation">@anim/slide_out_1280</item>
+    </style>
+    <style name="WindowAnimZoom_1280">
+        <item name="android:windowEnterAnimation">@anim/zoom_in_1280</item>
+        <item name="android:windowExitAnimation">@anim/zoom_out_1280</item>
+    </style>
+</resources>
