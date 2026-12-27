@@ -98,8 +98,8 @@ grep -q "fadeAnim.start()" app/src/main/java/com/victor/drawingv/board/BoardView
 # 1.41: janela flutuante desfocada de verdade (blur proprio, sem depender do sistema)
 test -f app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "PopupBackdrop.apply(d,t,side,bh)" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
-grep -q "BACKDROP_TINT_DARK=0x59050607" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
-grep -q "BACKDROP_TINT_LIGHT=0x80F2F7FC" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+grep -q "BACKDROP_TINT_DARK=0x590D0218" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+grep -q "BACKDROP_TINT_LIGHT=0x80FBF7FF" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "behind.draw(sc)" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "boxBlur(tiny,radius)" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "glass(t,Math.round(POPUP_RADIUS_DP" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
@@ -277,8 +277,8 @@ test ! -f app/src/main/java/com/victor/drawingv/core/Backdrop.java
 ! grep -rq "ReadableTextView\|setHaloColor\|AdaptiveTextView\|Backdrop\.register\|Backdrop\.luminanceBehind" app/src/main/java || { echo "texto adaptativo/halo voltou"; exit 1; }
 grep -q "TEXT_SHADOW_ALPHA=128" app/src/main/java/com/victor/drawingv/core/Ui.java
 grep -q "readableShadow(v,t)" app/src/main/java/com/victor/drawingv/core/Ui.java
-grep -q "public int text(){return dark?0xFFFFFFFF:0xFF0B1622;}" app/src/main/java/com/victor/drawingv/core/Theme.java
-grep -q "0xFFD6DADE:0xFF2B3D52" app/src/main/java/com/victor/drawingv/core/Theme.java
+grep -q "ThemeIdentity.TEXT_DARK:ThemeIdentity.TEXT_LIGHT" app/src/main/java/com/victor/drawingv/core/Theme.java
+grep -q "ThemeIdentity.SUB_DARK:ThemeIdentity.SUB_LIGHT" app/src/main/java/com/victor/drawingv/core/Theme.java
 ! grep -q "setTextColor(0xFFFFFFFF)" app/src/main/java/com/victor/drawingv/home/HomeScreen.java || { echo "texto da inicial fora da cor do modo voltou"; exit 1; }
 
 # 1.26: ondas com cores do papel de fundo (bgphoto), nao acentos fixos
@@ -440,7 +440,7 @@ grep -q "Selecionar todas" app/src/main/java/com/victor/drawingv/board/BoardImpo
 ! grep -q "Ui.load(imgs.get(i),500)" "$BS" || { echo "decode sincrono na prancheta voltou"; exit 1; }
 
 # 1.37b: popup legivel (blur forte + vidro com contraste do tema)
-grep -q "0xF217191C" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+grep -q "0xF21D0A38" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
 grep -q "tv.setTypeface(t.typeface(true))" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
 # 1.37c: pastas com opcoes do VICTOR CRIA + notas em todo lugar
 test -f app/src/main/java/com/victor/drawingv/folders/FolderSelect.java
@@ -1015,8 +1015,8 @@ for st in sequencial deslize zoom desvanecer; do grep -q "$st" app/src/main/java
 test -f app/src/main/res/anim/slide_in_320.xml
 test -f app/src/main/res/anim/zoom_in_320.xml
 grep -q "WindowAnimSlide_320" app/src/main/res/values/styles.xml
-grep -q "0xFFF2F7FC\|F2F7FC" app/src/main/java/com/victor/drawingv/core/Theme.java
-grep -q "0xFF050607\|050607" app/src/main/java/com/victor/drawingv/core/Theme.java
+grep -q "ThemeIdentity.bg(dark)" app/src/main/java/com/victor/drawingv/core/Theme.java
+grep -q "BG_DARK=0xFF0D0218" app/src/main/java/com/victor/drawingv/core/ThemeIdentity.java
 ! grep -q "drawRoundRect" app/src/main/java/com/victor/drawingv/core/Icons.java || { echo "tile de icone voltou"; exit 1; }
 grep -q "TEXT_SHADOW_ALPHA" app/src/main/java/com/victor/drawingv/core/Ui.java
 grep -q "ru.zdevs.zarchiver" app/src/main/java/com/victor/drawingv/core/InternalFiles.java
@@ -1217,7 +1217,7 @@ grep -q "a.dimAmount=0f" "$GP"
 grep -q "a.flags&=~WindowManager.LayoutParams.FLAG_DIM_BEHIND" "$GP"
 ! grep -q "flags|=.*FLAG_DIM_BEHIND" "$GP" || { echo "veu/dim atras da janela voltou"; exit 1; }
 grep -q "GlassPopup.POPUP_RADIUS_DP" "$PB"
-grep -q "App inteiro — feito (1.81)" PEDIDOS.md
+grep -q "App inteiro — feito (1.83)" PEDIDOS.md
 echo "verificar: OK 1.80"
 
 # 1.81 CORRECAO TOTAL das janelas (relato dele: na 1.80 nenhuma
@@ -1229,9 +1229,9 @@ echo "verificar: OK 1.80"
 # desfoque aparece dentro de TODA janela, atras/fora nitido.
 # REGRA PERMANENTE: atualizacao de janela e TOTAL ou nao e -
 # nenhuma janela fora do caminho unico Motion->GlassPopup.
-grep -q "BACKDROP_TINT_DARK=0x59050607" "$PB" || { echo "veu escuro pesado voltou (esconde o blur)"; exit 1; }
-grep -q "BACKDROP_TINT_LIGHT=0x80F2F7FC" "$PB" || { echo "veu claro pesado voltou (esconde o blur)"; exit 1; }
-! grep -q "0x99050607\|0xCCF2F7FC" "$PB" || { echo "veu antigo da 1.80 voltou"; exit 1; }
+grep -q "BACKDROP_TINT_DARK=0x590D0218" "$PB" || { echo "veu escuro pesado voltou (esconde o blur)"; exit 1; }
+grep -q "BACKDROP_TINT_LIGHT=0x80FBF7FF" "$PB" || { echo "veu claro pesado voltou (esconde o blur)"; exit 1; }
+! grep -q "0x990D0218\|0xCCFBF7FF" "$PB" || { echo "veu antigo da 1.80 voltou"; exit 1; }
 grep -q "SCALE=0.25f" "$PB" || { echo "captura do blur voltou a virar cor chapada"; exit 1; }
 grep -q "w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT))" "$GP" || { echo "vidro opaco atras do decor voltou"; exit 1; }
 # Nenhuma janela fora do caminho unico, em pagina nenhuma:
@@ -1289,3 +1289,29 @@ done
 grep -q "Perfil — feito (1.82)" PEDIDOS.md || { echo "PEDIDOS sem Perfil feito 1.82"; exit 1; }
 grep -q "Inicio — feito (1.82)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.82 (TOTAL)"; exit 1; }
 echo "verificar: OK 1.82"
+
+# 1.83 identidades claro/escuro das imagens dele, TOTAL:
+# claro branco/rosa e azul pastel textos PRETOS, escuro roxo
+# profundo textos BRANCOS; imagens embutidas sao o fundo
+# predominante sem foto propria; foto propria predomina e
+# manda no grading; grading geral da imagem de fundo.
+TI=app/src/main/java/com/victor/drawingv/core/ThemeIdentity.java
+test -f "$TI" || { echo "ThemeIdentity sumiu"; exit 1; }
+test -s app/src/main/assets/fundo-claro.jpg.b64 || { echo "fundo claro embutido sumiu"; exit 1; }
+test -s app/src/main/assets/fundo-escuro.jpg.b64 || { echo "fundo escuro embutido sumiu"; exit 1; }
+grep -q "TEXT_LIGHT=0xFF000000" "$TI" || { echo "texto claro deixou de ser preto"; exit 1; }
+grep -q "TEXT_DARK=0xFFFFFFFF" "$TI" || { echo "texto escuro deixou de ser branco"; exit 1; }
+grep -q "BG_LIGHT=0xFFFBF7FF" "$TI" || { echo "base clara pastel sumiu"; exit 1; }
+grep -q "BG_DARK=0xFF0D0218" "$TI" || { echo "base escura roxa sumiu"; exit 1; }
+grep -q "PALETTE_LIGHT" "$TI" && grep -q "PALETTE_DARK" "$TI" || { echo "paletas da identidade sumiram"; exit 1; }
+grep -q "ThemeIdentity.loadBackground" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "fundo do tema nao entra sem foto propria"; exit 1; }
+grep -q 'identity?100:theme.bgSharpness' app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "fundo do tema perdeu a nitidez/foto propria perdeu o desfoque"; exit 1; }
+grep -q "if(path.isEmpty())return ThemeIdentity.palette(dark);" app/src/main/java/com/victor/drawingv/core/ButtonColors.java || { echo "grading sem foto propria fora da identidade"; exit 1; }
+! grep -q 'if(path.isEmpty())path=st.s("cover","");' app/src/main/java/com/victor/drawingv/core/ButtonColors.java || { echo "grading voltou p/ capa sem foto propria"; exit 1; }
+# TOTAL: nenhuma cor da identidade antiga (azul gelo/prata) no app
+if grep -rn --include='*.java' -E "0xFF2F7FC4|0xFF7FB6DE|0xFFF2F7FC|0xFF050607|0xFFD6DADE|0xCC17191C|0xB317191C|azul gelo|preto/prata|preto/cinza" app/src/main/java | grep -q .; then echo "cor da identidade antiga voltou (tema nao foi TOTAL)"; exit 1; fi
+grep -q "Claro (rosa/azul pastel)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo claro pastel sumiu"; exit 1; }
+grep -q "Escuro (roxo profundo)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo escuro roxo sumiu"; exit 1; }
+grep -q "Temas — feito (1.83)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
+grep -q "App inteiro — feito (1.83)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.83 (TOTAL)"; exit 1; }
+echo "verificar: OK 1.83"

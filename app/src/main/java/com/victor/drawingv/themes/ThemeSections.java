@@ -32,9 +32,9 @@ public class ThemeSections{
   List<IconsTile> items=new ArrayList<>();
   switch(section){
    case "app":
-    items.add(tile(h,"☀","Claro (azul gelo)",0,
+    items.add(tile(h,"☀","Claro (rosa/azul pastel)",0,
      ()->{st.putB("dark",false);h.rebuild();}));
-    items.add(tile(h,"☾","Escuro (preto/prata)",1,
+    items.add(tile(h,"☾","Escuro (roxo profundo)",1,
      ()->{st.putB("dark",true);h.rebuild();}));
     items.add(tile(h,"▣","Foto de fundo",2,()->h.pickImage(33)));
     items.add(tile(h,"◐","Paleta da foto",3,()->ThemesScreen.palette(h)));

@@ -8,8 +8,8 @@ public class ThemesScreen{
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
   LinearLayout col=Ui.col(c);col.addView(Ui.text(c,t,"Temas",28,true));
   col.addView(Ui.sub(c,t,t.dark
-   ?"Escuro preto/cinza prata. Claro é azul gelo/branco frio."
-   :"Claro azul gelo/branco frio. Escuro é preto/cinza prata."));
+   ?"Escuro roxo profundo, textos brancos. Claro é branco com rosa e azul pastel, textos pretos."
+   :"Claro branco com rosa e azul pastel, textos pretos. Escuro é roxo profundo, textos brancos."));
   // Acesso rapido ao modo/fundo; o resto vive nas secoes por
   // pagina abaixo (loja organizada, sem duplicar funcao).
   java.util.List<View> aparencia=new ArrayList<>();
@@ -39,7 +39,7 @@ public class ThemesScreen{
     st.putI("bgsharp",s.getProgress());st.putI("bgop",s.getProgress());
     h.rebuild();}});
   col.addView(sb);
-  col.addView(Ui.sub(c,t,"Esquerda: desfoque máximo • Direita: nítido"));
+  col.addView(Ui.sub(c,t,"Esquerda: desfoque máximo • Direita: nítido. Sem foto própria, o fundo é a imagem do tema (claro pastel, escuro roxo); a nitidez vale para a foto de fundo escolhida."));
   h.setPlusOptions(
    PlusOption.page("App inteiro","✦",()->ThemeSections.open(h,"app")),
    PlusOption.page("Início","⌂",()->ThemeSections.open(h,"inicio")),
@@ -47,7 +47,7 @@ public class ThemesScreen{
    PlusOption.page("Foto de perfil","◉",()->h.show(ProfilePhotoSettings.build(h),"Foto de perfil",()->ProfilePhotoSettings.build(h))),
    PlusOption.page("Animações e transições","◷",()->h.show(AnimSpeed.build(h),"Animações e transições",()->AnimSpeed.build(h))),
    new PlusOption("Foto de fundo","▣",()->h.pickImage(33)),
-   new PlusOption("Remover foto de fundo","▣",()->{h.store().putS("bgphoto","");h.toast("Fundo removido");h.rebuild();}));
+   new PlusOption("Remover foto de fundo","▣",()->{h.store().putS("bgphoto","");h.toast("Fundo do tema restaurado");h.rebuild();}));
   return Ui.scroll(c,col);
  }
  static void palette(Host h){

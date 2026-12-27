@@ -192,7 +192,7 @@ public final class GlassPopup{
   // Reserva sem captura: quase opaco na cor do tema, para o texto
   // nunca ficar sobre fundo nitido. Sem borda/contorno.
   GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-   new int[]{t.dark?0xF217191C:0xF7FFFFFF,t.dark?0xED050607:0xF2E3EEF8});
+   new int[]{t.dark?0xF21D0A38:0xF7FFFFFF,t.dark?0xED0D0218:0xF2EFE6FF}); // 1.83 identidade
   g.setCornerRadius(radius);return g;
  }
  /** Opcoes do dialogo viram grade 3x3 (3 colunas, 3 linhas visiveis,

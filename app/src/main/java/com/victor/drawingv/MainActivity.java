@@ -328,19 +328,30 @@ public class MainActivity extends Activity implements Host{
  void applyBackground(){
   if(bgView==null)return;
   String path=store.s("bgphoto","");
-  String stamp=path+"|"+(path.isEmpty()?0:new java.io.File(path).lastModified());
+  // 1.83: sem foto propria, o fundo predominante e a imagem da
+  // identidade do tema (claro pastel/escuro roxo, embutida),
+  // nitida; com foto propria, ela predomina como sempre (com a
+  // nitidez/desfoque regulavel). Trocar claro/escuro troca a
+  // imagem; a foto propria guardada nao se perde.
+  boolean identity=path.isEmpty();
+  String stamp=identity?("tema:"+(theme.dark?"escuro":"claro"))
+   :path+"|"+new java.io.File(path).lastModified();
   if(!stamp.equals(bgPath)){bgPath=stamp;
-   if(path.isEmpty())bgBitmap=null;
-   else{final String want=stamp; // decode fora da UI, fundo antigo fica
-    ImageLoader.load(path,1200,bmp->{
-     if(bmp!=null&&want.equals(bgPath)){bgBitmap=bmp;applyBackground();}});}}
+   final String want=stamp; // decode fora da UI, fundo antigo fica
+   if(identity)ThemeIdentity.loadBackground(this,theme.dark,bmp->{
+     if(bmp!=null&&want.equals(bgPath)){bgBitmap=bmp;applyBackground();}});
+   else ImageLoader.load(path,1200,bmp->{
+     if(bmp!=null&&want.equals(bgPath)){bgBitmap=bmp;applyBackground();}});}
   bgView.setBackgroundColor(theme.bg());
-  BackgroundBlur.apply(bgView,bgBitmap,theme.bgSharpness); // blur real, alpha sempre 1
+  // blur real so na foto propria; identidade entra nitida
+  BackgroundBlur.apply(bgView,bgBitmap,identity?100:theme.bgSharpness);
  }
  /** Previa ao arrastar a barra em Temas, sem reconstruir a pagina. */
  public void previewBackground(int sharpness){
   theme.bgSharpness=Math.max(0,Math.min(100,sharpness));
-  if(bgView!=null&&bgBitmap!=null)BackgroundBlur.apply(bgView,bgBitmap,theme.bgSharpness);
+  // previa da nitidez so com foto propria; fundo do tema e nitido
+  if(bgView!=null&&bgBitmap!=null&&!store.s("bgphoto","").isEmpty())
+   BackgroundBlur.apply(bgView,bgBitmap,theme.bgSharpness);
  }
  void refreshChrome(){ // tema novo: recria so o + com a cor do tema
   if(plusFab==null)return;ViewGroup parent=(ViewGroup)plusFab.getParent();

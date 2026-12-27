@@ -22,7 +22,7 @@ precisam bater com ela (a trava confere).
 | Pacote | Responsabilidade |
 |---|---|
 | (raiz) `MainActivity` | Hospeda navegação/chrome, seletores de arquivo/imagem, intents e o botão +. Não contém tela. |
-| `core/` | Infraestrutura comum: `ActionNet` (eventos + lanes de trabalho + governador), `Store` (dados), `Nav`/`Host` (pilha de telas e contrato com as telas), `Motion` (relógio único de animação e janelas), `Theme`/`Ui`/`Icons`/`ButtonColors` (visual), `ImageLoader` (carregador único, incl. hi-res da prancheta), `GlassPopup`/`PopupBackdrop` (janelas flutuantes e blur), `DeviceProfile` (POCO), `PhantomItems`, `VirtualGrid`, `CrashReport`, `Fullscreen`, arquivos/pastas do aparelho. |
+| `core/` | Infraestrutura comum: `ActionNet` (eventos + lanes de trabalho + governador), `Store` (dados), `Nav`/`Host` (pilha de telas e contrato com as telas), `Motion` (relógio único de animação e janelas), `Theme`/`ThemeIdentity`/`Ui`/`Icons`/`ButtonColors` (visual: identidades claro pastel/escuro roxo 1.83, fundos embutidos em assets), `ImageLoader` (carregador único, incl. hi-res da prancheta), `GlassPopup`/`PopupBackdrop` (janelas flutuantes e blur), `DeviceProfile` (POCO), `PhantomItems`, `VirtualGrid`, `CrashReport`, `Fullscreen`, arquivos/pastas do aparelho. |
 | `home/` | Tela inicial limpa: capa (`CoverFadeView`, alfa real), ondas, foto de perfil, imagem inferior + gradiente regulável. A capa do Perfil reusa `CoverFadeView`. |
 | `folders/` | Pastas, pasta aberta, visualizador, mosaicos de capa e conexões. |
 | `board/` | Pranchetas: canvas (`BoardView`, gestos e hi-res), tela e importação. |
@@ -69,9 +69,17 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
    recomprimido. Item repetido atualiza TOTAL em todas as
    páginas onde aparece; a trava reprova pedido grande fora
    do hi-res nesses lugares.
-6. **Correção de defeito**: ganha regra nova em `tools/verificar.sh`
+6. **Tema/identidade (1.83)**: claro (branco/rosa e azul pastel,
+   textos pretos) e escuro (roxo profundo, textos brancos) nascem
+   das imagens dele em `assets/fundo-claro.jpg.b64`/`fundo-escuro.jpg.b64`
+   via `core/ThemeIdentity` — fundo predominante nítido sem foto
+   própria e grading geral (botões/ícones/menus/janelas/cartões)
+   da imagem que está de fundo; foto própria (`bgphoto`) predomina
+   e manda no grading como sempre. Cor de tema fora de
+   ThemeIdentity/Theme/ButtonColors reprova na trava.
+7. **Correção de defeito**: ganha regra nova em `tools/verificar.sh`
    impedindo o retorno, na seção da versão que a introduziu.
-7. **Versão**: sobe `tools/versao.txt`, título/entrada do `README.md`,
+8. **Versão**: sobe `tools/versao.txt`, título/entrada do `README.md`,
    snapshot do `LEIA-ME-PARA-OUTRA-IA.md` e o eco final da trava —
    os quatro juntos (a trava confere a consistência).
 

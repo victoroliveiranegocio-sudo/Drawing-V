@@ -17,7 +17,7 @@ public class ProfilePhotoView extends View{
  private Bitmap bitmap;
  private String shape="quadrada";
  private int borderHue=-1,borderWidth=0;
- private int[] palette={0xFF2F7FC4,0xFF7FB6DE};
+ private int[] palette={ThemeIdentity.PALETTE_LIGHT[0],ThemeIdentity.PALETTE_LIGHT[1]}; // reserva; tema manda
  private boolean dark;
  private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
  // 1.71: pincel PROPRIO da sombra (alfa 50%). Antes a sombra e a

@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-27, base 1.82/83.
+Ultima sincronizacao: 2026-12-27, base 1.83/84.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -42,7 +42,7 @@ Ultima sincronizacao: 2026-12-27, base 1.82/83.
 
 ## Paginas
 
-### App inteiro — feito (1.81)
+### App inteiro — feito (1.83)
 Vale para todas as paginas: navegacao e retorno, botao + flutuante,
 fade entre telas, tela toda no POCO M6 Pro, segurar imagem abre opcoes.
 Pedido executado na 1.70: animacoes sincronizadas sem atrasos/falhas,
@@ -144,7 +144,7 @@ Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
 lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
-### Temas — feito (1.82)
+### Temas — feito (1.83)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
 configuracoes dedicadas a cada pagina.
@@ -153,6 +153,16 @@ Correcao aplicada na 1.82 (TOTAL): previas da imagem
 inferior, do gradiente dela (incl. usando a capa) e da foto
 de perfil em alta resolucao, mesmo pedido/cache da Inicial
 e do Perfil.
+Pedido executado na 1.83 ("pode fazer" 2026-12-27, WhatsApp,
+duas imagens de referencia): identidade visual do tema claro
+baseada na primeira imagem (branco com rosa e azul pastel,
+textos pretos) e do escuro na segunda (roxo profundo sobre
+preto, textos brancos), color grading geral baseado na imagem
+que esta de fundo valendo p/ todo o app sem excecao (telas,
+menus, botoes, janelas, cartoes, destaques); imagens embutidas
+como fundo predominante de cada tema; foto de fundo propria
+continua predominando e mandando no grading como antes, sem
+se perder ao trocar de tema.
 
 ### Backup — pendente
 Exportar total/parcial, importar backup do DRAWING V e do VICTOR CRIA,

@@ -4,10 +4,10 @@ package com.victor.drawingv.core;
 import android.content.Context;import android.graphics.*;import android.graphics.drawable.*;import android.view.*;import android.widget.*;
 public class Ui{
  // Vidro fosco SO p/ superficies (janela flutuante), nunca atras de
- // icone/botao (1.70: sem tile/borda). Claro azul gelo, escuro
- // preto/cinza prata, sem contorno.
+ // icone/botao (1.70: sem tile/borda). 1.83: claro branco/rosa
+ // pastel, escuro roxo profundo, sem contorno.
  public static GradientDrawable glass(Theme t,int r){GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-  new int[]{t.dark?0xD92A2D31:0xE6FFFFFF,t.dark?0xB3050607:0xB3E3EEF8});g.setCornerRadius(r);return g;}
+  new int[]{t.dark?0xD92A1450:0xE6FFFFFF,t.dark?0xB30D0218:0xB3EFE6FF});g.setCornerRadius(r);return g;}
  // Texto FIXO pela cor do modo (1.66, pedido dele): a adaptatividade
  // trocava preto/branco conforme o trecho do fundo e incomodava.
  // Legibilidade sobre qualquer fundo vem da sombra difusa abaixo do

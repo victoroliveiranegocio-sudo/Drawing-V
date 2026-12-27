@@ -22,8 +22,8 @@ final class PopupBackdrop{
  // a 1.80 nao mudou nada visivel em janela nenhuma (relato dele).
  // Agora o fundo desfocado aparece de verdade dentro da janela,
  // com texto legivel pela sombra difusa de 50%.
- static final int BACKDROP_TINT_DARK=0x59050607;  // veu escuro 35%
- static final int BACKDROP_TINT_LIGHT=0x80F2F7FC; // veu claro 50%
+ static final int BACKDROP_TINT_DARK=0x590D0218;  // veu escuro 35% (roxo 1.83)
+ static final int BACKDROP_TINT_LIGHT=0x80FBF7FF; // veu claro 50% (pastel 1.83)
  private static final float SCALE=0.25f;          // captura 1/4 (1.81)
  private static final int MAX_SIDE=720;           // teto de memoria
  private PopupBackdrop(){}

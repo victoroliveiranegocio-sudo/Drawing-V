@@ -1,12 +1,24 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **1.82 / versionCode 83** (27/12/2026).
+Snapshot completo do app em **1.83 / versionCode 84** (27/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 1.81:
+Mudanças desde o snapshot 1.82:
+- **1.83**: identidades visuais claro/escuro das imagens dele
+  (`core/ThemeIdentity` + assets/fundo-claro.jpg.b64/fundo-escuro.jpg.b64):
+  claro branco/rosa e azul pastel, textos PRETOS; escuro roxo
+  profundo/preto, textos BRANCOS. Sem foto própria (`bgphoto`
+  vazio), a imagem do tema é o fundo predominante nítido e o
+  grading geral (botões/ícones/menus/janelas/cartões/destaques)
+  nasce dela; com foto própria, ela predomina como sempre
+  (nitidez/desfoque regulável, ButtonColors extrai dela) e
+  trocar de tema não a perde. **Não volte** a fundo liso sem
+  imagem, texto claro azulado/prata nem grading fora da
+  identidade/foto de fundo — atualização de tema é TOTAL.
+Mudanças 1.82:
 - **1.82**: capa do Perfil desce atrás de foto/nome/foco/
   CONTA/ESTUDO até o fim real de "Estudando agora" (~62% da
   tela no POCO, linha magenta do print dele), com alfa real
@@ -134,7 +146,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 1.82, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 1.83, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -189,11 +201,11 @@ export JAVA_HOME=/caminho/jdk-17          # se javac não estiver no PATH
 export ANDROID_HOME=/caminho/android-sdk  # se não estiver num local comum
 bash tools/verificar.sh                   # trava anti-regressão (obrigatória)
 bash tools/build-apk.sh                   # versao de tools/versao.txt, chave debug
-bash tools/build-apk.sh 83 1.82 /tmp/DrawingV-1.82.apk
+bash tools/build-apk.sh 84 1.83 /tmp/DrawingV-1.83.apk
 # release (chave do dono, via ambiente — nunca grave senha em arquivo):
 DRAWINGV_KEYSTORE=/seguro/chave.keystore DRAWINGV_KEY_ALIAS=... \
 DRAWINGV_KEYSTORE_PASSWORD=... DRAWINGV_KEY_PASSWORD=... \
-  bash tools/build-apk.sh 83 1.82
+  bash tools/build-apk.sh 84 1.83
 ```
 
 Os PNGs do icone launcher nao sao arquivos do repositorio: viajam em
@@ -243,7 +255,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→1.82 (causas e correções)
+README.md                  histórico completo 1.0→1.83 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```
@@ -282,7 +294,8 @@ IDEIAS.md                  especificação original ditada pelo dono
 7. **Botões/ícones**: sem tile, sem borda/moldura/caixa — só a forma/glifo
    em gradiente com sombra difusa de 50%, cores do fundo/tema/paleta
    (`core/ButtonColors`). Seleção por cor/negrito/escala contida.
-8. **Textos**: cor fixa por modo (preto no claro, branco no escuro) +
+8. **Textos**: cor fixa por modo (preto no claro pastel, branco no
+   escuro roxo — identidades 1.83 em `core/ThemeIdentity`) +
    sombra difusa 50% abaixo. **Sem texto adaptativo** (removido a pedido;
    vivia trocando de cor). Único contraste dinâmico: texto sobre o
    gradiente sólido do próprio botão pill.

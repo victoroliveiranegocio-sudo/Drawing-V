@@ -6,14 +6,16 @@ import java.util.*;
 /**
  * Cores dos botoes do app inteiro (1.54), padrao unico:
  *  - "fundo" (padrao): tres cores dominantes e distintas extraidas
- *    automaticamente da imagem de fundo (bgphoto; sem ela, da capa),
- *    sem precisar tocar em "Paleta da foto";
+ *    automaticamente da imagem de fundo (bgphoto do usuario
+ *    predomina; sem ela, vale a identidade do tema claro/escuro
+ *    e sua imagem embutida, 1.83), sem precisar tocar em
+ *    "Paleta da foto";
  *  - "tema": acentos do tema em uso (accent/accent2 + analoga);
  *  - "paleta" (1.70): paleta salva/gerada em Cores escolhida em
  *    Temas > Paleta do app, aplicada de forma inteligente (cores
  *    distintas, contraste com o modo claro/escuro, neutros
  *    preservados) — nunca qualquer cor de qualquer jeito;
- *  - "neutro": preto azulado no claro / prata no escuro.
+ *  - "neutro": preto no claro / lavanda clara no escuro.
  * A extracao e pequena (decode <=128px) e fica em cache por
  * caminho+mtime+modo, entao reconstruir paginas nao decodifica de novo.
  * Configuracao em Temas > Cores dos botoes.
@@ -36,7 +38,7 @@ public final class ButtonColors{
  public static int[] paletteFor(Store st,String mode,boolean dark,int accent,int accent2){
   mode=valid(mode);
   if(NEUTRO.equals(mode)){
-   int base=dark?0xFFD6DADE:0xFF0B1622; // prata / preto azulado
+   int base=dark?ThemeIdentity.SUB_DARK:ThemeIdentity.TEXT_LIGHT; // lavanda / preto
    return new int[]{base,base,base};}
   if(PALETA.equals(mode)&&st!=null){
    int[] smart=smartPalette(parseHexList(st.s(PALETTE_COLORS_KEY,"")),dark);
@@ -44,8 +46,9 @@ public final class ButtonColors{
    return themePalette(accent,accent2,dark);} // sem snapshot: acentos
   if(TEMA.equals(mode)||st==null)return themePalette(accent,accent2,dark);
   String path=st.s("bgphoto","");
-  if(path.isEmpty())path=st.s("cover","");
-  if(path.isEmpty())return themePalette(accent,accent2,dark);
+  // 1.83: sem foto propria, o fundo e a imagem da identidade do
+  // tema e o grading nasce dela (nao mais da capa).
+  if(path.isEmpty())return ThemeIdentity.palette(dark);
   File f=new File(path);
   String key=path+"@"+f.lastModified()+"@"+dark;
   synchronized(CACHE){int[] hit=CACHE.get(key);if(hit!=null)return hit.clone();}
@@ -127,7 +130,7 @@ public final class ButtonColors{
  /** Cor da foto/tema com presenca de botao, sem virar outra cor. */
  static int vivid(int col,boolean dark){
   float[] hsv=new float[3];Color.colorToHSV(col,hsv);
-  if(hsv[1]<.14f){ // neutro da foto/paleta: prata no escuro, gelo
+  if(hsv[1]<.14f){ // neutro da foto/paleta: lavanda no escuro, pastel
    // no claro — nao inventa cor onde o fundo e cinza/branco/preto
    hsv[1]=Math.min(hsv[1],.10f);
    hsv[2]=dark?Math.max(.62f,Math.min(.92f,hsv[2]))
@@ -151,7 +154,7 @@ public final class ButtonColors{
   return String.format(Locale.ROOT,"#%06X",c&0xFFFFFF);}
  /** Paleta de Cores virando paleta do app, com criterio: escolhe
   *  ate 3 cores distintas e presentes, ajusta cada uma ao modo
-  *  (claro azul gelo / escuro preto-prata) garantindo contraste
+  *  (claro rosa/azul pastel / escuro roxo profundo) garantindo contraste
   *  minimo com o fundo do modo, preserva neutros e completa com
   *  analogas da principal quando a paleta e monocromatica.
   *  Devolve null sem nenhuma cor valida (quem chama cai no tema). */
@@ -161,7 +164,7 @@ public final class ButtonColors{
   for(int c:colors)if(!cand.contains(c))cand.add(c);
   // Presenca: saturacao e distancia do fundo do modo mandam;
   // cor quase igual ao fundo nao vira botao invisivel.
-  int bg=dark?0xFF050607:0xFFF2F7FC;
+  int bg=ThemeIdentity.bg(dark);
   cand.sort((a,b)->Double.compare(presence(b,bg),presence(a,bg)));
   List<Integer> picked=new ArrayList<>();
   for(int c:cand){
@@ -190,7 +193,7 @@ public final class ButtonColors{
   *  fundo do modo (botao/icone legivel sem virar outra cor). */
  static int adjustForMode(int col,boolean dark){
   int out=vivid(col,dark);
-  double bgLum=luminance(dark?0xFF050607:0xFFF2F7FC);
+  double bgLum=luminance(ThemeIdentity.bg(dark));
   for(int i=0;i<12;i++){
    double l=luminance(out);
    double ratio=(Math.max(l,bgLum)+0.05)/(Math.min(l,bgLum)+0.05);

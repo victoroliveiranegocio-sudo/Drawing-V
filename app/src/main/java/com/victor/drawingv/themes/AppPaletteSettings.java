@@ -5,7 +5,7 @@ import com.victor.drawingv.core.*;import java.util.*;
 /** Temas > Paleta do app (1.70): paletas geradas/salvas em Cores
  *  viram a paleta do app inteiro (botoes, icones, acentos) de
  *  forma inteligente — core/ButtonColors.smartPalette escolhe
- *  cores distintas, ajusta ao claro azul gelo / escuro preto-
+ *  cores distintas, ajusta ao claro pastel / escuro roxo-
  *  prata e garante contraste, em vez de aplicar qualquer cor de
  *  qualquer jeito. Fontes lidas das chaves existentes de Cores
  *  (sem tocar em colors/*): harmonia atual (colorHue/colorMode),
