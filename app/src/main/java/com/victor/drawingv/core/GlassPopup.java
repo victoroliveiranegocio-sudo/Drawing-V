@@ -4,27 +4,39 @@ import android.content.*;
 import android.graphics.*;
 import android.graphics.drawable.*;
 import android.os.Build;
+import android.graphics.PixelFormat;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.view.*;
 import android.widget.*;
-/** Janela popup unica do DRAWING V: vidro fosco elegante
- *  desfocando SO o fundo dentro da janela (core/PopupBackdrop +
- *  blur do sistema no Android 12+); atras/fora dela a tela fica
- *  NITIDA, sem veu (dimAmount 0, sem FLAG_DIM_BEHIND). Formato da
- *  referencia dele (1.80): retangulo grande centralizado, cantos
- *  bem arredondados, 88% da largura e ate 64% da altura da tela
- *  do POCO quando ha funcoes extras demais — a grade 3 colunas
- *  rola dentro da janela ate a ultima funcao, sem a janela crescer
- *  nem empurrar a tela. Poucas opcoes/campo/mensagem/progresso
- *  abracam o conteudo (nunca janela gigante vazia). TODA janela do
- *  app passa por aqui via Motion.showDialog/showProgress — atuais
- *  e futuras. REGRA PERMANENTE (1.81, ordem dele): atualizacao de
- *  janela e TOTAL ou nao e - toda janela flutuante de toda pagina
- *  pelo caminho unico, sem excecao; a trava reprova janela fora.
- *  Dentro dela NAO ha tiles (1.66, pedido dele):
- *  botoes, opcoes e campos sao so texto, com sombra difusa de
- *  50% abaixo p/ leitura. */
+/** Janela popup unica do DRAWING V: vidro fosco com desfoque
+ *  REAL do fundo atras dela, SO dentro da janela; atras/fora a
+ *  tela fica NITIDA, sem veu (dimAmount 0, sem FLAG_DIM_BEHIND,
+ *  sem FLAG_BLUR_BEHIND que borraria a tela inteira). 1.85: o
+ *  caminho principal e o blur do sistema (GlassPopup31,
+ *  setBackgroundBlurRadius no Android 12+ com janela translucida
+ *  e flutuante): formas/cores dentro = as de fora borradas, com
+ *  continuidade nas bordas, ao vivo. Ate a 1.84 era simulado
+ *  (captura reduzida+box blur opaca por cima, manchas que nao
+ *  batiam com o fundo — relato dele). Captura so como RESERVA
+ *  alinhada onde o sistema nao borra entre janelas
+ *  (PopupBackdrop.applyFallback). Regulador 0-100% (padrao 70%)
+ *  manda no raio: 0% fundo real nitido atras do veu leve, 70%
+ *  raio 140px, 100% maximo 200px; sombra desfocada 50% mantida.
+ *  Formato da referencia dele (1.80): retangulo grande
+ *  centralizado, cantos bem arredondados, 88% da largura e ate
+ *  64% da altura da tela do POCO quando ha funcoes extras demais
+ *  — a grade 3 colunas rola dentro da janela ate a ultima
+ *  funcao, sem a janela crescer nem empurrar a tela. Poucas
+ *  opcoes/campo/mensagem/progresso abracam o conteudo (nunca
+ *  janela gigante vazia). TODA janela do app passa por aqui via
+ *  Motion.showDialog/showProgress — atuais e futuras. REGRA
+ *  PERMANENTE (1.81, ordem dele): atualizacao de
+ *  janela e TOTAL ou nao e - toda janela de toda pagina pelo
+ *  unico, sem excecao; a trava reprova janela fora e captura
+ *  falsa como caminho principal. Dentro dela NAO ha tiles
+ *  (1.66, pedido dele): botoes, opcoes e campos sao so texto,
+ *  com sombra difusa de 50% abaixo p/ leitura. */
 public final class GlassPopup{
  public static final int POPUP_GRID_COLS=3;
  public static final int POPUP_GRID_ROWS=3; // minimo visivel sem rolar
@@ -58,13 +70,15 @@ public final class GlassPopup{
   // Teclado aberto encolhe a janela em vez de empurrar/cortar.
   a.softInputMode=WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
   a.flags&=~WindowManager.LayoutParams.FLAG_DIM_BEHIND;
-  // 1.81: fundo da JANELA transparente - o vidro quase opaco
-  // antigo (95%) atras do decor matava qualquer blur visivel.
-  // Quem pinta a janela e o decor: fundo desfocado real do
-  // PopupBackdrop (veu leve) ou, sem captura, a reserva glass().
-  w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-  if(Build.VERSION.SDK_INT>=31)GlassPopup31.apply(w,
-   Math.round(200f*Theme.clampPopupBlur(t.popupBlur)/100f));
+  // 1.85: janela TRANSLUCIDA (tema Theme.DrawingV.Dialog tambem
+  // declara windowIsTranslucent/windowIsFloating) — sem isso o
+  // blur real do sistema nao aparece e sobrava so a simulacao.
+  a.format=PixelFormat.TRANSLUCENT;
+  // Fundo da JANELA = veu leve arredondado: o sistema borra o
+  // fundo real atras dele, recortado nos mesmos cantos 36dp.
+  // Nada opaco por cima escondendo o desfoque.
+  w.setBackgroundDrawable(PopupBackdrop.veil(t,
+   Math.round(POPUP_RADIUS_DP*dens)));
   View decor=w.getDecorView();
   decor.setBackgroundColor(Color.TRANSPARENT);
   decor.setClipToOutline(true);decor.setElevation(24f*dens);
@@ -94,17 +108,27 @@ public final class GlassPopup{
   a.width=side;
   a.height=WindowManager.LayoutParams.WRAP_CONTENT;
   w.setAttributes(a);
+  // 1.85: blur REAL do sistema no raio do regulador (0%=0 nitido
+  // atras do veu, 70%=140px, 100%=200px), ligado ANTES do show
+  // p/ ja nascer borrado. Sem blur do sistema neste aparelho/
+  // momento, a reserva alinhada entra no pos-layout (refit).
+  int blur=Theme.clampPopupBlur(t.popupBlur);
+  int blurRadiusPx=Math.round(POPUP_BLUR_RADIUS*blur/70f);
+  boolean systemBlur=Build.VERSION.SDK_INT>=31
+   &&GlassPopup31.apply(w,blurRadiusPx);
   final int fside=side;
+  if(!Boolean.TRUE.equals(decor.getTag(0x64767734))){
+   decor.setTag(0x64767734,Boolean.TRUE);
+   // Teclado/redimensionar muda o tamanho: refit recaptura a
+   // reserva no lugar novo (no blur real o sistema acompanha).
+   decor.addOnLayoutChangeListener((v,l,tp,r,b,ol,ot,or,ob)->{
+    if(d.isShowing()&&(r-l!=or-ol||b-tp!=ob-ot))
+     v.post(()->refit(d,t,fside));});
+  }
   if(d.isShowing())decor.post(()->{wrapCustomIfNeeded(d,dm);refit(d,t,fside);});
   style(decor,t);
-  // Desfoque proprio por cima do estilo (style zera fundos): captura
-  // desfocada do fundo real + veu do tema, sem depender do blur entre
-  // janelas do sistema, que pode estar desligado no aparelho e deixar
-  // a janela transparente sobre a imagem nitida (leitura prejudicada).
-  // Sem captura possivel, vidro quase opaco do tema: nunca transparente
-  // sobre fundo nitido.
-  int bh=decor.getHeight()>1?decor.getHeight():side*3/5;
-  if(!PopupBackdrop.apply(d,t,side,bh))decor.setBackground(glass(t,Math.round(POPUP_RADIUS_DP*dens)));
+  decor.setBackgroundColor(Color.TRANSPARENT);
+  paintBackdrop(d,t,systemBlur,blur,dens);
   if(d instanceof AlertDialog){
    AlertDialog ad=(AlertDialog)d;
    for(int which:new int[]{DialogInterface.BUTTON_POSITIVE,
@@ -127,9 +151,47 @@ public final class GlassPopup{
    if(decor.getHeight()>cap&&a.height!=cap){
     a.height=cap;d.getWindow().setAttributes(a);
     decor.post(()->refit(d,t,side));return;}
-   if(decor.getHeight()>1)
-    PopupBackdrop.apply(d,t,side,decor.getHeight());
+   if(decor.getHeight()>1){
+    int blur=Theme.clampPopupBlur(t.popupBlur);
+    boolean systemBlur=Build.VERSION.SDK_INT>=31
+     &&GlassPopup31.enabled(d.getWindow());
+    paintBackdrop(d,t,systemBlur,blur,
+     decor.getResources().getDisplayMetrics().density);
+   }
   }catch(Exception ignored){}}
+ /** Pinta o fundo da janela conforme o caminho: blur real do
+  *  sistema (veu leve por cima) ou, so sem ele e com regulador
+  *  > 0, a reserva alinhada; sem captura possivel, vidro quase
+  *  opaco do tema. Regulador 0% e sempre veu sobre o fundo real
+  *  nitido — nunca captura, nunca fundo falso. */
+ static void paintBackdrop(Dialog d,Theme t,boolean systemBlur,
+   int blur,float dens){
+  View decor=d.getWindow().getDecorView();
+  if(systemBlur||blur<=0){
+   // Blur real (ou 0% nitido): veu leve sobre o fundo de verdade.
+   // Se a reserva estava pintada e o sistema voltou a borrar,
+   // o veu retoma e a captura sai da frente.
+   decor.setTag(0x64767735,Boolean.FALSE);
+   decor.setTag(0x64767732,null);
+   d.getWindow().setBackgroundDrawable(PopupBackdrop.veil(t,
+    Math.round(POPUP_RADIUS_DP*dens)));
+   return;
+  }
+  if(!d.isShowing()||decor.getHeight()<=1){
+   // Pre-show/sem layout ainda: veu pronto p/ nascer certo no
+   // primeiro quadro; a reserva espera a posicao real da janela.
+   if(!Boolean.TRUE.equals(decor.getTag(0x64767735)))
+    d.getWindow().setBackgroundDrawable(PopupBackdrop.veil(t,
+     Math.round(POPUP_RADIUS_DP*dens)));
+   return;
+  }
+  if(PopupBackdrop.applyFallback(d,t)){
+   d.getWindow().getDecorView().setTag(0x64767735,Boolean.TRUE);
+  }else{
+   d.getWindow().setBackgroundDrawable(
+    glass(t,Math.round(POPUP_RADIUS_DP*dens)));
+  }
+ }
  /** Conteudo personalizado longo (formulario com muitos campos/
   *  botoes) ganha rolagem DENTRO da janela quando passa do teto,
   *  em vez de cortar: envolve uma unica vez em ScrollView, sem

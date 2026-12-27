@@ -4,10 +4,12 @@ import com.victor.drawingv.core.*;
 /** Janelas flutuantes (1.75): intensidade do desfoque real dentro
  *  de cada janela flutuante do app inteiro (menus de opcoes,
  *  campos, mensagens e progresso — tudo que passa por
- *  Motion.showDialog/showProgress -> GlassPopup/PopupBackdrop).
- *  O desfoque e individual: cada janela borra o fundo real atras
- *  dela; atras da janela vai sombra desfocada com 50% de
- *  opacidade. Regulador em Temas > App inteiro, topico proprio. */
+ *  Motion.showDialog/showProgress -> GlassPopup).
+ *  1.85: desfoque REAL do sistema dentro da janela (fora nitido);
+ *  captura alinhada so como reserva onde o sistema nao borra
+ *  entre janelas. 0% = fundo real nitido atras do veu leve,
+ *  70% padrao, 100% maximo; sombra desfocada 50% atras.
+ *  Regulador em Temas > App inteiro, topico proprio. */
 public class PopupBlurSettings{
  public static View build(Host h){
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
@@ -26,7 +28,7 @@ public class PopupBlurSettings{
    public void onStopTrackingTouch(SeekBar s){
     st.putI("popupBlur",Theme.clampPopupBlur(s.getProgress()));}});
   col.addView(sb);
-  col.addView(Ui.sub(c,t,"Esquerda: sem desfoque • Direita: desfoque máximo (padrão 70%)"));
+  col.addView(Ui.sub(c,t,"Esquerda: fundo real nítido atrás do véu • Direita: desfoque máximo (padrão 70%). Fora da janela tudo continua nítido."));
   LinearLayout row=Ui.row(c);
   row.addView(Ui.pill(c,t,"Testar janela",v->{
    st.putI("popupBlur",value[0]);

@@ -17,7 +17,7 @@
   <package android:name="com.mi.android.globalFileexplorer"/>
  </queries>
  <application android:label="DRAWING V" android:icon="@mipmap/ic_launcher"
-  android:roundIcon="@mipmap/ic_launcher_round" android:theme="@android:style/Theme.Material.NoActionBar"
+  android:roundIcon="@mipmap/ic_launcher_round" android:theme="@style/Theme.DrawingV"
   android:allowBackup="false" android:usesCleartextTraffic="false"
   android:hardwareAccelerated="true">
   <activity android:name=".MainActivity" android:exported="true"

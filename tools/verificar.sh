@@ -95,13 +95,14 @@ grep -q "fadeAnim.start()" app/src/main/java/com/victor/drawingv/board/BoardView
 # (1.42: geracao IA voltou so p/ imagem inferior, via Muse; sem AiBackgrounds generico)
 ! grep -Rq "AiBackgrounds" app/src/main/java || { echo "AiBackgrounds generico voltou"; exit 1; }
 ! grep -q "vcicones" app/src/main/java/com/victor/drawingv/themes/*.java || { echo "icones instalaveis nao era para trazer"; exit 1; }
-# 1.41: janela flutuante desfocada de verdade (blur proprio, sem depender do sistema)
+# 1.41/1.85: janela flutuante com desfoque real do sistema;
+# captura virou so reserva alinhada (ver secao 1.85 no fim)
 test -f app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
-grep -q "PopupBackdrop.apply(d,t,side,bh)" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+grep -q "PopupBackdrop.applyFallback(d,t)" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
 grep -q "BACKDROP_TINT_DARK=0x590D0218" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "BACKDROP_TINT_LIGHT=0x80FBF7FF" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "behind.draw(sc)" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
-grep -q "boxBlur(tiny,radius)" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+grep -q "boxBlur(shot,r)" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "glass(t,Math.round(POPUP_RADIUS_DP" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
 ! grep -q "0x40FFFFFF" app/src/main/java/com/victor/drawingv/core/GlassPopup.java || { echo "celula cinza sobre fundo nitido voltou"; exit 1; }
 echo "verificar ok"
@@ -1215,7 +1216,7 @@ grep -q "a.dimAmount=0f" "$GP"
 grep -q "a.flags&=~WindowManager.LayoutParams.FLAG_DIM_BEHIND" "$GP"
 ! grep -q "flags|=.*FLAG_DIM_BEHIND" "$GP" || { echo "veu/dim atras da janela voltou"; exit 1; }
 grep -q "GlassPopup.POPUP_RADIUS_DP" "$PB"
-grep -q "App inteiro — feito (1.83)" PEDIDOS.md
+grep -q "App inteiro — feito (1.85)" PEDIDOS.md
 echo "verificar: OK 1.80"
 
 # 1.81 CORRECAO TOTAL das janelas (relato dele: na 1.80 nenhuma
@@ -1230,8 +1231,8 @@ echo "verificar: OK 1.80"
 grep -q "BACKDROP_TINT_DARK=0x590D0218" "$PB" || { echo "veu escuro pesado voltou (esconde o blur)"; exit 1; }
 grep -q "BACKDROP_TINT_LIGHT=0x80FBF7FF" "$PB" || { echo "veu claro pesado voltou (esconde o blur)"; exit 1; }
 ! grep -q "0x990D0218\|0xCCFBF7FF" "$PB" || { echo "veu antigo da 1.80 voltou"; exit 1; }
-grep -q "SCALE=0.25f" "$PB" || { echo "captura do blur voltou a virar cor chapada"; exit 1; }
-grep -q "w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT))" "$GP" || { echo "vidro opaco atras do decor voltou"; exit 1; }
+! grep -q "SCALE=0.25f" "$PB" || { echo "captura reduzida simulada voltou (1.85)"; exit 1; }
+grep -q "PopupBackdrop.veil(t," "$GP" || { echo "veu leve arredondado da janela sumiu (1.85)"; exit 1; }
 # Nenhuma janela fora do caminho unico, em pagina nenhuma:
 if grep -rn --include='*.java' -E "new (Dialog|PopupWindow|BottomSheetDialog|DatePickerDialog|TimePickerDialog)\\(" app/src/main/java | grep -q .; then echo "janela fora do caminho unico (Dialog/PopupWindow proprio)"; exit 1; fi
 if grep -rn --include='*.java' "\\.show()" app/src/main/java | grep -v "core/Motion.java" | grep -v "Toast" | grep -q .; then echo "janela aberta fora do Motion.showDialog/showProgress"; exit 1; fi
@@ -1311,7 +1312,7 @@ if grep -rn --include='*.java' -E "0xFF2F7FC4|0xFF7FB6DE|0xFFF2F7FC|0xFF050607|0
 grep -q "Claro (rosa/azul pastel)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo claro pastel sumiu"; exit 1; }
 grep -q "Escuro (roxo profundo)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo escuro roxo sumiu"; exit 1; }
 grep -q "Temas — feito (1.83)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
-grep -q "App inteiro — feito (1.83)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.83 (TOTAL)"; exit 1; }
+grep -q "App inteiro — feito (1.85)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.85 (TOTAL)"; exit 1; }
 echo "verificar: OK 1.83"
 
 # 1.84 Estudando agora em Pranchetas ACIMA das miniaturas
@@ -1347,3 +1348,37 @@ grep -q "Acima das miniaturas fica Estudando agora" app/src/main/java/com/victor
 grep -q "Pranchetas — feito (1.84)" PEDIDOS.md || { echo "PEDIDOS sem Pranchetas feito 1.84"; exit 1; }
 grep -q "Perfil — feito (1.84)" PEDIDOS.md || { echo "PEDIDOS sem Perfil feito 1.84 (remocao TOTAL)"; exit 1; }
 echo "verificar: OK 1.84"
+
+# 1.85 desfoque REAL nas janelas flutuantes, TOTAL (print dele:
+# fundo dentro nao batia com o de fora; era SIMULADO - captura
+# 1/4 esmagada opaca, e o blur do sistema nunca aparecia sem
+# tema translucido). Caminho principal: blur do sistema so
+# dentro da janela; captura so reserva alinhada sem ele.
+GP=app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+PB=app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+G31=app/src/main/java/com/victor/drawingv/core/GlassPopup31.java
+grep -q "setBackgroundBlurRadius" "$G31" || { echo "blur real do sistema sumiu"; exit 1; }
+grep -q "isCrossWindowBlurEnabled" "$G31" || { echo "checagem de suporte ao blur sumiu"; exit 1; }
+grep -q "a.flags&=~WindowManager.LayoutParams.FLAG_BLUR_BEHIND" "$G31" || { echo "limpeza do FLAG_BLUR_BEHIND sumiu"; exit 1; }
+if grep -rn --include='*.java' -E "flags\|=.*FLAG_BLUR_BEHIND|\.blurBehindRadius|setBlurBehindRadius\(" app/src/main/java | grep -q .; then echo "blur da tela inteira (fora incluido) voltou"; exit 1; fi
+grep -q "windowIsTranslucent" app/src/main/res/values/styles.xml || { echo "janela translucida sumiu (blur real nao aparece)"; exit 1; }
+grep -q "windowIsFloating" app/src/main/res/values/styles.xml || { echo "janela flutuante sumiu"; exit 1; }
+grep -q 'android:theme="@style/Theme.DrawingV"' app/src/main/AndroidManifest.xml || { echo "tema com dialogo translucido fora do manifesto"; exit 1; }
+grep -q "a.format=PixelFormat.TRANSLUCENT" "$GP" || { echo "formato translucido da janela sumiu"; exit 1; }
+grep -q "GlassPopup31.apply(w,blurRadiusPx)" "$GP" || { echo "blur real nao liga no caminho unico"; exit 1; }
+grep -q "POPUP_BLUR_RADIUS\*blur/70f" "$GP" || { echo "regulador deixou de mandar no raio (0/70/100)"; exit 1; }
+grep -q "systemBlur||blur<=0" "$GP" || { echo "0%/blur real deixou de ser veu sobre fundo de verdade"; exit 1; }
+grep -q "paintBackdrop(d,t,systemBlur,blur,dens)" "$GP" || { echo "decisao real/reserva sumiu do GlassPopup"; exit 1; }
+# reserva alinhada, nunca caminho principal nem mancha generica
+grep -q "applyFallback" "$PB" || { echo "reserva alinhada sumiu"; exit 1; }
+grep -q "FALLBACK_SCALE=0.5f" "$PB" || { echo "reserva voltou a esmagar as formas"; exit 1; }
+! grep -q "createScaledBitmap" "$PB" || { echo "esmagamento da captura simulada voltou"; exit 1; }
+grep -q "rx=Math.max(0,left-radiusPx)" "$PB" || { echo "reserva sem margem de continuidade da borda"; exit 1; }
+grep -q 'key="fb"+left' "$PB" || { echo "reserva sem chave de posicao (desalinhada)"; exit 1; }
+grep -q "decor.getLocationOnScreen" "$PB" || { echo "reserva sem posicao real da janela"; exit 1; }
+# nenhuma janela fora do caminho unico (TOTAL, todas as paginas)
+if grep -rn --include='*.java' -E "new (Dialog|PopupWindow|BottomSheetDialog|DatePickerDialog|TimePickerDialog)\\(|PopupMenu|Snackbar" app/src/main/java | grep -q .; then echo "janela fora do caminho unico voltou (1.85)"; exit 1; fi
+if grep -rn --include='*.java' "\\.show()" app/src/main/java | grep -v "core/Motion.java" | grep -v "Toast" | grep -q .; then echo "janela aberta fora do Motion (1.85)"; exit 1; fi
+grep -q "era SIMULADO" README.md || { echo "README sem admitir o simulado (1.85)"; exit 1; }
+grep -q "App inteiro — feito (1.85)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.85"; exit 1; }
+echo "verificar: OK 1.85"

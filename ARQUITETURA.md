@@ -57,10 +57,16 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
    TOTAL ou nao e** — toda janela flutuante de toda página pelo
    caminho único, sem exceção nem caminho próprio; a trava
    (`tools/verificar.sh`) reprova Dialog/PopupWindow/bottom
-   sheet/`.show()` fora de `Motion`. Blur visível dentro da
-   janela (véu leve 35%/50%, captura 1/4, regulador padrão 70%),
-   atrás/fora nítido, 88% da largura, canto 36dp, rolagem
-   interna quando não couber.
+   sheet/`.show()` fora de `Motion`. Desfoque REAL do sistema só
+   dentro da janela (1.85: `GlassPopup31.setBackgroundBlurRadius`,
+   Android 12+, tema translúcido/flutuante, véu leve 35%/50% como
+   fundo da janela, regulador 0–100% padrão 70%, sombra 50%),
+   atrás/fora nítido sem dim/`FLAG_BLUR_BEHIND`, 88% da largura,
+   canto 36dp, rolagem interna quando não couber. Captura só
+   como reserva alinhada à área exata da janela onde o sistema
+   não borra entre janelas (`PopupBackdrop.applyFallback`);
+   captura como caminho principal reprova na trava (era o
+   simulado até a 1.84).
 5. **Imagem grande de exibição (1.82)**: capa (Perfil/Inicial),
    imagem inferior, foto de perfil e prévias delas em Temas vão
    pelo caminho hi-res do `ImageLoader` (`loadHiResFor`,

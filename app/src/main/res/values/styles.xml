@@ -2,6 +2,23 @@
 <!-- 1.67: animacao de janela por duracao do valor selecionado
      (Janelas e popups x Geral). core/Motion escolhe o estilo. -->
 <resources>
+    <!-- 1.85: tema do app com janela flutuante TRANSLUCIDA e
+         flutuante, requisito do desfoque REAL do sistema dentro
+         da janela (GlassPopup31/setBackgroundBlurRadius). Sem
+         windowIsTranslucent o blur nao aparece e sobrava a
+         simulacao por captura. Fundo transparente: quem pinta e
+         o veu leve arredondado do GlassPopup; sem dim atras
+         (fora da janela tudo nitido). -->
+    <style name="Theme.DrawingV" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:dialogTheme">@style/Theme.DrawingV.Dialog</item>
+        <item name="android:alertDialogTheme">@style/Theme.DrawingV.Dialog</item>
+    </style>
+    <style name="Theme.DrawingV.Dialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
     <style name="WindowAnim_80">
         <item name="android:windowEnterAnimation">@anim/fade_in_80</item>
         <item name="android:windowExitAnimation">@anim/fade_out_80</item>

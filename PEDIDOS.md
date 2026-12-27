@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-27, base 1.84/85.
+Ultima sincronizacao: 2026-12-27, base 1.85/86.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -42,7 +42,7 @@ Ultima sincronizacao: 2026-12-27, base 1.84/85.
 
 ## Paginas
 
-### App inteiro — feito (1.83)
+### App inteiro — feito (1.85)
 Vale para todas as paginas: navegacao e retorno, botao + flutuante,
 fade entre telas, tela toda no POCO M6 Pro, segurar imagem abre opcoes.
 Pedido executado na 1.70: animacoes sincronizadas sem atrasos/falhas,
@@ -73,6 +73,21 @@ regulador (padrao 70%) visivel dentro, atras/fora nitido, 88%
 largura, canto 36dp, rolagem interna se nao couber. Regra
 permanente na trava/LEIA-ME/ARQUITETURA: atualizacao de janela
 e TOTAL ou nao e.
+Pedido executado na 1.85 ("pode fazer" 2026-12-27, WhatsApp,
+print de Pranchetas > Adicionar estudo): desfoque REAL nas
+janelas flutuantes, TOTAL em todo o app. Admitido: ate a 1.84
+era simulado (captura reduzida 1/4 esmagada + box blur opaca;
+formas dentro nao batiam com as de fora, manchas falsas) e o
+blur do sistema nunca aparecia (janela sem tema translucido +
+captura opaca por cima). Agora caminho principal e o blur real
+do sistema so dentro da janela (setBackgroundBlurRadius,
+Android 12+, janela translucida/flutuante, veu leve 35%/50%),
+fora nitido sem dim/veu na tela; regulador 0-100% padrao 70%
+manda no raio (0% fundo real nitido atras do veu, 100%
+maximo), sombra 50% mantida. Captura so como reserva alinhada
+a area exata da janela onde o sistema nao borra entre janelas
+(API<31/isCrossWindowBlurEnabled falso). Trava reprova captura
+falsa como caminho principal e janela fora do caminho unico.
 
 ### Inicio — feito (1.82)
 Tela inicial: capa, foto de perfil, nome e foco, atalhos para as paginas.

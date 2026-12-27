@@ -4,103 +4,153 @@ import android.content.*;
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
 import android.view.View;
-/** Desfoque proprio das janelas flutuantes (1.41).
+/** Fundo das janelas flutuantes: veu leve + RESERVA alinhada.
  *
- *  O blur entre janelas do sistema (setBackgroundBlurRadius) pode
- *  estar desligado no aparelho — economia de bateria, opcao do
- *  sistema ou limite do HyperOS — e ai a janela transparente mostra
- *  o fundo NITIDO atras, prejudicando a leitura (print da prancheta).
- *  Aqui o desfoque nasce dentro do app: captura reduzida da tela real
- *  atras da janela, recorte da regiao da janela, blur forte por
- *  reducao + box blur e veu da cor do tema por cima. Resultado:
- *  vidro desfocado com contraste garantido em qualquer aparelho,
- *  claro ou escuro, ja no primeiro quadro. O blur do sistema continua
- *  ligado por cima quando o aparelho permite. */
+ *  1.85 (relato dele, print de Pranchetas > Adicionar estudo): o
+ *  fundo dentro da janela era SIMULADO e nao correspondia ao que
+ *  estava atras (miniaturas/textos nitidos fora, manchas falsas
+ *  dentro). Verdade: ate a 1.84 quem pintava era uma captura da
+ *  tela reduzida a 1/4, esmagada de novo p/ ~76px de largura e
+ *  esticada com box blur, opaca por cima de tudo — e o blur real
+ *  do sistema, embora chamado, nunca aparecia (janela sem tema
+ *  translucido e captura opaca cobrindo). As formas se perdiam.
+ *
+ *  Agora o caminho principal e o desfoque REAL do sistema
+ *  (GlassPopup31: setBackgroundBlurRadius, so dentro da janela,
+ *  fora nitido) e este arquivo so entrega:
+ *  1. veil(): o veu leve arredondado (tinta do tema 35%/50% +
+ *     brilho fosco no topo) que e o fundo da JANELA — o sistema
+ *     borra atras dele, recortado nos mesmos cantos. Com o
+ *     regulador em 0% e so ele sobre o fundo real nitido.
+ *  2. applyFallback(): RESERVA somente onde o sistema nao borra
+ *     entre janelas (API < 31 ou isCrossWindowBlurEnabled falso:
+ *     GPU sem suporte, economia de bateria, HyperOS). Captura a
+ *     regiao EXATA da janela ja posicionada (com margem do raio
+ *     p/ a borda ter continuidade com o fora), a 1/2 do tamanho,
+ *     box blur deslizante 3 passadas no raio do regulador e
+ *     recorta a area exata: forma/cor dentro = a de fora borrada,
+ *     no mesmo lugar. Nunca captura estimada pre-show, nunca
+ *     esmagar p/ mancha generica. Se nem capturar der, quem chama
+ *     usa o vidro quase opaco do tema (leitura nunca sobre fundo
+ *     nitido sem veu). */
 final class PopupBackdrop{
  // 1.81: veu LEVE (escuro 35%, claro 50%). O veu antigo (60%/80%)
- // sobre captura borrada ate virar cor chapada escondia o desfoque:
- // a 1.80 nao mudou nada visivel em janela nenhuma (relato dele).
- // Agora o fundo desfocado aparece de verdade dentro da janela,
- // com texto legivel pela sombra difusa de 50%.
+ // escondia o desfoque ate virar cor chapada. Mantido na 1.85:
+ // sobre o blur real ele so da contraste de leitura.
  static final int BACKDROP_TINT_DARK=0x590D0218;  // veu escuro 35% (roxo 1.83)
  static final int BACKDROP_TINT_LIGHT=0x80FBF7FF; // veu claro 50% (pastel 1.83)
- private static final float SCALE=0.25f;          // captura 1/4 (1.81)
- private static final int MAX_SIDE=720;           // teto de memoria
+ private static final float FALLBACK_SCALE=0.5f;  // reserva a 1/2, sem esmagar
  private PopupBackdrop(){}
 
- /** Aplica o fundo desfocado no decor da janela. width/height sao o
-  *  tamanho pretendido (pre-show) ou o medido (pos-show). Devolve
-  *  false se nao deu para capturar (quem chama usa o vidro opaco). */
- static boolean apply(Dialog d,Theme t,int width,int height){
+ /** Veu leve arredondado: fundo da janela sobre o blur real. */
+ static Drawable veil(Theme t,float radiusPx){
+  return new VeilDrawable(t.dark?BACKDROP_TINT_DARK:BACKDROP_TINT_LIGHT,
+   t.dark,radiusPx);
+ }
+ /** Veu + brilho fosco dissolvendo do topo, cantos da janela. */
+ static final class VeilDrawable extends Drawable{
+  private final int tint;private final boolean dark;
+  private final float radius;private final Paint paint=new Paint();
+  VeilDrawable(int tint,boolean dark,float radius){
+   this.tint=tint;this.dark=dark;this.radius=radius;}
+  public void draw(Canvas canvas){
+   Rect b=getBounds();if(b.width()<1||b.height()<1)return;
+   RectF rf=new RectF(b);
+   paint.setShader(null);paint.setColor(tint);
+   canvas.drawRoundRect(rf,radius,radius,paint);
+   // Brilho fosco elegante: luz difusa no topo dissolvendo p/
+   // baixo, sem borda nem faixa — reflexo do vidro, nao tile.
+   paint.setShader(new LinearGradient(0,b.top,0,b.bottom,
+    dark?0x2EFFFFFF:0x40FFFFFF,0x00FFFFFF,Shader.TileMode.CLAMP));
+   canvas.drawRoundRect(rf,radius,radius,paint);
+   paint.setShader(null);
+  }
+  public void setAlpha(int a){paint.setAlpha(a);}
+  public void setColorFilter(ColorFilter f){paint.setColorFilter(f);}
+  public int getOpacity(){return PixelFormat.TRANSLUCENT;}
+  public int getIntrinsicWidth(){return -1;}
+  public int getIntrinsicHeight(){return -1;}
+ }
+
+ /** RESERVA alinhada (so sem blur real do sistema, regulador
+  *  > 0): captura a regiao exata da janela ja na tela, borra no
+  *  raio do regulador e pinta como fundo da janela. Devolve
+  *  false se nao deu p/ capturar (quem chama usa o vidro opaco).
+  *  Idempotente pela chave posicao+tamanho+tema+intensidade:
+  *  teclado/redimensionar recaptura no lugar novo. */
+ static boolean applyFallback(Dialog d,Theme t){
   try{
    Activity a=activityOf(d.getContext());
-   if(a==null||a.getWindow()==null)return false;
+   if(a==null||a.getWindow()==null||d.getWindow()==null)return false;
    View behind=a.getWindow().getDecorView();
    View decor=d.getWindow().getDecorView();
    int bw=behind.getWidth(),bh=behind.getHeight();
-   if(bw<2||bh<2||width<2||height<2)return false;
+   int width=decor.getWidth(),height=decor.getHeight();
+   if(bw<2||bh<2||width<2||height<2||!d.isShowing())return false;
    int blur=Theme.clampPopupBlur(t.popupBlur);
-   String key=width+"x"+height+(t.dark?"d":"l")+"b"+blur;
-   if(key.equals(decor.getTag(0x64767732)))return true; // ja aplicado
-   // Regiao da janela sobre a tela de tras (centrada, como o popup).
-   int left=(bw-width)/2,top=(bh-height)/2;
-   if(decor.getWidth()>1&&d.isShowing()){
-    int[] dl=new int[2],bl=new int[2];
-    decor.getLocationOnScreen(dl);behind.getLocationOnScreen(bl);
-    left=dl[0]-bl[0];top=dl[1]-bl[1];
+   if(blur<=0)return false; // 0%: veu sobre o fundo real nitido
+   int[] dl=new int[2],bl=new int[2];
+   decor.getLocationOnScreen(dl);behind.getLocationOnScreen(bl);
+   int left=dl[0]-bl[0],top=dl[1]-bl[1];
+   String key="fb"+left+","+top+" "+width+"x"+height
+    +(t.dark?"d":"l")+"b"+blur;
+   if(key.equals(decor.getTag(0x64767732))){
+    // Ja capturado: repinta o mesmo fundo (um apply() posterior
+    // pode ter posto o veu por cima no caminho).
+    Object prev=decor.getTag(0x64767736);
+    if(prev instanceof Drawable)
+     d.getWindow().setBackgroundDrawable((Drawable)prev);
+    return true;
    }
-   // Captura reduzida da tela real (a janela e outra window, nao entra).
-   int sw=Math.max(2,Math.round(bw*SCALE)),sh=Math.max(2,Math.round(bh*SCALE));
-   Bitmap small=Bitmap.createBitmap(sw,sh,Bitmap.Config.ARGB_8888);
-   Canvas sc=new Canvas(small);
-   sc.scale(SCALE,SCALE);
-   behind.draw(sc);
-   // Recorte da regiao da janela, na captura reduzida.
-   int cx=clamp(Math.round(left*SCALE),0,sw-1);
-   int cy=clamp(Math.round(top*SCALE),0,sh-1);
-   int cw=clamp(Math.round(width*SCALE),1,sw-cx);
-   int ch=clamp(Math.round(height*SCALE),1,sh-cy);
-   Bitmap crop=Bitmap.createBitmap(small,cx,cy,cw,ch);
-   small.recycle();
-   // 1.75: intensidade regulavel (Temas > App inteiro > Janelas
-   // flutuantes). 0 = fundo real nitido atras do veu; 100 = desfoque
-   // maximo. Padrao 70 reproduz o blur forte anterior. Quanto maior
-   // a intensidade, menor a copia e mais passadas de box blur; a
-   // captura ja nasce reduzida (1/12,5), entao o custo continua baixo
-   // e o desfoque e individual: cada janela borra o fundo real dela.
-   float f=blur/100f;
-   // 1.81: copia maior (captura 1/4) p/ o desfoque ser VISIVEL
-   // como vidro fosco com as formas/cores reais atras, nao uma
-   // cor media chapada. 0%=nitido, 70% (padrao)=fosco forte,
-   // 100%=maximo; a intensidade continua mandando em tudo.
-   int tw=Math.max(8,Math.min(320,Math.round(cw/(1f+3f*f))));
-   int th=Math.max(8,Math.min(320,Math.round(ch/(1f+3f*f))));
-   Bitmap tiny=Bitmap.createScaledBitmap(crop,tw,th,true);
-   crop.recycle();
-   int passes=Math.round(f*5f),radius=1+Math.round(f*4f);
-   for(int i=0;i<passes;i++)tiny=boxBlur(tiny,radius);
-   // Composicao final: fundo desfocado + veu do tema + cantos.
-   int fw=Math.min(MAX_SIDE,width),fh=Math.max(2,Math.round(height*(fw/(float)width)));
-   Bitmap out=Bitmap.createBitmap(fw,fh,Bitmap.Config.ARGB_8888);
+   int radiusPx=Math.round(GlassPopup.POPUP_BLUR_RADIUS*blur/70f);
+   // Margem do raio em volta: a borda borrada nasce do que esta
+   // fora da janela tambem, continuidade igual ao blur real.
+   int rx=Math.max(0,left-radiusPx),ry=Math.max(0,top-radiusPx);
+   int rw=Math.min(bw,left+width+radiusPx)-rx;
+   int rh=Math.min(bh,top+height+radiusPx)-ry;
+   if(rw<2||rh<2)return false;
+   float scale=FALLBACK_SCALE;
+   if((long)rw*rh>1600000L)scale=0.35f; // teto de memoria
+   int sw=Math.max(2,Math.round(rw*scale));
+   int sh=Math.max(2,Math.round(rh*scale));
+   Bitmap shot=Bitmap.createBitmap(sw,sh,Bitmap.Config.ARGB_8888);
+   Canvas sc=new Canvas(shot);
+   // Base do tema onde a tela de tras for transparente: nunca
+   // buraco mostrando o fundo nitido atraves da reserva.
+   sc.drawColor(t.dark?0xFF0D0218:0xFFFBF7FF);
+   sc.scale(scale,scale);
+   sc.translate(-rx,-ry);
+   behind.draw(sc); // a janela e outra window, nao entra
+   // Blur no raio do regulador (3 passadas de box deslizante
+   // aproxima o gaussiano do sistema), sem reduzir as formas.
+   int r=Math.max(1,Math.round(radiusPx*scale/2f));
+   Bitmap blurred=boxBlur(shot,r);
+   // Recorte da area EXATA da janela dentro da captura com margem.
+   int cx=clamp(Math.round((left-rx)*scale),0,sw-1);
+   int cy=clamp(Math.round((top-ry)*scale),0,sh-1);
+   int cw=clamp(Math.round(width*scale),1,sw-cx);
+   int ch=clamp(Math.round(height*scale),1,sh-cy);
+   Bitmap out=Bitmap.createBitmap(cw,ch,Bitmap.Config.ARGB_8888);
    Canvas oc=new Canvas(out);
    Path clip=new Path();
-   // Mesmo canto generoso da janela (1.80): o recorte do fundo
-   // desfocado acompanha o outline, blur so dentro da janela.
-   float r=GlassPopup.POPUP_RADIUS_DP
-    *decor.getResources().getDisplayMetrics().density*fw/width;
-   clip.addRoundRect(new RectF(0,0,fw,fh),r,r,Path.Direction.CW);
+   float corner=GlassPopup.POPUP_RADIUS_DP
+    *decor.getResources().getDisplayMetrics().density*scale;
+   clip.addRoundRect(new RectF(0,0,cw,ch),corner,corner,
+    Path.Direction.CW);
    oc.clipPath(clip);
    Paint p=new Paint(Paint.FILTER_BITMAP_FLAG);
-   oc.drawBitmap(tiny,new Rect(0,0,tw,th),new RectF(0,0,fw,fh),p);
-   tiny.recycle();
+   oc.drawBitmap(blurred,new Rect(cx,cy,cx+cw,cy+ch),
+    new RectF(0,0,cw,ch),p);
+   blurred.recycle();
    oc.drawColor(t.dark?BACKDROP_TINT_DARK:BACKDROP_TINT_LIGHT);
-   // Brilho fosco elegante: luz difusa no topo dissolvendo p/ baixo,
-   // sem borda nem faixa — e o reflexo do vidro, nao um tile.
    Paint sheen=new Paint();
+   int fh=ch;
    sheen.setShader(new LinearGradient(0,0,0,fh,
     t.dark?0x2EFFFFFF:0x40FFFFFF,0x00FFFFFF,Shader.TileMode.CLAMP));
-   oc.drawRect(0,0,fw,fh,sheen);
-   decor.setBackground(new StretchDrawable(out));
+   oc.drawRect(0,0,cw,ch,sheen);
+   StretchDrawable bg=new StretchDrawable(out);
+   d.getWindow().setBackgroundDrawable(bg);
+   decor.setTag(0x64767736,bg);
    decor.setTag(0x64767732,key);
    return true;
   }catch(Exception e){return false;}
@@ -130,13 +180,17 @@ final class PopupBackdrop{
   return c instanceof Activity?(Activity)c:null;
  }
  static int clamp(int v,int lo,int hi){return Math.max(lo,Math.min(hi,v));}
- /** Box blur separavel com borda replicada (sem escurecer as pontas). */
+ /** Box blur separavel deslizante, 3 passadas (aproxima gaussiano),
+  *  borda replicada sem escurecer as pontas. Custo O(pixels),
+  *  independente do raio: raio grande nao trava a abertura. */
  static Bitmap boxBlur(Bitmap src,int r){
   int w=src.getWidth(),h=src.getHeight();
   int[] px=new int[w*h],tmp=new int[w*h];
   src.getPixels(px,0,w,0,0,w,h);
-  blurPass(px,tmp,w,h,r,true);
-  blurPass(tmp,px,w,h,r,false);
+  for(int pass=0;pass<3;pass++){
+   blurPass(px,tmp,w,h,r,true);
+   blurPass(tmp,px,w,h,r,false);
+  }
   Bitmap out=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
   out.setPixels(px,0,w,0,0,w,h);
   src.recycle();
@@ -144,15 +198,26 @@ final class PopupBackdrop{
  }
  static void blurPass(int[] in,int[] out,int w,int h,int r,boolean horiz){
   int n=2*r+1;
-  for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+  int lines=horiz?h:w,length=horiz?w:h;
+  for(int line=0;line<lines;line++){
    int a=0,red=0,g=0,b=0;
    for(int k=-r;k<=r;k++){
-    int xx=horiz?clamp(x+k,0,w-1):x;
-    int yy=horiz?y:clamp(y+k,0,h-1);
-    int c=in[yy*w+xx];
-    a+=Color.alpha(c);red+=Color.red(c);g+=Color.green(c);b+=Color.blue(c);
+    int c=in[idx(line,clamp(k,0,length-1),w,horiz)];
+    a+=Color.alpha(c);red+=Color.red(c);
+    g+=Color.green(c);b+=Color.blue(c);
    }
-   out[y*w+x]=Color.argb(a/n,red/n,g/n,b/n);
+   for(int i=0;i<length;i++){
+    out[idx(line,i,w,horiz)]=Color.argb(a/n,red/n,g/n,b/n);
+    int sub=in[idx(line,clamp(i-r,0,length-1),w,horiz)];
+    int add=in[idx(line,clamp(i+r+1,0,length-1),w,horiz)];
+    a+=Color.alpha(add)-Color.alpha(sub);
+    red+=Color.red(add)-Color.red(sub);
+    g+=Color.green(add)-Color.green(sub);
+    b+=Color.blue(add)-Color.blue(sub);
+   }
   }
+ }
+ private static int idx(int line,int i,int w,boolean horiz){
+  return horiz?line*w+i:i*w+line;
  }
 }

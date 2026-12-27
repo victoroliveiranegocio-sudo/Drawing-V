@@ -1,12 +1,27 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **1.84 / versionCode 85** (27/12/2026).
+Snapshot completo do app em **1.85 / versionCode 86** (27/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 1.83:
+Mudanças desde o snapshot 1.84:
+- **1.85**: desfoque REAL nas janelas flutuantes, TOTAL (print
+  dele: fundo da janela nao batia com o de fora). Admitido: era
+  SIMULADO (captura 1/4 esmagada + box blur opaca) e o blur do
+  sistema nunca aparecia (sem tema translucido + captura por
+  cima). Agora caminho principal e o blur real do sistema so
+  dentro da janela (`core/GlassPopup31.setBackgroundBlurRadius`,
+  Android 12+, tema `Theme.DrawingV.Dialog` translucido+
+  flutuante, veu leve 35%/50% como fundo da janela, fora
+  nitido, sem FLAG_BLUR_BEHIND/dim). Regulador 0–100% padrão
+  70% manda no raio (0% nitido atras do veu, 100% maximo),
+  sombra 50%. Captura so RESERVA alinhada a area exata da
+  janela onde o sistema nao borra entre janelas
+  (`PopupBackdrop.applyFallback`). **Não volte** captura como
+  caminho principal nem janela nao translucida.
+Mudanças 1.84:
 - **1.84**: Estudando agora saiu do Perfil/ESTUDO e mora na
   página de Pranchetas, ACIMA das miniaturas
   (`board/StudyingNow`): até 6 estudos, sem molduras e sem
@@ -159,7 +174,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 1.84, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 1.85, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -214,11 +229,11 @@ export JAVA_HOME=/caminho/jdk-17          # se javac não estiver no PATH
 export ANDROID_HOME=/caminho/android-sdk  # se não estiver num local comum
 bash tools/verificar.sh                   # trava anti-regressão (obrigatória)
 bash tools/build-apk.sh                   # versao de tools/versao.txt, chave debug
-bash tools/build-apk.sh 85 1.84 /tmp/DrawingV-1.84.apk
+bash tools/build-apk.sh 86 1.85 /tmp/DrawingV-1.85.apk
 # release (chave do dono, via ambiente — nunca grave senha em arquivo):
 DRAWINGV_KEYSTORE=/seguro/chave.keystore DRAWINGV_KEY_ALIAS=... \
 DRAWINGV_KEYSTORE_PASSWORD=... DRAWINGV_KEY_PASSWORD=... \
-  bash tools/build-apk.sh 85 1.84
+  bash tools/build-apk.sh 86 1.85
 ```
 
 Os PNGs do icone launcher nao sao arquivos do repositorio: viajam em
@@ -268,7 +283,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→1.84 (causas e correções)
+README.md                  histórico completo 1.0→1.85 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```
@@ -301,9 +316,10 @@ IDEIAS.md                  especificação original ditada pelo dono
    prioridade por visibilidade, cache memória (bytes) + disco, crossfade.
    Decode sempre com bounds+amostragem, fora da UI. Não crie decode solto.
 6. **Janelas flutuantes**: tudo passa por `Motion.showDialog/showProgress`
-   → `GlassPopup` (vidro fosco, blur próprio atrás, **sem tiles**: só texto
-   com sombra difusa de 50%). Janela abraça o conteúdo, nunca quadrado
-   vazio. Não crie AlertDialog cru.
+   → `GlassPopup` (vidro fosco com desfoque REAL do sistema só dentro
+   da janela, 1.85; captura só reserva alinhada sem blur do sistema;
+   **sem tiles**: só texto com sombra difusa de 50%). Janela abraça o
+   conteúdo, nunca quadrado vazio. Não crie AlertDialog cru.
 7. **Botões/ícones**: sem tile, sem borda/moldura/caixa — só a forma/glifo
    em gradiente com sombra difusa de 50%, cores do fundo/tema/paleta
    (`core/ButtonColors`). Seleção por cor/negrito/escala contida.
