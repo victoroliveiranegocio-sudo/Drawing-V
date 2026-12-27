@@ -1170,5 +1170,25 @@ grep -q "for(MixCard card:st.mixCards)card.set(cols)" "$CS"
 ! grep -q "Mesclas (até 6)" "$CS" || { echo "grade antiga de mesclas voltou"; exit 1; }
 ! grep -q "mixSwatches" "$CS" || { echo "mescla antiga sem receita voltou"; exit 1; }
 grep -q "cartões de receita" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java
-grep -q "Cores — feito (1.78)" PEDIDOS.md
+grep -q "Cores — feito" PEDIDOS.md
 echo "verificar: OK 1.78"
+
+# 1.79 paleta da imagem: 14 espacos de coleta (+6) so com cores
+# reais detectadas (teto antigo de 8 deixava cor distinta de
+# fora) + cartoes de mistura da paleta no mesmo MixCard da roda.
+PE=app/src/main/java/com/victor/drawingv/colors/PaletteExtractor.java
+grep -q "public static final int MAX_COLORS=14" "$PE"
+! grep -q "MAX_COLORS=8" "$PE" || { echo "teto antigo de 8 cores voltou"; exit 1; }
+grep -q "static final int MIN_DISTANCE=42" "$PE"
+grep -q "static final int FILL_DISTANCE=24" "$PE"
+grep -q "pick(sorted,out,MIN_DISTANCE)" "$PE"
+grep -q "pick(sorted,out,FILL_DISTANCE)" "$PE"
+grep -q "decode(c,uri,256)" "$PE"
+grep -q "Misturas da paleta da imagem" "$CS"
+grep -q "static List<Recipe> paletteRecipes(int n)" "$CS"
+grep -q "Principais · partes iguais" "$CS"
+grep -q "for(Recipe r:paletteRecipes(arr.length))" "$CS"
+grep -q "MixCard card=new MixCard(c,t,r);card.set(arr)" "$CS"
+grep -q "até 14 cores coletadas" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java
+grep -q "Cores — feito (1.79)" PEDIDOS.md
+echo "verificar: OK 1.79"

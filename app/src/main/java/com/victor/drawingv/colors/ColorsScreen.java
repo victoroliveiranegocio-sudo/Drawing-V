@@ -133,6 +133,39 @@ public class ColorsScreen{
   if(n>=4){out.add(new Recipe("Par 1 + 2",new int[]{0,1},new int[]{1,1}));
    out.add(new Recipe("Par 3 + 4",new int[]{2,3},new int[]{1,1}));}
   return out;}
+ // 1.79: receitas da paleta DA IMAGEM, mesmo cartao/logica das
+ // mesclas da roda, p/ ele ver como as cores coletadas se
+ // combinam (composicao/harmonia) e se inspirar. No maximo 6
+ // cartoes, sem poluir: principais em partes iguais, primeira
+ // dobrada, ultima dobrada (tres principais + ultima da paleta
+ // com peso 2), primeira + ultima e os pares vizinhos das
+ // pontas (1+2 e o ultimo par). Receita repetida (paleta de 2
+ // cores: primeira+ultima = partes iguais) nao duplica cartao.
+ static List<Recipe> paletteRecipes(int n){
+  List<Recipe> out=new ArrayList<>();
+  if(n<2)return out;
+  int m=Math.min(4,n);
+  int[] main=new int[m],ones=new int[m],first=new int[m];
+  for(int i=0;i<m;i++){main[i]=i;ones[i]=1;first[i]=i==0?2:1;}
+  addRecipe(out,new Recipe("Principais · partes iguais",main,ones));
+  addRecipe(out,new Recipe("Primeira dobrada",main,first));
+  int[] lastIdx=n>4?new int[]{0,1,2,n-1}:main;
+  int[] lastW=new int[lastIdx.length];
+  for(int i=0;i<lastIdx.length;i++)lastW[i]=i==lastIdx.length-1?2:1;
+  addRecipe(out,new Recipe("Última dobrada",lastIdx,lastW));
+  addRecipe(out,new Recipe("Primeira + última",
+   new int[]{0,n-1},new int[]{1,1}));
+  addRecipe(out,new Recipe("Par 1 + 2",new int[]{0,1},new int[]{1,1}));
+  if(n>3)addRecipe(out,new Recipe("Par "+(n-1)+" + "+n,
+   new int[]{n-2,n-1},new int[]{1,1}));
+  else if(n==3)addRecipe(out,new Recipe("Par 2 + 3",
+   new int[]{1,2},new int[]{1,1}));
+  return out;}
+ static void addRecipe(List<Recipe> out,Recipe r){
+  for(Recipe o:out){
+   if(java.util.Arrays.equals(o.idx,r.idx)
+    &&java.util.Arrays.equals(o.weight,r.weight))return;}
+  out.add(r);}
  static int weightedMix(int[] cols,Recipe r){
   long red=0,green=0,blue=0,total=0;
   for(int i=0;i<r.idx.length;i++){int col=cols[r.idx[i]],w=r.weight[i];
@@ -210,9 +243,14 @@ public class ColorsScreen{
   PalettesScreen.mirrorThemePalette(h.store(),hexes,
    "Paleta da imagem","extraida",true);
   List<View> sw=new ArrayList<>();
+  // Cores validas na ordem numerada da grade: os pontinhos dos
+  // cartoes de mistura leem esta mesma lista, numero bate numero
+  // (hex invalido de backup antigo nao abre buraco na numeracao).
+  List<Integer> cols=new ArrayList<>();
   for(int hi=0;hi<hexes.size();hi++){String hx=hexes.get(hi);
    int color;try{color=Color.parseColor(hx);}catch(Exception e){continue;}
-   Swatch s=new Swatch(c,t);s.set(color);s.setOrder(""+(hi+1));
+   cols.add(color);
+   Swatch s=new Swatch(c,t);s.set(color);s.setOrder(""+cols.size());
    s.root.setOnClickListener(x->{
     ClipboardManager cm=(ClipboardManager)c.getSystemService(Context.CLIPBOARD_SERVICE);
     if(cm!=null)cm.setPrimaryClip(ClipData.newPlainText("cor",hx));
@@ -226,6 +264,21 @@ public class ColorsScreen{
   out.addView(saveRow);
   Ui.grid(c,out,sw,4);
   out.addView(Ui.sub(c,t,"Toque numa cor para copiar o hex e usar na roda"));
+  // 1.79: misturas da paleta da imagem nos mesmos cartoes de
+  // receita da roda (resultado, hex, pontinhos numerados na
+  // ordem e formula com pesos; resultado = media ponderada
+  // exata da formula). So com 2+ cores coletadas; paleta antiga
+  // de 8 cores (backup) ganha os cartoes igual, sem migrar nada.
+  if(cols.size()>=2){
+   int[] arr=new int[cols.size()];
+   for(int i=0;i<arr.length;i++)arr[i]=cols.get(i);
+   out.addView(Ui.text(c,t,"Misturas da paleta da imagem",20,true));
+   out.addView(Ui.sub(c,t,
+    "Como as cores coletadas se combinam: receita, ordem e proporção de cada mistura"));
+   List<View> mx=new ArrayList<>();
+   for(Recipe r:paletteRecipes(arr.length)){
+    MixCard card=new MixCard(c,t,r);card.set(arr);mx.add(card.root);}
+   Ui.grid(c,out,mx,2);}
  }
  /** Cartao de receita da mescla: nasce uma vez por harmonia; no
   *  giro so trocam cor resultante, hex, pontinhos e formula. */

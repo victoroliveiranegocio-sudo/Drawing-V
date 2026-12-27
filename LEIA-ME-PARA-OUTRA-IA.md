@@ -1,12 +1,29 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **1.78 / versionCode 79** (27/12/2026).
+Snapshot completo do app em **1.79 / versionCode 80** (27/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 1.77:
+Mudanças desde o snapshot 1.78:
+- **1.79**: paleta da imagem com até 14 cores (+6 espaços) e
+  cartões de mistura dela. Causa confirmada no código: teto de
+  8 em `colors/PaletteExtractor.MAX_COLORS` deixava a 9ª cor
+  distinta em diante de fora; distância mínima 42 barrava tons
+  distintos próximos mesmo sobrando espaço. Agora escolha
+  principal igual (frequência + distância 42), preenchimento
+  dos espaços restantes só com baldes reais ainda distintos
+  (distância ≥24, `FILL_DISTANCE`), decode 256px; poucas cores
+  distintas = paleta menor, nunca duplicar/quase igual p/
+  encher (mínimo antigo de 4 em quase monocromática fica).
+  "Misturas da paleta da imagem" em Cores: até 6 `MixCard`
+  (mesmo visual/conta da roda, `ColorsScreen.paletteRecipes`:
+  principais iguais, primeira/última dobrada, primeira+última,
+  pares vizinhos das pontas, sem duplicar receita). Salvar/
+  paletas/temas/backup já aceitavam lista maior (teto 24 onde
+  havia); formato não mudou, backup antigo restaura igual.
+Mudanças 1.78:
 - **1.78**: mesclas da página Cores como cartões de receita
   (referência dele): "Mesclas desta combinação", 2 cartões por
   linha com cor resultante arredondada, hex, nome da receita
@@ -79,7 +96,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 1.78, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 1.79, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -134,11 +151,11 @@ export JAVA_HOME=/caminho/jdk-17          # se javac não estiver no PATH
 export ANDROID_HOME=/caminho/android-sdk  # se não estiver num local comum
 bash tools/verificar.sh                   # trava anti-regressão (obrigatória)
 bash tools/build-apk.sh                   # versao de tools/versao.txt, chave debug
-bash tools/build-apk.sh 79 1.78 /tmp/DrawingV-1.78.apk
+bash tools/build-apk.sh 80 1.79 /tmp/DrawingV-1.79.apk
 # release (chave do dono, via ambiente — nunca grave senha em arquivo):
 DRAWINGV_KEYSTORE=/seguro/chave.keystore DRAWINGV_KEY_ALIAS=... \
 DRAWINGV_KEYSTORE_PASSWORD=... DRAWINGV_KEY_PASSWORD=... \
-  bash tools/build-apk.sh 79 1.78
+  bash tools/build-apk.sh 80 1.79
 ```
 
 Os PNGs do icone launcher nao sao arquivos do repositorio: viajam em
@@ -188,7 +205,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→1.78 (causas e correções)
+README.md                  histórico completo 1.0→1.79 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```

@@ -3,9 +3,23 @@ import android.content.*;import android.graphics.*;import android.net.*;
 import java.io.*;import java.util.*;
 /** Extrai a paleta dominante de uma imagem (galeria ou pasta do aparelho). */
 public class PaletteExtractor{
- public static final int MAX_COLORS=8;
+ // 1.79: eram 8 espacos e cores distintas da imagem ficavam de
+ // fora (a 9a em diante nunca entrava, por mais presente que
+ // estivesse). Agora sao 14 espacos (+6), preenchidos SO por
+ // cores realmente detectadas nos pixels: imagem com poucas
+ // cores distintas devolve poucas, sem duplicar nem inventar
+ // tom quase igual so para encher a grade.
+ public static final int MAX_COLORS=14;
+ // Distancia minima RGB da escolha principal (a mesma de antes:
+ // as primeiras cores e a ordem por frequencia nao mudam).
+ static final int MIN_DISTANCE=42;
+ // Preenchimento dos espacos que sobrarem: so entra cor ainda
+ // claramente distinta das ja escolhidas (distancia >= 24).
+ static final int FILL_DISTANCE=24;
  public static List<Integer> extract(Context c,Uri uri){
-  Bitmap bmp=decode(c,uri,192);if(bmp==null)return new ArrayList<>();
+  // 256 (antes 192): detalhe pequeno e cor de destaque tem mais
+  // chance de sobreviver a reducao e ser coletado; continua leve.
+  Bitmap bmp=decode(c,uri,256);if(bmp==null)return new ArrayList<>();
   // Agrupa pixels em baldes de 4 bits por canal, pesando pela frequencia
   // e guardando a soma real para a cor media de cada balde.
   Map<Integer,long[]> buckets=new HashMap<>();
@@ -19,14 +33,15 @@ public class PaletteExtractor{
   List<long[]> sorted=new ArrayList<>(buckets.values());
   Collections.sort(sorted,(a,b)->Long.compare(b[0],a[0]));
   // Escolhe as mais frequentes mantendo distancia minima entre si,
-  // para a paleta nao virar oito tons quase iguais da cor dominante.
+  // para a paleta nao virar tons quase iguais da cor dominante.
   List<Integer> out=new ArrayList<>();
-  for(long[] a:sorted){
-   if(out.size()>=MAX_COLORS)break;
-   int col=Color.rgb((int)(a[1]/a[0]),(int)(a[2]/a[0]),(int)(a[3]/a[0]));
-   boolean far=true;
-   for(int o:out)if(distance(col,o)<42){far=false;break;}
-   if(far)out.add(col);}
+  pick(sorted,out,MIN_DISTANCE);
+  // Espacos que sobrarem (a distancia principal barrou tons
+  // distintos, mas proximos): completa com os proximos baldes
+  // mais frequentes ainda claramente distintos dos escolhidos.
+  // Sem cor distinta disponivel, o espaco fica vazio de verdade:
+  // a paleta devolve menos de 14 em vez de repetir quase iguais.
+  if(out.size()<MAX_COLORS)pick(sorted,out,FILL_DISTANCE);
   // Imagem quase monocromatica: completa com os baldes seguintes.
   for(long[] a:sorted){
    if(out.size()>=Math.min(4,sorted.size()))break;
@@ -34,6 +49,15 @@ public class PaletteExtractor{
    if(!out.contains(col))out.add(col);}
   return out;
  }
+ // Uma passada pela lista de baldes (ordem de frequencia): entra
+ // quem esta a pelo menos minDist de TODAS as ja escolhidas.
+ static void pick(List<long[]> sorted,List<Integer> out,int minDist){
+  for(long[] a:sorted){
+   if(out.size()>=MAX_COLORS)break;
+   int col=Color.rgb((int)(a[1]/a[0]),(int)(a[2]/a[0]),(int)(a[3]/a[0]));
+   boolean far=true;
+   for(int o:out)if(distance(col,o)<minDist){far=false;break;}
+   if(far)out.add(col);}}
  static double distance(int a,int b){
   int dr=Color.red(a)-Color.red(b),dg=Color.green(a)-Color.green(b),db=Color.blue(a)-Color.blue(b);
   return Math.sqrt(dr*dr+dg*dg+db*db);}
