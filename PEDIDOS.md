@@ -1,0 +1,105 @@
+# DRAWING V — Pedidos por página
+
+Espelho da planilha "DRAWING V — Páginas" do Muse, para os dois canais
+(JARVIS aqui e Muse do WhatsApp) lerem os mesmos pedidos.
+Ultima sincronizacao: 2026-12-27, base 1.74/75.
+
+## Como funciona (fluxo "pode fazer")
+
+1. O usuario descreve desejos, erros e falhas por pagina na planilha do
+   Muse, com imagens de referencia quando quiser. Nada e executado
+   enquanto ele nao disser **"pode fazer"**.
+2. Ao dizer "pode fazer" para qualquer um dos dois canais, quem recebeu:
+   - sincroniza com este repositorio e confere a versao instalada;
+   - le este arquivo e executa TODOS os pedidos com status `pendente`
+     e texto preenchido, em lote unico conferido (trava
+     `tools/verificar.sh` verde antes de compilar);
+   - compila e assina com a mesma chave (APK instala por cima, sem
+     perder dados) e entrega o APK;
+   - marca cada pagina executada como `feito` aqui, com a versao em que
+     entrou, e faz push em lote unico (sem `.github/workflows`).
+3. Pedido novo entra como `pendente` com o texto dele. Pagina sem texto
+   nao e pedido.
+4. Imagens de referencia ficam na planilha do Muse (nomes citados em
+   cada pagina); quem nao tiver acesso a elas pede ao usuario ou ao
+   outro canal antes de executar no escuro.
+5. Nunca entregar versao menor ou igual a instalada. Nada vale como
+   confirmado antes do teste dele no aparelho.
+
+## Paginas
+
+### App inteiro — feito (1.70)
+Vale para todas as paginas: navegacao e retorno, botao + flutuante,
+fade entre telas, tela toda no POCO M6 Pro, segurar imagem abre opcoes.
+Pedido executado na 1.70: animacoes sincronizadas sem atrasos/falhas,
+opcoes de transicao em Temas sincronizadas com velocidades; claro pela
+imagem 1, escuro pela imagem 3, icones pela imagem 2, cor do botao
+conforme tema/fundo, sombra difusa 50% sob botoes; arquivos internos
+pelo ZArchiver e gestor nativo so no backup.
+Referencias na planilha: 1000070248.jpg, 1000070119.jpg, 1000070303.jpg.
+
+### Inicio — pendente
+Tela inicial: capa, foto de perfil, nome e foco, atalhos para as paginas.
+Pedido: (vazio)
+
+### Pastas — pendente
+Grade das pastas com mosaico das miniaturas contidas; + com Nova pasta
+e Importar imagens.
+Pedido: (vazio)
+
+### Pasta aberta — pendente
+Imagens da pasta em grade; importar imagens da galeria.
+Pedido: (vazio)
+
+### Visualizador de imagem — pendente
+Imagem em tela cheia: zoom, arrastar, deslizar entre imagens, Opcoes
+da imagem no +.
+Pedido: (vazio)
+
+### Pranchetas — pendente
+Lista das pranchetas; + com Nova prancheta e Importar imagens. Le
+pranchetas do VICTOR CRIA.
+Pedido: (vazio)
+
+### Prancheta aberta — pendente
+Canvas da prancheta: mover e redimensionar imagens, conexoes, camera
+com zoom e deslocamento.
+Pedido: (vazio)
+
+### Sites salvos — feito (1.70, reforcado 1.72)
+Pedido executado: organizacao mostrando o conteudo do site como
+miniatura em vez de so a logo, estilo Pinterest, nome no canto inferior
+esquerdo dentro da miniatura da pagina atual onde ele estava, mantendo
+sincronismo de entrada/retorno/rolagem.
+Referencia na planilha: 1000070516.jpg.
+
+### Site aberto — pendente
+Navegador dentro do app: Funcoes do site no + (ler imagens da tela,
+parar/play, baixar em lote, retornar ao app sem perder o caminho).
+Pedido: (vazio)
+
+### Cores — feito (1.70)
+Pedido executado: misturas mostrando a ordem das cores usadas para
+obter as resultantes.
+Referencia na planilha: 1000070513.jpg.
+
+### Livros — feito (1.70)
+Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
+lista e Pinterest.
+Referencia na planilha: 1000070514.jpg.
+
+### Temas — feito (1.70)
+Pedido executado: paletas geradas na pagina de Cores aplicaveis como
+paleta do app de forma inteligente; loja de temas organizada por
+configuracoes dedicadas a cada pagina.
+Referencia na planilha: 1000070471.jpg.
+
+### Backup — pendente
+Exportar total/parcial, importar backup do DRAWING V e do VICTOR CRIA,
+enviar para o Drive, importar pasta.
+Pedido: (vazio)
+
+### Perfil — feito (1.70)
+Pedido executado: escolher em Temas como a foto de perfil aparece
+(formato, tamanho), sombra difusa 50% nas cores do fundo na inicial,
+borda nenhuma ou cor da roda com espessura, na inicial e no perfil.
