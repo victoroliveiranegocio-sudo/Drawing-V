@@ -34,7 +34,8 @@ final class PopupBackdrop{
    View decor=d.getWindow().getDecorView();
    int bw=behind.getWidth(),bh=behind.getHeight();
    if(bw<2||bh<2||width<2||height<2)return false;
-   String key=width+"x"+height+(t.dark?"d":"l");
+   int blur=Theme.clampPopupBlur(t.popupBlur);
+   String key=width+"x"+height+(t.dark?"d":"l")+"b"+blur;
    if(key.equals(decor.getTag(0x64767732)))return true; // ja aplicado
    // Regiao da janela sobre a tela de tras (centrada, como o popup).
    int left=(bw-width)/2,top=(bh-height)/2;
@@ -56,12 +57,19 @@ final class PopupBackdrop{
    int ch=clamp(Math.round(height*SCALE),1,sh-cy);
    Bitmap crop=Bitmap.createBitmap(small,cx,cy,cw,ch);
    small.recycle();
-   // Blur forte: reduz de novo e borra; ao ampliar com filtro, a
-   // forma some e fica so a cor desfocada do fundo real.
-   int tw=Math.max(8,Math.min(64,cw/2)),th=Math.max(8,Math.min(64,ch/2));
+   // 1.75: intensidade regulavel (Temas > App inteiro > Janelas
+   // flutuantes). 0 = fundo real nitido atras do veu; 100 = desfoque
+   // maximo. Padrao 70 reproduz o blur forte anterior. Quanto maior
+   // a intensidade, menor a copia e mais passadas de box blur; a
+   // captura ja nasce reduzida (1/12,5), entao o custo continua baixo
+   // e o desfoque e individual: cada janela borra o fundo real dela.
+   float f=blur/100f;
+   int tw=Math.max(8,Math.min(160,Math.round(cw/(1f+3f*f))));
+   int th=Math.max(8,Math.min(160,Math.round(ch/(1f+3f*f))));
    Bitmap tiny=Bitmap.createScaledBitmap(crop,tw,th,true);
    crop.recycle();
-   for(int i=0;i<4;i++)tiny=boxBlur(tiny,4);
+   int passes=Math.round(f*6f),radius=1+Math.round(f*5f);
+   for(int i=0;i<passes;i++)tiny=boxBlur(tiny,radius);
    // Composicao final: fundo desfocado + veu do tema + cantos.
    int fw=Math.min(MAX_SIDE,width),fh=Math.max(2,Math.round(height*(fw/(float)width)));
    Bitmap out=Bitmap.createBitmap(fw,fh,Bitmap.Config.ARGB_8888);

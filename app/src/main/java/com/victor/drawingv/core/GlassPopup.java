@@ -18,7 +18,8 @@ import android.widget.*;
 public final class GlassPopup{
  public static final int POPUP_GRID_COLS=3;
  public static final int POPUP_GRID_ROWS=3;
- public static final int POPUP_BLUR_RADIUS=140;
+ public static final int POPUP_BLUR_RADIUS=140; // raio no padrao 70%
+ public static final int POPUP_SHADOW_ALPHA=0x80; // sombra desfocada 50% (1.75)
  // 1.60: janela abraca o conteudo e cabe na tela — largura por
  // tipo (opcoes mais largas, campo/mensagem mais estreitos),
  // altura do conteudo (nunca quadrado vazio) com teto da tela.
@@ -42,10 +43,15 @@ public final class GlassPopup{
   a.softInputMode=WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
   a.flags&=~WindowManager.LayoutParams.FLAG_DIM_BEHIND;
   w.setBackgroundDrawable(glass(t,64));
-  if(Build.VERSION.SDK_INT>=31)GlassPopup31.apply(w,POPUP_BLUR_RADIUS);
+  if(Build.VERSION.SDK_INT>=31)GlassPopup31.apply(w,
+   Math.round(200f*Theme.clampPopupBlur(t.popupBlur)/100f));
   View decor=w.getDecorView();
   decor.setBackgroundColor(Color.TRANSPARENT);
   decor.setClipToOutline(true);decor.setElevation(24f*dens);
+  // 1.75: sombra desfocada com 50% de opacidade atras da janela.
+  if(Build.VERSION.SDK_INT>=28){
+   decor.setOutlineAmbientShadowColor(POPUP_SHADOW_ALPHA<<24);
+   decor.setOutlineSpotShadowColor(POPUP_SHADOW_ALPHA<<24);}
   decor.setOutlineProvider(new ViewOutlineProvider(){
    public void getOutline(View v,Outline o){o.setRoundRect(0,0,v.getWidth(),v.getHeight(),64f);}});
   // A lista de opcoes so existe depois do show (o AlertDialog monta o

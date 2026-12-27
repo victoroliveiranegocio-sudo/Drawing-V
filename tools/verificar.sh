@@ -87,7 +87,7 @@ grep -q "PopupBackdrop.apply(d,t,side,bh)" app/src/main/java/com/victor/drawingv
 grep -q "BACKDROP_TINT_DARK=0x99050607" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "BACKDROP_TINT_LIGHT=0xCCF2F7FC" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "behind.draw(sc)" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
-grep -q "boxBlur(tiny,4)" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+grep -q "boxBlur(tiny,radius)" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "decor.setBackground(glass(t,64))" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
 ! grep -q "0x40FFFFFF" app/src/main/java/com/victor/drawingv/core/GlassPopup.java || { echo "celula cinza sobre fundo nitido voltou"; exit 1; }
 echo "verificar ok"
@@ -1078,3 +1078,34 @@ grep -q "scheduleUpgrade();}}" "$BV"
 grep -q "carried.addAll(o.waiters)" "$IL"
 grep -q "bmp.getByteCount()<=CACHE.maxSize()/3" "$IL"
 echo "verificar: OK 1.74"
+
+# 1.75 desfoque real regulavel das janelas flutuantes + sombra 50%:
+# regulador em Temas > App inteiro > Janelas flutuantes, chave no
+# backup com clamp, intensidade manda no PopupBackdrop e no raio
+# do sistema; sombra desfocada a 50% atras de cada janela.
+grep -q "popupBlur" app/src/main/java/com/victor/drawingv/core/Theme.java
+grep -q "clampPopupBlur" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+grep -q "POPUP_SHADOW_ALPHA=0x80" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+grep -q "setOutlineAmbientShadowColor" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+grep -q "Janelas flutuantes" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java
+grep -q "popupBlur" app/src/main/java/com/victor/drawingv/themes/PopupBlurSettings.java
+grep -q '"popupBlur"' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+echo "verificar: OK 1.75"
+
+# 1.76 Aulas no app escolhido (Morphe): escolha unica guardada,
+# abertura direta na mesma pilha (voltar retorna), fallback seletor,
+# estado da pagina guardado, queries minimos sem permissao nova.
+LL=app/src/main/java/com/victor/drawingv/extras/LessonLauncher.java
+grep -q "lessonsAppPkg" "$LL"
+grep -q "queryIntentActivities" "$LL"
+grep -q "createChooser" "$LL"
+grep -q "Limpar padrão" "$LL"
+! grep -q "addFlags(Intent.FLAG_ACTIVITY_NEW_TASK" "$LL" || { echo "Aulas com NEW_TASK: voltar nao retorna a pagina"; exit 1; }
+grep -q "LessonLauncher.open" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java
+grep -q "lessonsQuery" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java
+grep -q "lessonsScroll" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java
+grep -q '"lessonsAppPkg"' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q "validPkg" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q 'android:host="www.youtube.com"' app/src/main/AndroidManifest.xml
+! grep -q "QUERY_ALL_PACKAGES" app/src/main/AndroidManifest.xml || { echo "QUERY_ALL_PACKAGES proibido"; exit 1; }
+echo "verificar: OK 1.76"

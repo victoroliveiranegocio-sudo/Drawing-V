@@ -18,30 +18,48 @@ public class ExtraScreens{
  static void openSite(Host h,String url,String title){
   h.showNoFade(SitesScreen.browser(h,url),title);}
 
- /** Aulas: busca no YouTube dentro do app, favoritas e ideias. */
+ /** Aulas: busca abre no app escolhido pelo dono (1.76, ex.: Morphe),
+  *  favoritas e ideias. Busca/rolagem guardadas p/ voltar do app
+  *  externo exatamente como estava. */
  public static View lessons(Host h){
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
   LinearLayout col=page(h,"Aulas","Buscar aulas de desenho");
-  EditText q=field(h,"Assunto (ex.: anatomia gestual)","");col.addView(q);
+  EditText q=field(h,"Assunto (ex.: anatomia gestual)",st.s("lessonsQuery",""));
+  q.setSelection(q.getText().length());col.addView(q);
+  final ScrollView[] scroller={null};
+  Runnable saveState=()->{st.putS("lessonsQuery",q.getText().toString());
+   if(scroller[0]!=null)st.putI("lessonsScroll",scroller[0].getScrollY());};
   final boolean[] pt={st.b("lessonsPt",true)};
   LinearLayout row=Ui.row(c);
   row.addView(Ui.pill(c,t,"Buscar",v->{String s=q.getText().toString().trim();
    if(s.isEmpty()){h.toast("Digite um assunto primeiro");return;}
-   try{openSite(h,"https://www.youtube.com/results?search_query="
-    +URLEncoder.encode(s+(pt[0]?" aula desenho português":" drawing tutorial"),"UTF-8"),"Aulas");}
+   try{LessonLauncher.open(h,"https://www.youtube.com/results?search_query="
+    +URLEncoder.encode(s+(pt[0]?" aula desenho português":" drawing tutorial"),"UTF-8"),saveState);}
    catch(Exception e){h.toast("Erro: "+e.getMessage());}}));
   row.addView(Ui.pill(c,t,pt[0]?"Português: sim":"Português: não",v->{
-   st.putB("lessonsPt",!pt[0]);h.rebuild();}));
+   saveState.run();st.putB("lessonsPt",!pt[0]);h.rebuild();}));
   col.addView(row);
+  String appLabel=LessonLauncher.savedLabel(h);
+  LinearLayout appRow=Ui.row(c);
+  appRow.addView(Ui.pill(c,t,appLabel.isEmpty()
+   ?"App das aulas: escolher":"App das aulas: "+appLabel,
+   v->{saveState.run();LessonLauncher.choose(h,null,saveState);}));
+  col.addView(appRow);
+  col.addView(Ui.sub(c,t,appLabel.isEmpty()
+   ?"Na primeira aula você escolhe o app (ex.: YouTube Morphe) e ele vira o padrão."
+   :"As aulas abrem direto em "+appLabel+". Para voltar, gesto/botão de voltar ou apps recentes: você cai aqui, como deixou."));
   List<View> ideas=new ArrayList<>();int i=0;
   for(String s:new String[]{"gestual e movimento","anatomia humana","perspectiva","luz e sombra","mãos e pés","rosto e expressão","roupas e dobras","desenho de imaginação"}){
    final String topic=s;
-   ideas.add(Icons.menuTile(c,t,"▶",topic,i++,v->q.setText(topic)));}
+   ideas.add(Icons.menuTile(c,t,"▶",topic,i++,v->{q.setText(topic);
+    q.setSelection(q.getText().length());saveState.run();}));}
   PinterestMenu.section(c,t,col,"Ideias de pesquisa",ideas);
   List<String> favs=st.list("favLessons");
   if(!favs.isEmpty()){List<View> tiles=new ArrayList<>();int j=0;
    for(String f:favs){String[] parts=f.split("\t",2);final String url=parts.length>1?parts[1]:parts[0];
-    tiles.add(Icons.menuTile(c,t,"★",parts[0],j++,v->openSite(h,url,"Aula")));}
+    tiles.add(Icons.menuTile(c,t,"★",parts[0],j++,v->{
+     if(LessonLauncher.isYouTube(url))LessonLauncher.open(h,url,saveState);
+     else openSite(h,url,"Aula");}));}
    PinterestMenu.section(c,t,col,"Favoritas",tiles);}
   h.setPlusOptions(new PlusOption("Salvar aula favorita","★",()->{
     EditText name=field(h,"Nome da aula","");EditText url=field(h,"Link do YouTube","");
@@ -51,10 +69,16 @@ public class ExtraScreens{
       if(!u.startsWith("http")){h.toast("Link inválido");return;}
       List<String> f=st.list("favLessons");
       f.add((name.getText().toString().trim().isEmpty()?"Aula":name.getText().toString().trim())+"\t"+u);
-      st.list("favLessons",f);h.rebuild();})
+      saveState.run();st.list("favLessons",f);h.rebuild();})
      .setNegativeButton("Cancelar",null));}),
-   PlusOption.page("Abrir YouTube","▶",()->openSite(h,"https://www.youtube.com","YouTube")));
-  return Ui.scroll(c,col);}
+   new PlusOption("Abrir YouTube","▶",()->
+    LessonLauncher.open(h,"https://www.youtube.com",saveState)),
+   new PlusOption("App das aulas","▶",()->
+    {saveState.run();LessonLauncher.choose(h,null,saveState);}));
+  ScrollView sv=Ui.scroll(c,col);scroller[0]=sv;
+  int y=st.i("lessonsScroll",0);
+  if(y>0)sv.post(()->sv.scrollTo(0,y));
+  return sv;}
 
  /** Inspiração: tópico -> sugestões -> Google Imagens no app. */
  public static View inspiration(Host h){
@@ -89,9 +113,10 @@ public class ExtraScreens{
    {"Pastas e imagens","Grade 3×3 com brecha. Toque abre a imagem (pinça e deslize); segurar abre renomear, girar, lixeira, prancheta, galeria, compartilhar e notas. Estilos de pasta pelo +. Em Selecionar imagens, as miniaturas selecionadas ficam sempre visíveis e o + baixa/exporta em lote para a galeria ou pasta do aparelho, ou copia para outra pasta do app. Importar imagem é pela galeria; pasta do aparelho, pelo ZArchiver."},
    {"Pranchetas","A mostra expõe as miniaturas de cada prancheta nos mesmos estilos das pastas (quadrada, arredondada, redonda, panorâmica, detalhada) pelo +. Um dedo move a imagem, um dedo no vazio passeia, pinça dá zoom no foco. Toque seleciona e a alça redimensiona; segurar traz notas e camadas; conectar liga imagens em árvore de ideias. Até 800 por prancheta."},
    {"Sites","Navegação dentro do app sem filtro, retorno ao ponto exato. No + do site, direto: ler/parar imagens da tela, baixar em lote ou selecionar manualmente (miniaturas selecionadas sempre visíveis), escolhendo pasta do app, galeria do celular ou pasta do aparelho pelo ZArchiver, na maior qualidade que o site oferece — vale para Pinterest (baixar pasta), rede social, banco de imagens e qualquer site. Segurar numa imagem baixa direto. Site de fontes salvo em Sites: baixar fonte pergunta FONTES na memória interna, nova pasta, pasta do aparelho pelo ZArchiver ou instalar no app."},
+   {"Aulas","Buscar e favoritas abrem direto no app que você escolher uma vez na página de Aulas (ex.: YouTube Morphe), sem perguntar de novo; trocar ou limpar o padrão fica no botão App das aulas. Para voltar ao DRAWING V, gesto/botão de voltar dentro do app ou apps recentes: a página de Aulas continua como você deixou, com a busca e a posição. Se o app escolhido sumir, abre o seletor normal do Android."},
    {"Cores","Roda com harmonias e mesclas ao vivo, extrair paleta de imagem, salvar em Paletas do usuário, paletas nomeadas, mesclar e meu material pelo +."},
    {"Livros","Pasta de PDFs do aparelho escolhida pelo ZArchiver, com capas pré-aquecidas antes de abrir, em sincronia com a página; abre no leitor padrão da Xiaomi. Leitor interno opcional pelo +."},
-   {"Temas","Claro/escuro, foto de fundo com nitidez/desfoque, fonte externa instalada pelo ZArchiver, menu e tamanhos de botões, ícones e textos, velocidade das animações valendo para o app inteiro (páginas, janelas, imagens, inércia e ondas) e imagem inferior de início (galeria, pastas, sites salvos ou IA no Muse) conectada à capa por blur. Texto é fixo pela cor do modo, com sombra difusa para ler sobre qualquer fundo — sem texto adaptativo trocando de cor."},
+   {"Temas","Claro/escuro, foto de fundo com nitidez/desfoque, fonte externa instalada pelo ZArchiver, menu e tamanhos de botões, ícones e textos, desfoque das janelas flutuantes (Temas · App inteiro) com sombra desfocada a 50%, velocidade das animações valendo para o app inteiro (páginas, janelas, imagens, inércia e ondas) e imagem inferior de início (galeria, pastas, sites salvos ou IA no Muse) conectada à capa por blur. Texto é fixo pela cor do modo, com sombra difusa para ler sobre qualquer fundo — sem texto adaptativo trocando de cor."},
    {"Backup","Total leva mídias, dados e links; parcial leva conta e links. Importar mescla sem apagar. Backup do VICTOR CRIA também entra (pastas, pranchetas, sites). Só o backup usa o gestor nativo: exportar/importar escolhe a conta do Drive ou o local nele, e Enviar p/ Drive vai pelo compartilhar. Arquivos internos do aparelho (PDFs, fontes, pastas) são pelo ZArchiver e imagens, pela galeria."},
    {"Perfil","Capa, foto, nome, foco, estudando agora, tempo de estudo, lixeira de 30 dias, acessibilidade e mini player."},
    {"Aparelho adaptativo","O app se ajusta ao aparelho: no POCO M6 Pro 4G usa a tela AMOLED a 120Hz em uso normal e desce para 60Hz em economia de bateria ou calor, dimensiona o trabalho de fundo pelos núcleos do Helio G99 Ultra deixando folga para a interface, e o cache de imagens pela RAM real — fluidez sem drenar a bateria."},

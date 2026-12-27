@@ -52,6 +52,9 @@ public class ThemeSections{
     items.add(tile(h,"◷","Animações e transições",8,
      ()->h.show(AnimSpeed.build(h),"Animações e transições",
       ()->AnimSpeed.build(h))));
+    items.add(tile(h,"▭","Janelas flutuantes",9,
+     ()->h.show(PopupBlurSettings.build(h),"Janelas flutuantes",
+      ()->PopupBlurSettings.build(h))));
     break;
    case "inicio":
     items.add(tile(h,"▭","Imagem inferior de início",0,
@@ -143,7 +146,7 @@ public class ThemeSections{
  }
  static String subtitle(String section){
   switch(section){
-   case "app":return "Modo, fundo, paleta, fonte, menu e animações de tudo. Arraste da borda para voltar.";
+   case "app":return "Modo, fundo, paleta, fonte, menu, animações e janelas flutuantes de tudo. Arraste da borda para voltar.";
    case "inicio":return "Capa, imagem inferior e foto de perfil da tela inicial.";
    case "pastas":return "Capas, miniaturas e navegação das pastas.";
    case "pranchetas":return "Estilo das pranchetas e ritmo das animações.";

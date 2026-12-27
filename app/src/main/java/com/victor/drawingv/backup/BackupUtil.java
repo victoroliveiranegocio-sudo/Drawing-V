@@ -13,6 +13,7 @@ public class BackupUtil{
   root.put("dark",st.b("dark",false));root.put("a11y",st.b("a11y",false));
   root.put("accent",st.i("accent",0));root.put("accent2",st.i("accent2",0));
   root.put("bgsharp",st.i("bgsharp",st.i("bgop",55)));
+  root.put("popupBlur",Theme.clampPopupBlur(st.i("popupBlur",70))); // 1.75
   root.put("menuStyle",st.s("menuStyle","pinterest"));root.put(ButtonColors.KEY,st.s(ButtonColors.KEY,ButtonColors.FUNDO));root.put("folderStyle",st.s("folderStyle","quadrada"));root.put("boardStyle",st.s("boardStyle","quadrada"));root.put("thumbLayout",st.s("thumbLayout","pinterest"));root.put("coverScale",st.i("coverScale",100));root.put("thumbScale",st.i("thumbScale",100));root.put("folderSort",st.s("folderSort",""));root.put("imgSort",st.s("imgSort",""));root.put("buttonScale",st.i("buttonScale",100));root.put("iconScale",st.i("iconScale",100));root.put("textScale",st.i("textScale",100));
   root.put("studying",new JSONArray(st.list("studying")));
   root.put("palette",new JSONArray(st.list("palette")));
@@ -36,6 +37,7 @@ public class BackupUtil{
   root.put("fonts",new JSONArray(st.list("fonts"))); // fontes externas instaladas
   root.put("history",new JSONArray(st.list("history")));
   root.put("favLessons",new JSONArray(st.list("favLessons")));
+  root.put("lessonsAppPkg",st.s("lessonsAppPkg",""));root.put("lessonsAppLabel",st.s("lessonsAppLabel",""));root.put("lessonsPt",st.b("lessonsPt",true)); // 1.76
   root.put("savedPalettes",new JSONArray(st.list("savedPalettes")));
   root.put("materials",new JSONArray(st.list("materials")));
   root.put("booksInternalReader",st.b("booksInternalReader",false));
@@ -217,6 +219,13 @@ public class BackupUtil{
   if(r.optInt("accent",0)!=0)st.putI("accent",r.optInt("accent"));
   if(r.optInt("accent2",0)!=0)st.putI("accent2",r.optInt("accent2"));
   if(r.has("bgsharp")){st.putI("bgsharp",r.optInt("bgsharp",55));st.putI("bgop",r.optInt("bgsharp",55));}
+  if(r.has("popupBlur"))st.putI("popupBlur",Theme.clampPopupBlur(r.optInt("popupBlur",70)));
+  // 1.76 app das aulas: so entra pacote valido; backup antigo ou
+  // vazio mantem a escolha atual (mescla, nao apaga).
+  if(com.victor.drawingv.extras.LessonLauncher.validPkg(r.optString("lessonsAppPkg"))){
+   st.putS("lessonsAppPkg",r.optString("lessonsAppPkg"));
+   st.putS("lessonsAppLabel",com.victor.drawingv.extras.LessonLauncher.validLabel(r.optString("lessonsAppLabel")));}
+  if(r.has("lessonsPt"))st.putB("lessonsPt",r.optBoolean("lessonsPt",true));
   if(!r.optString("menuStyle").isEmpty())st.putS("menuStyle",r.optString("menuStyle"));
   if(r.has(ButtonColors.KEY))st.putS(ButtonColors.KEY,ButtonColors.valid(r.optString(ButtonColors.KEY)));
   for(String fk:new String[]{"folderStyle","boardStyle","thumbLayout","folderSort","imgSort","animTransitionStyle","appPaletteColors","appPaletteName","profileShape","sitesLayout","booksLayout","themePaletteName","themePaletteSource","themePaletteAt"})

@@ -1,0 +1,245 @@
+# DRAWING V — código raiz (guia para outra IA / desenvolvedor)
+
+Snapshot completo do app em **1.76 / versionCode 77** (27/12/2026).
+Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
+minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
+Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
+1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
+
+Mudanças desde o snapshot 1.75:
+- **1.76**: Aulas abrem no app escolhido pelo dono (ex.: YouTube
+  Morphe). Escolha única na página de Aulas entre apps que abrem
+  links do YouTube (`extras/LessonLauncher`, chaves
+  `lessonsAppPkg`/`lessonsAppLabel` no backup com validação);
+  depois abre direto. **Nunca** lance com `FLAG_ACTIVITY_NEW_TASK`:
+  mesma pilha é o que faz voltar/gesto retornar à página de Aulas
+  viva, com busca/rolagem guardadas (`lessonsQuery`/`lessonsScroll`).
+  App sumido/recusando cai no seletor do Android. Queries mínimos
+  no manifesto, sem `QUERY_ALL_PACKAGES`/permissão nova/overlay.
+Mudanças 1.75:
+- **1.75**: desfoque real das janelas flutuantes regulável em
+  Temas > App inteiro > Janelas flutuantes (`themes/PopupBlurSettings`,
+  chave `popupBlur` 0–100, padrão 70 = visual anterior, no backup com
+  clamp). Intensidade dimensiona redução+box blur do `PopupBackdrop`
+  e o raio do blur do sistema; sombra desfocada a 50% atrás de cada
+  janela (`GlassPopup.POPUP_SHADOW_ALPHA`). Não volte a fixar o blur.
+Mudanças 1.74:
+- **1.74**: prancheta sem piscar no zoom. Bitmap ja mostrado fica em
+  referencia forte propria da prancheta (nunca cai p/ placeholder);
+  resolucao so sobe com o gesto assentado (220ms), troca atomica so
+  p/ maior; pedido hi-res novo substitui pendente menor; bitmap
+  gigante fora do LRU compartilhado. NAO voltar a decodificar a cada
+  faixa durante o gesto nem a guardar hi-res so no cache comum.
+  Repositorio: github.com/victoroliveiranegocio-sudo/Drawing-V
+  (push sem .github/workflows; workflow entra pela web).
+Mudanças 1.73:
+- **1.73**: prancheta sem perder qualidade no zoom. Causa: o decode da
+  prancheta passava pelo carregador de miniaturas, que no POCO corta
+  qualquer pedido para 384px (`thumbCap` em `core/DeviceProfile`) — pedia
+  1080, recebia 384 e esticava (pixelado). Agora há caminho de alta
+  resolução no `core/ImageLoader` (`loadHiResFor`/`cachedHiRes`): sem teto
+  de miniatura, sem cache em disco recomprimido (JPEG 82/RGB_565), decode
+  direto do original no tamanho que a imagem ocupa na tela (item × zoom,
+  faixas `BUCKETS` 512–3200 em `board/BoardView`), reaproveitando o maior
+  tamanho já decodificado; `Ui.load` reduz exato com filtro após a
+  amostragem potência-de-2. **Não volte a prancheta para `loadFor`/miniatura.**
+  Mudanças 1.71–1.72:
+- **1.71**: foto de perfil nítida — a sombra difusa de 50% tinha pincel
+  próprio separado (`shadowPaint` em `core/ProfilePhotoView`); antes o alfa
+  128 da sombra vazava para a foto (metade da opacidade). Foto opaca
+  (alfa 255) e na frente de capa/ondas/gradientes, inicial e perfil.
+- **1.72**: Sites salvos mostrando o **conteúdo da página** em miniatura
+  (Conteúdo · Pinterest é o padrão, migração única `sitesLayout172`;
+  depois a escolha no + manda, inclusive Logo). Sem snapshot, a miniatura
+  é gerada sozinha da imagem principal da página salva e, ao visitar o
+  site, vira a captura real da página onde ele estava (nome no canto
+  inferior esquerdo dentro da miniatura; retorno/rolagem/login intactos).
+
+> **Leia este arquivo inteiro antes de editar.** Depois leia `README.md`
+> (histórico detalhado versão a versão, 1.0 → 1.76, com a causa de cada
+> defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
+> aconteceu uma vez e tem regra na trava impedindo o retorno.
+
+## ⚠️ Assinatura — o ponto que mais importa
+
+- A **chave de release original NÃO está neste zip** (de propósito: é segredo
+  do dono, compartilhada com o outro app dele, VICTOR CRIA).
+- Sem ela, o build assina com chave **debug** local: compila e roda num
+  aparelho limpo/emulador, mas **NÃO instala por cima** do DRAWING V já
+  instalado no celular do dono. Forçar isso exigiria desinstalar = **perder
+  todos os dados salvos** (pastas, pranchetas, sites, logins). Nunca peça
+  isso ao dono.
+- Para entregar atualização que instala por cima sem perder dados: mesma
+  chave de release + `versionCode` **maior** que o instalado. Peça a chave
+  ao dono por canal seguro (nunca senha/keystore pelo chat) e passe por
+  variáveis de ambiente (ver `tools/build-apk.sh`).
+- Nunca gere uma chave nova "para resolver" e nunca mude o `applicationId`
+  (`com.victor.drawingv`): os dois quebram a atualização por cima.
+
+## Como compilar (sem Gradle, de propósito)
+
+Pré-requisitos: **JDK 17** e **Android SDK** com `platforms;android-34` e
+`build-tools;34.0.0`. Não há Gradle/AGP no projeto: a UI é 100% programática
+(sem XML de layout) e o build manual é a fonte da verdade.
+
+```bash
+export JAVA_HOME=/caminho/jdk-17          # se javac não estiver no PATH
+export ANDROID_HOME=/caminho/android-sdk  # se não estiver num local comum
+bash tools/verificar.sh                   # trava anti-regressão (obrigatória)
+bash tools/build-apk.sh                   # 75 / 1.74, chave debug
+bash tools/build-apk.sh 75 1.74 /tmp/DrawingV-1.74.apk
+# release (chave do dono, via ambiente — nunca grave senha em arquivo):
+DRAWINGV_KEYSTORE=/seguro/chave.keystore DRAWINGV_KEY_ALIAS=... \
+DRAWINGV_KEYSTORE_PASSWORD=... DRAWINGV_KEY_PASSWORD=... \
+  bash tools/build-apk.sh 75 1.74
+```
+
+O script roda a trava antes de compilar, gera R.java com aapt2, compila com
+javac contra android.jar, dex com d8, zipalign, assina e confere certificado
++ badging dentro do APK. Confira sempre pacote/versionCode/versionName na
+saída antes de entregar — já houve APK de conferência sobrescrevendo o
+entregue com o mesmo nome.
+
+Android Studio: dá para abrir a pasta e navegar no código, mas **não**
+converta para Gradle/Compose/Kotlin nem adicione dependências sem o dono
+pedir: o projeto nasceu segmentado e sem dependências para não quebrar.
+
+## Estrutura (segmentada por função/tela — pedido original do dono)
+
+```
+app/src/main/AndroidManifest.xml     permissões, queries, MainActivity, provider
+app/src/main/java/com/victor/drawingv/
+  MainActivity.java        só hospeda navegação/chrome, seletores, intents
+  core/      ActionNet (rede de ação), Nav, Host, Motion (relógio único de
+             animação/transição), Theme, Ui, Icons, Store (dados),
+             ImageLoader (carregador único), GlassPopup/PopupBackdrop
+             (janelas flutuantes), ButtonColors, DeviceProfile (POCO),
+             PhantomItems (limpeza de itens invisíveis), VirtualGrid,
+             CrashReport, InternalFiles, DeviceFolders, Fullscreen…
+  home/      inicial limpa: capa, ondas, foto de perfil, imagem inferior
+             + gradiente regulável (LowerGradientConfig)
+  folders/   Pastas, pasta aberta, visualizador, mosaicos/conexões
+  board/     Pranchetas (canvas até 800 imagens, gestos 1/2 dedos, pinça)
+  sites/     navegador interno, coletor de imagens, download em lote,
+             retorno exato de rolagem/URL, adblock por site
+  colors/    roda de cores, harmonias, mesclas, paletas, material
+  books/     Livros (PDFs), capas PdfRenderer, leitor Xiaomi/interno
+  themes/    Loja de Temas organizada por página, fontes, velocidades,
+             cores dos botões, foto de perfil, imagem inferior…
+  profile/   Perfil, Estudando agora, tempo de estudo, aviso de pausa
+  backup/    exportar/importar (streaming, senha AES-GCM), ler VICTOR CRIA
+  extras/    Aulas, Inspiração, Ajuda
+app/src/main/res/          animações de janela por duração, ícones launcher,
+                           styles/colors, file_paths
+tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
+tools/build-apk.sh         build portátil (este zip)
+tools/gerar-icone.py       regenera ícones launcher a partir da arte
+README.md                  histórico completo 1.0→1.76 (causas e correções)
+IDEIAS.md                  especificação original ditada pelo dono
+```
+
+## Arquitetura — como as peças se falam (não contorne)
+
+1. **Rede de ação (`core/ActionNet`)** é o ponto único de comunicação:
+   eventos por tópico coalescidos, 3 lanes de trabalho limitadas
+   (interactive/io/heavy, dedupe, cancelamento, fila com teto), governador
+   de memória/bateria/térmico/primeiro-segundo plano. **Proibido** criar
+   `new Thread`/pool próprio fora dela (a trava reprova).
+2. **Dados (`core/Store`)**: SharedPreferences com leitura tolerante a tipo
+   trocado; gravar só avisa a rede quando o valor muda; chaves transitórias
+   (rolagem, câmera) silenciosas. Toda chave nova precisa entrar no backup
+   (exportar/importar em `backup/BackupUtil`) com clamp/validação na
+   importação — backup antigo não pode derrubar nem apagar dados (mescla).
+3. **Navegação (`core/Nav` + `Host`)**: pilha determinística de telas vivas
+   retidas (teto 24), cada tela com rota, opções do botão **+** próprias e
+   interceptador de voltar. Rota desconhecida **nunca** vira tela inicial.
+   Página escolhida no menu Funções empilha sobre o menu (sair volta ao
+   menu). "Início" volta à inicial limpa. Sem botões de voltar no app:
+   gesto/botão nativo, um nível por vez.
+4. **Animação (`core/Motion`)**: relógio único sequencial — nunca duas
+   telas visíveis ao mesmo tempo (páginas são transparentes sobre o papel
+   de parede; crossfade sobreposto = texto fantasma). Durações sempre via
+   `Motion.duration(...)`, respeitando as velocidades configuradas em
+   Temas (Geral × categoria). Duração fixa fora de Motion reprova na trava.
+   Gesto 1:1 e GIF não escalam.
+5. **Imagens (`core/ImageLoader`)**: carregador único com coalescência,
+   prioridade por visibilidade, cache memória (bytes) + disco, crossfade.
+   Decode sempre com bounds+amostragem, fora da UI. Não crie decode solto.
+6. **Janelas flutuantes**: tudo passa por `Motion.showDialog/showProgress`
+   → `GlassPopup` (vidro fosco, blur próprio atrás, **sem tiles**: só texto
+   com sombra difusa de 50%). Janela abraça o conteúdo, nunca quadrado
+   vazio. Não crie AlertDialog cru.
+7. **Botões/ícones**: sem tile, sem borda/moldura/caixa — só a forma/glifo
+   em gradiente com sombra difusa de 50%, cores do fundo/tema/paleta
+   (`core/ButtonColors`). Seleção por cor/negrito/escala contida.
+8. **Textos**: cor fixa por modo (preto no claro, branco no escuro) +
+   sombra difusa 50% abaixo. **Sem texto adaptativo** (removido a pedido;
+   vivia trocando de cor). Único contraste dinâmico: texto sobre o
+   gradiente sólido do próprio botão pill.
+
+## Regras do dono que não podem regredir (resumo; detalhe no README)
+
+- Inicial sempre limpa; funções pelo **+** em nova tela, retorno por gesto;
+  + em todas as páginas com opções da página e "Início" por último.
+- Sem página de Imagens, sem Histórico de links, sem ícones instaláveis,
+  sem geração de IA de fundos/ícones (estética por IA detonou o outro app),
+  sem mascote de pausas nem GIF mascote (só aviso flutuante de pausa),
+  sem saturação, sem neblina/brilho colorido, sem filtro de conteúdo nos
+  sites (ele baixa referência de nu artístico; safesearch desativado).
+- Sites: login/cookies memorizados, retorno ao ponto exato (URL+rolagem,
+  inclusive SPA/Instagram/Google Imagens), "Retornar ao app sem perder o
+  caminho" sai de uma vez sem andar no histórico do site, download em lote
+  pelo + na maior qualidade, miniaturas selecionadas sempre visíveis,
+  destino pasta do app/galeria/pasta do aparelho; Pinterest idem; fontes
+  para pasta FONTES. Em segundo plano WebViews pausam de verdade.
+  Sites salvos mostram o conteúdo da página em miniatura (Pinterest,
+  padrão), não só o favicon/ícone; favicon é só reserva temporária.
+- Pastas/pranchetas: miniaturas contidas, conexões em gradiente com blur
+  real e transparência real, organizações (Pinterest é o padrão dentro da
+  pasta), tamanhos na Loja; segurar imagem abre o menu dela em qualquer
+  lugar; itens invisíveis/vazios gerados sozinhos são limpos
+  (`PhantomItems`) — pasta/prancheta só nasce com conteúdo ou marca
+  `folderKeep`/`boardKeep` quando criada de propósito.
+- Imagem inferior da inicial: encaixada embaixo/laterais como a capa, só o
+  topo dissolve; gradiente de transparência real regulável (formato,
+  intensidade, 4 lados, gráfico) em Temas; tocar nela não abre nada.
+- Arquivos: imagem pela **galeria**; arquivos internos pelo **ZArchiver**;
+  gestor nativo só no backup (Drive/local). PDF abre no leitor Xiaomi por
+  padrão (nunca Xodo), sem copiar o arquivo; capas em sincronia com Livros.
+- Backup: total/parcial, mesclando sem apagar, streaming (não lê zip
+  inteiro na memória), tetos anti zip-bomb/traversal, senha opcional
+  AES-256-GCM+PBKDF2, lê backup/pranchetas do VICTOR CRIA. Backup não leva
+  login/cookies dos sites.
+- Desempenho/bateria: sem serviço/wakelock/polling; 120 Hz no POCO em uso,
+  60 Hz em economia/calor; blur com imagem reduzida antes; grades grandes
+  virtualizadas (`VirtualGrid` acima de 60).
+
+## Fluxo de trabalho seguro para editar
+
+1. Leia o pedido e o trecho do README da área; entenda a cadeia inteira
+   (o dono não é programador e não deve diagnosticar: corrija a raiz,
+   valendo para itens atuais e futuros e caminhos vizinhos).
+2. Edite só os arquivos da função/tela; função nova = arquivo/pacote
+   próprio segmentado, extras pelo +, sem mexer na aparência sem pedido.
+3. Toda correção de defeito ganha **regra nova na trava**
+   (`tools/verificar.sh`) impedindo o retorno; remoção pedida sai de todas
+   as instâncias (código, Store, backup, Ajuda) e ganha proibição na trava.
+4. Chave nova no Store ⇒ backup exportar/importar + clamp. Texto novo na
+   Ajuda se for função visível.
+5. Suba a versão: `versionCode` +1 e `versionName` novo nos argumentos do
+   build **e** no título/entrada do `README.md` e no eco final da trava
+   (`verificar: OK x.y`). Nunca entregue versão ≤ instalada.
+6. `bash tools/verificar.sh` verde → `bash tools/build-apk.sh <code> <nome>`
+   → confira pacote/versão/certificado na saída.
+7. Não afirme "resolvido" antes do teste do dono no aparelho: entregue com
+   uma lista curta de teste em uma passada só. Um lote conferido por vez;
+   nada de APK parcial gastando os dados/limite dele.
+8. Se ele disser para esperar o "pode fazer", anote e não mexa até liberar.
+
+## O que NÃO está neste zip (de propósito)
+
+- Chave/senhas de assinatura (segredo do dono — ver acima).
+- Dados do usuário, backups, APKs prontos, SDK/JDK (instale os seus).
+- O outro app (VICTOR CRIA) e o repositório dele: este zip é só o DRAWING V
+  1.72. Compatibilidade de leitura do backup dele está no código
+  (`backup/BackupUtil.importVictorCria`, `board/BoardImport`).

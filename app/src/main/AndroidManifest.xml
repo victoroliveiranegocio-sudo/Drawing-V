@@ -4,6 +4,14 @@
   <intent><action android:name="android.intent.action.VIEW"/>
    <category android:name="android.intent.category.DEFAULT"/>
    <data android:mimeType="application/pdf"/></intent>
+  <intent><action android:name="android.intent.action.VIEW"/>
+   <category android:name="android.intent.category.DEFAULT"/>
+   <category android:name="android.intent.category.BROWSABLE"/>
+   <data android:scheme="https" android:host="www.youtube.com"/></intent>
+  <intent><action android:name="android.intent.action.VIEW"/>
+   <category android:name="android.intent.category.DEFAULT"/>
+   <category android:name="android.intent.category.BROWSABLE"/>
+   <data android:scheme="https" android:host="youtu.be"/></intent>
   <package android:name="cn.wps.xiaomi.abroad.lite"/>
   <package android:name="com.android.fileexplorer"/>
   <package android:name="com.mi.android.globalFileexplorer"/>

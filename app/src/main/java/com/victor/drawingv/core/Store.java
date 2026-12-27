@@ -33,12 +33,14 @@ public class Store{
   if(k==null||k.startsWith("scroll:")||k.startsWith("lasturl:")
    ||k.startsWith("boardcam:")||k.startsWith("boardpos:")
    ||k.startsWith("boardsel:")||k.startsWith("pdfpage:")
+   ||k.equals("lessonsQuery")||k.equals("lessonsScroll")
+   ||k.equals("lessonsAppPkg")||k.equals("lessonsAppLabel")
    ||k.equals("booksScroll")||k.startsWith("booksIndex")||k.equals("importFolder")||k.startsWith("anim")
    ||k.equals("importBoard")
    ||k.startsWith("homeLowerPending")||k.equals("homeLowerAiPrompt"))return;
   String topic;
   if(k.equals("dark")||k.equals("font")||k.equals("fonts")||k.equals("bgphoto")
-   ||k.equals("bgsharp")||k.equals("bgop")||k.equals("accent")||k.equals("accent2")
+   ||k.equals("bgsharp")||k.equals("bgop")||k.equals("popupBlur")||k.equals("accent")||k.equals("accent2")
    ||k.equals("menuStyle")||k.equals("menuStyleV135")||k.equals("buttonScale")
    ||k.equals("iconScale")||k.equals("textScale")||k.equals("a11y")
    ||k.equals("folderStyle")

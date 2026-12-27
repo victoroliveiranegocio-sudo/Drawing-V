@@ -8,6 +8,8 @@ public class Theme{
  Store store;
  public boolean dark; public String font="Padrão"; public boolean a11y; public int accent=0xFF2F7FC4, accent2=0xFF7FB6DE; // azul gelo (ref. claro)
  public int bgSharpness=55; // 0 desfocado, 100 nitido
+ public int popupBlur=70; // 1.75: intensidade do desfoque real das janelas flutuantes (0-100)
+ public static int clampPopupBlur(int v){return Math.max(0,Math.min(100,v));}
  public String menuStyle="pinterest";
  public String buttonColorMode=ButtonColors.FUNDO; public int[] buttonPalette;
  // Foto de perfil (1.70, Temas > Foto de perfil): formato, tamanho e
@@ -28,7 +30,8 @@ public class Theme{
   profileSize=Math.max(70,Math.min(140,st.i("profileSize",100)));
   profileBorderHue=st.i("profileBorderHue",-1);
   if(profileBorderHue>=0)profileBorderHue%=360;
-  profileBorderWidth=Math.max(0,Math.min(28,st.i("profileBorderWidth",0)));}
+  profileBorderWidth=Math.max(0,Math.min(28,st.i("profileBorderWidth",0)));
+  popupBlur=clampPopupBlur(st.i("popupBlur",70));}
  public static int clampScale(int v){return Math.max(70,Math.min(160,v));}
  public int scaled(int base,int pct){return Math.max(1,Math.round(base*clampScale(pct)/100f));}
  public float scaledText(float sp){return sp*clampScale(textScale)/100f;}
