@@ -102,7 +102,7 @@ grep -q "BACKDROP_TINT_DARK=0x99050607" app/src/main/java/com/victor/drawingv/co
 grep -q "BACKDROP_TINT_LIGHT=0xCCF2F7FC" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "behind.draw(sc)" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "boxBlur(tiny,radius)" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
-grep -q "decor.setBackground(glass(t,64))" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+grep -q "glass(t,Math.round(POPUP_RADIUS_DP" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
 ! grep -q "0x40FFFFFF" app/src/main/java/com/victor/drawingv/core/GlassPopup.java || { echo "celula cinza sobre fundo nitido voltou"; exit 1; }
 echo "verificar ok"
 # 1.8: sites sem piscar, retorno exato, leitura X/play
@@ -787,9 +787,9 @@ grep -q "prioridade baixa" app/src/main/java/com/victor/drawingv/profile/StudySt
 GP=app/src/main/java/com/victor/drawingv/core/GlassPopup.java
 PB=app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "POPUP_FORM_MAX_DP=560" "$GP"
-grep -q "POPUP_MAX_HEIGHT_PCT=88" "$GP"
+grep -q "POPUP_MAX_HEIGHT_PCT=72" "$GP"
 grep -q "SOFT_INPUT_ADJUST_RESIZE" "$GP"
-grep -q "decor.post(()->refit(d,t,fside))" "$GP"
+grep -q "wrapCustomIfNeeded(d,dm);refit(d,t,fside)" "$GP"
 grep -q "styleActionButton" "$GP"
 ! grep -q "a.height=grid?side" "$GP" || { echo "quadrado vazio da janela voltou"; exit 1; }
 grep -q "class StretchDrawable" "$PB"
@@ -1192,3 +1192,26 @@ grep -q "MixCard card=new MixCard(c,t,r);card.set(arr)" "$CS"
 grep -q "até 14 cores coletadas" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java
 grep -q "Cores — feito (1.79)" PEDIDOS.md
 echo "verificar: OK 1.79"
+
+# 1.80 janelas flutuantes na proporcao da referencia dele:
+# 88% largura, canto 36dp, opcoes que nao cabem miram 64% da
+# altura com rolagem interna da grade; blur SO dentro da
+# janela (atras/fora nitido, sem veu/dim); conteudo pequeno
+# abraca o que tem.
+GP=app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+PB=app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+grep -q "POPUP_WIDTH_PCT=88" "$GP"
+grep -q "POPUP_RADIUS_DP=36" "$GP"
+grep -q "POPUP_OPTIONS_HEIGHT_PCT=64" "$GP"
+grep -q "dm.widthPixels\*POPUP_WIDTH_PCT/100" "$GP"
+grep -q "screenH\*POPUP_OPTIONS_HEIGHT_PCT/100" "$GP"
+grep -q "lp.height=Math.min(contentH,gridCap)" "$GP"
+grep -q "grid.setSmoothScrollbarEnabled(true)" "$GP"
+grep -q "OVER_SCROLL_IF_CONTENT_SCROLLS" "$GP"
+grep -q "wrapCustomIfNeeded" "$GP"
+grep -q "a.dimAmount=0f" "$GP"
+grep -q "a.flags&=~WindowManager.LayoutParams.FLAG_DIM_BEHIND" "$GP"
+! grep -q "flags|=.*FLAG_DIM_BEHIND" "$GP" || { echo "veu/dim atras da janela voltou"; exit 1; }
+grep -q "GlassPopup.POPUP_RADIUS_DP" "$PB"
+grep -q "App inteiro — feito (1.80)" PEDIDOS.md
+echo "verificar: OK 1.80"

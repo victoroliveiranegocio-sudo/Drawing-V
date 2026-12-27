@@ -75,7 +75,10 @@ final class PopupBackdrop{
    Bitmap out=Bitmap.createBitmap(fw,fh,Bitmap.Config.ARGB_8888);
    Canvas oc=new Canvas(out);
    Path clip=new Path();
-   float r=64f*fw/width;
+   // Mesmo canto generoso da janela (1.80): o recorte do fundo
+   // desfocado acompanha o outline, blur so dentro da janela.
+   float r=GlassPopup.POPUP_RADIUS_DP
+    *decor.getResources().getDisplayMetrics().density*fw/width;
    clip.addRoundRect(new RectF(0,0,fw,fh),r,r,Path.Direction.CW);
    oc.clipPath(clip);
    Paint p=new Paint(Paint.FILTER_BITMAP_FLAG);

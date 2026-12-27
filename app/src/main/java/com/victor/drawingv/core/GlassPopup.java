@@ -9,23 +9,36 @@ import android.util.DisplayMetrics;
 import android.view.*;
 import android.widget.*;
 /** Janela popup unica do DRAWING V: vidro fosco elegante
- *  desfocando o que ha atras (core/PopupBackdrop + blur do sistema
- *  no Android 12+), opcoes em grade 3 colunas x 3 linhas visiveis
- *  rolando para as proximas. TODA janela do app passa por aqui via
- *  Motion.showDialog/showProgress — atuais e futuras. Dentro dela
- *  NAO ha tiles (1.66, pedido dele): botoes, opcoes e campos sao
- *  so texto, com sombra difusa de 50% abaixo p/ leitura. */
+ *  desfocando SO o fundo dentro da janela (core/PopupBackdrop +
+ *  blur do sistema no Android 12+); atras/fora dela a tela fica
+ *  NITIDA, sem veu (dimAmount 0, sem FLAG_DIM_BEHIND). Formato da
+ *  referencia dele (1.80): retangulo grande centralizado, cantos
+ *  bem arredondados, 88% da largura e ate 64% da altura da tela
+ *  do POCO quando ha funcoes extras demais — a grade 3 colunas
+ *  rola dentro da janela ate a ultima funcao, sem a janela crescer
+ *  nem empurrar a tela. Poucas opcoes/campo/mensagem/progresso
+ *  abracam o conteudo (nunca janela gigante vazia). TODA janela do
+ *  app passa por aqui via Motion.showDialog/showProgress — atuais
+ *  e futuras. Dentro dela NAO ha tiles (1.66, pedido dele):
+ *  botoes, opcoes e campos sao so texto, com sombra difusa de
+ *  50% abaixo p/ leitura. */
 public final class GlassPopup{
  public static final int POPUP_GRID_COLS=3;
- public static final int POPUP_GRID_ROWS=3;
+ public static final int POPUP_GRID_ROWS=3; // minimo visivel sem rolar
  public static final int POPUP_BLUR_RADIUS=140; // raio no padrao 70%
  public static final int POPUP_SHADOW_ALPHA=0x80; // sombra desfocada 50% (1.75)
- // 1.60: janela abraca o conteudo e cabe na tela — largura por
- // tipo (opcoes mais largas, campo/mensagem mais estreitos),
- // altura do conteudo (nunca quadrado vazio) com teto da tela.
+ // 1.80 (referencia dele): proporcao da tela do POCO — 88% da
+ // largura com respiro dos dois lados, cantos generosos e, com
+ // funcoes extras que nao cabem, altura-alvo de 64% da tela com
+ // rolagem interna da grade. Conteudo pequeno abraca o que tem
+ // (1.60, nunca quadrado vazio); teto geral de 72% p/ formulario/
+ // mensagem longa rolarem dentro sem passar da tela.
+ public static final int POPUP_WIDTH_PCT=88;
+ public static final int POPUP_RADIUS_DP=36;
+ public static final int POPUP_OPTIONS_HEIGHT_PCT=64;
  public static final int POPUP_OPTIONS_MAX_DP=640;
  public static final int POPUP_FORM_MAX_DP=560;
- public static final int POPUP_MAX_HEIGHT_PCT=88;
+ public static final int POPUP_MAX_HEIGHT_PCT=72;
  private GlassPopup(){}
  public static void apply(Dialog d,Theme t){
   if(d==null||d.getWindow()==null)return;
@@ -33,7 +46,7 @@ public final class GlassPopup{
   DisplayMetrics dm=c.getResources().getDisplayMetrics();
   float dens=dm.density;
   boolean hasOptions=findList(d.getWindow().getDecorView())!=null;
-  int side=Math.min(dm.widthPixels*(hasOptions?94:88)/100,
+  int side=Math.min(dm.widthPixels*POPUP_WIDTH_PCT/100,
    Math.round((hasOptions?POPUP_OPTIONS_MAX_DP:POPUP_FORM_MAX_DP)*dens));
   side=Math.max(Math.round(280*dens),side);
   Window w=d.getWindow();
@@ -42,7 +55,7 @@ public final class GlassPopup{
   // Teclado aberto encolhe a janela em vez de empurrar/cortar.
   a.softInputMode=WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
   a.flags&=~WindowManager.LayoutParams.FLAG_DIM_BEHIND;
-  w.setBackgroundDrawable(glass(t,64));
+  w.setBackgroundDrawable(glass(t,Math.round(POPUP_RADIUS_DP*dens)));
   if(Build.VERSION.SDK_INT>=31)GlassPopup31.apply(w,
    Math.round(200f*Theme.clampPopupBlur(t.popupBlur)/100f));
   View decor=w.getDecorView();
@@ -52,8 +65,9 @@ public final class GlassPopup{
   if(Build.VERSION.SDK_INT>=28){
    decor.setOutlineAmbientShadowColor(POPUP_SHADOW_ALPHA<<24);
    decor.setOutlineSpotShadowColor(POPUP_SHADOW_ALPHA<<24);}
+  final float radiusPx=POPUP_RADIUS_DP*dens;
   decor.setOutlineProvider(new ViewOutlineProvider(){
-   public void getOutline(View v,Outline o){o.setRoundRect(0,0,v.getWidth(),v.getHeight(),64f);}});
+   public void getOutline(View v,Outline o){o.setRoundRect(0,0,v.getWidth(),v.getHeight(),radiusPx);}});
   // A lista de opcoes so existe depois do show (o AlertDialog monta o
   // conteudo ao mostrar). Antes a tag era marcada ja na passada
   // pre-show, a transformacao nao achava lista nenhuma e a passada
@@ -61,7 +75,7 @@ public final class GlassPopup{
   // tag so entra quando a grade foi montada de verdade.
   boolean grid=Boolean.TRUE.equals(decor.getTag(0x64767731));
   if(d.isShowing()&&!grid){
-   grid=transformList(d,decor,t,side);
+   grid=transformList(d,decor,t,side,dm.heightPixels);
    if(grid)decor.setTag(0x64767731,Boolean.TRUE);
   }else if(!d.isShowing()){
    // garante a passada pos-show mesmo se quem chamou so aplicou antes
@@ -74,7 +88,7 @@ public final class GlassPopup{
   a.height=WindowManager.LayoutParams.WRAP_CONTENT;
   w.setAttributes(a);
   final int fside=side;
-  if(d.isShowing())decor.post(()->refit(d,t,fside));
+  if(d.isShowing())decor.post(()->{wrapCustomIfNeeded(d,dm);refit(d,t,fside);});
   style(decor,t);
   // Desfoque proprio por cima do estilo (style zera fundos): captura
   // desfocada do fundo real + veu do tema, sem depender do blur entre
@@ -83,7 +97,7 @@ public final class GlassPopup{
   // Sem captura possivel, vidro quase opaco do tema: nunca transparente
   // sobre fundo nitido.
   int bh=decor.getHeight()>1?decor.getHeight():side*3/5;
-  if(!PopupBackdrop.apply(d,t,side,bh))decor.setBackground(glass(t,64));
+  if(!PopupBackdrop.apply(d,t,side,bh))decor.setBackground(glass(t,Math.round(POPUP_RADIUS_DP*dens)));
   if(d instanceof AlertDialog){
    AlertDialog ad=(AlertDialog)d;
    for(int which:new int[]{DialogInterface.BUTTON_POSITIVE,
@@ -108,6 +122,43 @@ public final class GlassPopup{
     decor.post(()->refit(d,t,side));return;}
    if(decor.getHeight()>1)
     PopupBackdrop.apply(d,t,side,decor.getHeight());
+  }catch(Exception ignored){}}
+ /** Conteudo personalizado longo (formulario com muitos campos/
+  *  botoes) ganha rolagem DENTRO da janela quando passa do teto,
+  *  em vez de cortar: envolve uma unica vez em ScrollView, sem
+  *  mexer em campo solto, lista/grade (ja rolam) nem no que cabe.
+  *  Titulo e botoes de acao do dialogo ficam fora da rolagem. */
+ static void wrapCustomIfNeeded(Dialog d,DisplayMetrics dm){
+  try{
+   if(d==null||!d.isShowing()||d.getWindow()==null)return;
+   View decor=d.getWindow().getDecorView();
+   if(Boolean.TRUE.equals(decor.getTag(0x64767733)))return;
+   View custom=decor.findViewById(android.R.id.custom);
+   if(!(custom instanceof ViewGroup))return;
+   ViewGroup frame=(ViewGroup)custom;
+   if(frame.getChildCount()!=1)return;
+   View child=frame.getChildAt(0);
+   if(child instanceof ScrollView||child instanceof AbsListView
+    ||child instanceof EditText)return;
+   int cap=dm.heightPixels*POPUP_MAX_HEIGHT_PCT/100;
+   int avail=cap-Math.round(170*dm.density);
+   if(avail<Math.round(240*dm.density))return;
+   child.measure(View.MeasureSpec.makeMeasureSpec(
+    Math.max(1,frame.getWidth()),View.MeasureSpec.AT_MOST),
+    View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+   if(child.getMeasuredHeight()<=avail)return;
+   frame.removeView(child);
+   ScrollView sv=new ScrollView(child.getContext());
+   sv.setFillViewport(true);
+   sv.setVerticalScrollBarEnabled(true);
+   sv.setScrollbarFadingEnabled(true);
+   sv.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+   sv.addView(child,new ViewGroup.LayoutParams(
+    ViewGroup.LayoutParams.MATCH_PARENT,
+    ViewGroup.LayoutParams.WRAP_CONTENT));
+   frame.addView(sv,new ViewGroup.LayoutParams(
+    ViewGroup.LayoutParams.MATCH_PARENT,avail));
+   decor.setTag(0x64767733,Boolean.TRUE);
   }catch(Exception ignored){}}
  /** Botoes de acao da janela (1.70): sem tile/pilula — principal
   *  em cor dos botoes + negrito + sombra difusa 50%, secundarios
@@ -139,7 +190,7 @@ public final class GlassPopup{
  }
  /** Opcoes do dialogo viram grade 3x3 (3 colunas, 3 linhas visiveis,
   *  rolando para as proximas), mantendo o clique original. */
- static boolean transformList(Dialog d,View root,Theme t,int side){
+ static boolean transformList(Dialog d,View root,Theme t,int side,int screenH){
   ListView list=findList(root);
   if(list==null||list.getParent()==null||list.getAdapter()==null
    ||list.getAdapter().getCount()==0)return false;
@@ -155,6 +206,12 @@ public final class GlassPopup{
   grid.setHorizontalSpacing(spacing);grid.setVerticalSpacing(spacing);
   grid.setPadding(pad,pad,pad,pad);grid.setClipToPadding(false);
   grid.setSelector(new ColorDrawable(Color.TRANSPARENT));
+  // 1.80: rolagem interna das funcoes extras — suave, com barra
+  // discreta, sem prender o toque nos botoes da grade.
+  grid.setVerticalScrollBarEnabled(true);
+  grid.setScrollbarFadingEnabled(true);
+  grid.setSmoothScrollbarEnabled(true);
+  grid.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
   grid.setAdapter(new BaseAdapter(){
    public int getCount(){return items.length;}
    public Object getItem(int i){return items[i];}
@@ -180,10 +237,16 @@ public final class GlassPopup{
   ViewGroup.LayoutParams lp=list.getLayoutParams();
   if(lp==null)lp=new ViewGroup.LayoutParams(
    ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
-  int rows=Math.min(POPUP_GRID_ROWS,
-   Math.max(1,(items.length+POPUP_GRID_COLS-1)/POPUP_GRID_COLS));
+  int totalRows=Math.max(1,
+   (items.length+POPUP_GRID_COLS-1)/POPUP_GRID_COLS);
+  int contentH=totalRows*cellH+(totalRows-1)*spacing+pad*2;
+  // Cabe tudo: abraca o conteudo. Nao cabe: grade ocupa a
+  // proporcao da referencia (janela ~64% da tela, descontando
+  // titulo/botoes) e o resto alcanca rolando dentro dela.
+  int gridCap=Math.max(POPUP_GRID_ROWS*cellH+pad*2,
+   screenH*POPUP_OPTIONS_HEIGHT_PCT/100-Math.round(170*root.getResources().getDisplayMetrics().density));
   lp.width=ViewGroup.LayoutParams.MATCH_PARENT;
-  lp.height=rows*cellH+(rows-1)*spacing+pad*2; // 3 linhas visiveis
+  lp.height=Math.min(contentH,gridCap); // rolagem interna se passar
   parent.removeView(list);
   parent.addView(grid,index,lp);
   return true;

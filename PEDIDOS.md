@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-27, base 1.79/80.
+Ultima sincronizacao: 2026-12-27, base 1.80/81.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -42,7 +42,7 @@ Ultima sincronizacao: 2026-12-27, base 1.79/80.
 
 ## Paginas
 
-### App inteiro — feito (1.70)
+### App inteiro — feito (1.80)
 Vale para todas as paginas: navegacao e retorno, botao + flutuante,
 fade entre telas, tela toda no POCO M6 Pro, segurar imagem abre opcoes.
 Pedido executado na 1.70: animacoes sincronizadas sem atrasos/falhas,
@@ -51,6 +51,15 @@ imagem 1, escuro pela imagem 3, icones pela imagem 2, cor do botao
 conforme tema/fundo, sombra difusa 50% sob botoes; arquivos internos
 pelo ZArchiver e gestor nativo so no backup.
 Referencias na planilha: 1000070248.jpg, 1000070119.jpg, 1000070303.jpg.
+Pedido executado na 1.80 ("pode fazer" 2026-12-27, WhatsApp, com
+imagem de referencia): janelas flutuantes no formato/proporcao da
+referencia conforme a tela do POCO M6 Pro 4G — retangulo grande
+centralizado, cantos bem arredondados, 88% da largura; fundo dentro
+da janela desfocado (regulador 1.75, sombra 50%) e atras/fora
+nitido, sem veu na tela inteira; funcoes extras que nao cabem
+rolam dentro da janela (mira 64% da altura) ate a ultima, sem
+crescer/empurrar a tela; confirmacao/progresso/campo abracam o
+conteudo. Resto do app intacto.
 
 ### Inicio — pendente
 Tela inicial: capa, foto de perfil, nome e foco, atalhos para as paginas.
