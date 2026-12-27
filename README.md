@@ -1,4 +1,7 @@
-# DRAWING V 1.77
+# DRAWING V 1.78
+
+1.78: mesclas da pagina Cores como cartoes de receita (referencia dele, "pode fazer" 2026-12-27). "Mesclas desta combinacao" em 2 colunas: cor resultante arredondada em cima, hex do resultado, nome da receita (Todas - partes iguais, Primeira dobrada, Ultima dobrada, Primeira + ultima e pares vizinhos 1+2/2+3 ou 1+2/3+4), pontinhos numerados das cores usadas na ordem e formula escrita com hex e pesos (ex.: 2x#EB6F3B + #3BEB6F + #6F3BEB). Resultado e a media ponderada RGB exata da formula mostrada (ColorsScreen.recipes/weightedMix/recipeFormula), mesma conta das mesclas antigas: par 1+1 continua dando o mesmo hex (1+2/1+3/2+3 da triade preservados como cartoes). Ate 6 cartoes por harmonia; Complementar (2 cores) fica com 3 receitas sem duplicar primeira+ultima, que seria a mesma conta de todas em partes iguais. Cartoes nascem ao abrir/trocar harmonia e atualizam no lugar no giro da roda (resultado, hex, pontinhos e formula no mesmo quadro, sem reconstruir a pagina). Roda, ordem das cores, extrair paleta, paleta da imagem, salvar em Paletas do usuario e todo o resto do app intactos; nenhum botao/caminho novo. Trava anti-retorno das receitas.
+
 
 Correcao de CI (sem versao nova, app 1.77 intacto): o GitHub Actions reprovava na trava com "falta icone mdpi". Causa: os PNGs do icone launcher nao sao arquivos do repositorio, viajam em tools/icones-launcher.tar.gz.b64 e o build-ci.sh restaura antes de compilar, mas a trava roda ANTES do build e exigia os PNGs em disco; localmente passava porque a copia de trabalho ja tinha os icones restaurados. Agora tools/verificar.sh restaura os faltantes logo no inicio (idempotente, mesmo pacote), com regra anti-retorno no fim da trava. Arte, funcao e aparencia inalteradas.
 

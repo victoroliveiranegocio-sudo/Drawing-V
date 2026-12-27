@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-27, base 1.74/75.
+Ultima sincronizacao: 2026-12-27, base 1.78/79.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -92,10 +92,17 @@ Navegador dentro do app: Funcoes do site no + (ler imagens da tela,
 parar/play, baixar em lote, retornar ao app sem perder o caminho).
 Pedido: (vazio)
 
-### Cores — feito (1.70)
-Pedido executado: misturas mostrando a ordem das cores usadas para
-obter as resultantes.
+### Cores — feito (1.78)
+Pedido executado na 1.70: misturas mostrando a ordem das cores usadas
+para obter as resultantes.
 Referencia na planilha: 1000070513.jpg.
+Pedido executado na 1.78 ("pode fazer" 2026-12-27, WhatsApp, com foto
+do atual e foto de referencia): mesclas da combinacao como cartoes de
+receita em 2 colunas — cor resultante arredondada, hex, nome da
+receita (Todas partes iguais / Primeira dobrada / Ultima dobrada /
+Primeira + ultima / pares), pontinhos das cores na ordem e formula
+escrita com hex e pesos; resultado calculado exatamente da formula.
+Resto da pagina Cores e do app intacto.
 
 ### Livros — feito (1.70)
 Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,

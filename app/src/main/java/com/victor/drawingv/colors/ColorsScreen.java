@@ -11,7 +11,7 @@ public class ColorsScreen{
  static class State{
   float hue=210;String mode="Análogas";Wheel wheel;Store store;
   final List<Swatch> harmonySwatches=new ArrayList<>();
-  final List<Swatch> mixSwatches=new ArrayList<>();
+  final List<MixCard> mixCards=new ArrayList<>();
   long lastHueSave=0;
   void saveHue(boolean force){
    // 1.54: grava SO ao soltar o dedo / trocar de harmonia. Gravar
@@ -102,15 +102,56 @@ public class ColorsScreen{
   for(int col:harmony(st))out.add(PaletteExtractor.hex(col));
   return out;
  }
- static int mix(int a,int b,float f){return Color.rgb(
-  (int)(Color.red(a)+(Color.red(b)-Color.red(a))*f),
-  (int)(Color.green(a)+(Color.green(b)-Color.green(a))*f),
-  (int)(Color.blue(a)+(Color.blue(b)-Color.blue(a))*f));}
+ static String hexOf(int color){return String.format("#%06X",color&0xFFFFFF);}
+ /** Receita de mescla (1.78, referencia dele): quais cores da
+  *  harmonia entram, NA ORDEM numerada, e com que peso. O cartao
+  *  mostra nome, pontinhos numerados e formula com hex+peso, e o
+  *  resultado e a media ponderada EXATA dessa formula (mesma conta
+  *  RGB das mesclas antigas: par 1+1 continua o mesmo resultado). */
+ static class Recipe{
+  final String name;final int[] idx;final int[] weight;
+  Recipe(String name,int[] idx,int[] weight){
+   this.name=name;this.idx=idx;this.weight=weight;}}
+ // Receitas coerentes p/ cada tamanho de harmonia, no maximo 6
+ // cartoes: todas em partes iguais, primeira dobrada, ultima
+ // dobrada, primeira+ultima e os pares vizinhos que faltam
+ // (1+2 e 2+3 na triade/analogas; 1+2 e 3+4 nas de 4 cores).
+ // Complementar (2 cores): primeira+ultima seria a mesma conta de
+ // todas em partes iguais, entao nao duplica.
+ static List<Recipe> recipes(int n){
+  List<Recipe> out=new ArrayList<>();
+  if(n<2)return out;
+  int[] all=new int[n],ones=new int[n],first=new int[n],last=new int[n];
+  for(int i=0;i<n;i++){all[i]=i;ones[i]=1;first[i]=i==0?2:1;last[i]=i==n-1?2:1;}
+  out.add(new Recipe("Todas · partes iguais",all,ones));
+  out.add(new Recipe("Primeira dobrada",all,first));
+  out.add(new Recipe("Última dobrada",all,last));
+  if(n>2)out.add(new Recipe("Primeira + última",
+   new int[]{0,n-1},new int[]{1,1}));
+  if(n==3){out.add(new Recipe("Par 1 + 2",new int[]{0,1},new int[]{1,1}));
+   out.add(new Recipe("Par 2 + 3",new int[]{1,2},new int[]{1,1}));}
+  if(n>=4){out.add(new Recipe("Par 1 + 2",new int[]{0,1},new int[]{1,1}));
+   out.add(new Recipe("Par 3 + 4",new int[]{2,3},new int[]{1,1}));}
+  return out;}
+ static int weightedMix(int[] cols,Recipe r){
+  long red=0,green=0,blue=0,total=0;
+  for(int i=0;i<r.idx.length;i++){int col=cols[r.idx[i]],w=r.weight[i];
+   red+=(long)Color.red(col)*w;green+=(long)Color.green(col)*w;
+   blue+=(long)Color.blue(col)*w;total+=w;}
+  // Divisao inteira como a mescla antiga (trunca): par 1+1 da
+  // exatamente o mesmo hex de antes, sem mudar 1 unidade.
+  return Color.rgb((int)(red/total),(int)(green/total),(int)(blue/total));}
+ static String recipeFormula(int[] cols,Recipe r){
+  StringBuilder f=new StringBuilder();
+  for(int i=0;i<r.idx.length;i++){if(i>0)f.append(" + ");
+   if(r.weight[i]>1)f.append(r.weight[i]).append("×");
+   f.append(hexOf(cols[r.idx[i]]));}
+  return f.toString();}
  // Estrutura (titulo + grades) so nasce ao abrir a pagina ou trocar a
  // harmonia; durante o giro quem muda e updateColors(), no lugar.
  static void render(Host h,State st,LinearLayout out){
   out.removeAllViews();Context c=h.activity();Theme t=h.theme();
-  st.harmonySwatches.clear();st.mixSwatches.clear();
+  st.harmonySwatches.clear();st.mixCards.clear();
   out.addView(Ui.text(c,t,st.mode,20,true));
   int n=harmonyOffsets(st.mode).length;List<View> sw=new ArrayList<>();
   // 1.70: ordem das cores numerada (1 -> 2 -> 3) na harmonia, nos
@@ -123,11 +164,16 @@ public class ColorsScreen{
   for(int i=0;i<n;i++){Swatch s=new Swatch(c,t);s.setOrder(""+(i+1));
    st.harmonySwatches.add(s);sw.add(s.root);}
   Ui.grid(c,out,sw,Math.min(4,sw.size()));
-  out.addView(Ui.text(c,t,"Mesclas (até 6)",20,true));
-  out.addView(Ui.sub(c,t,"Cada mescla mostra as cores usadas (ex.: 1+2)"));
-  int mixes=Math.max(1,Math.min(6,n*(n-1)/2));List<View> mx=new ArrayList<>();
-  for(int i=0;i<mixes;i++){Swatch s=new Swatch(c,t);st.mixSwatches.add(s);mx.add(s.root);}
-  Ui.grid(c,out,mx,3);
+  // 1.78: mesclas como cartoes de receita (referencia dele), 2 por
+  // linha: cor resultante arredondada, hex, nome da receita,
+  // pontinhos numerados na ordem e formula com hex e pesos.
+  out.addView(Ui.text(c,t,"Mesclas desta combinação",20,true));
+  out.addView(Ui.sub(c,t,
+   "Cada cartão mostra a receita: cores na ordem e proporção usadas"));
+  List<View> mx=new ArrayList<>();
+  for(Recipe r:recipes(n)){MixCard card=new MixCard(c,t,r);
+   st.mixCards.add(card);mx.add(card.root);}
+  Ui.grid(c,out,mx,2);
   updateColors(st);
  }
  // Tempo real sincronizado: pontos da roda, amostras e mesclas leem o
@@ -138,14 +184,9 @@ public class ColorsScreen{
   for(int i=0;i<offs.length;i++){
    cols[i]=harmonyColor(st,i,offs[i],hsv);
    if(i<st.harmonySwatches.size())st.harmonySwatches.get(i).set(cols[i]);}
-  int k=0;
-  for(int i=0;i<cols.length&&k<st.mixSwatches.size();i++)
-   for(int j=i+1;j<cols.length&&k<st.mixSwatches.size();j++){
-    Swatch ms=st.mixSwatches.get(k++);
-    ms.set(mix(cols[i],cols[j],.5f));ms.setOrder((i+1)+"+"+(j+1));}
-  if(k==0&&!st.mixSwatches.isEmpty()){
-   st.mixSwatches.get(0).set(mix(cols[0],Color.WHITE,.4f));
-   st.mixSwatches.get(0).setOrder("1+branco");}
+  // Cartoes de receita no mesmo quadro do giro: resultado, hex,
+  // pontinhos e formula leem as cores atuais, sem layout novo.
+  for(MixCard card:st.mixCards)card.set(cols);
  }
  // Paleta extraida da ultima imagem escolhida (galeria/pasta), com hex;
  // tocar numa cor copia o hex e leva a matiz dela para a roda. Nasce uma
@@ -186,6 +227,49 @@ public class ColorsScreen{
   Ui.grid(c,out,sw,4);
   out.addView(Ui.sub(c,t,"Toque numa cor para copiar o hex e usar na roda"));
  }
+ /** Cartao de receita da mescla: nasce uma vez por harmonia; no
+  *  giro so trocam cor resultante, hex, pontinhos e formula. */
+ static class MixCard{
+  final LinearLayout root;final Recipe recipe;
+  final GradientDrawable resultBg;final TextView resultHex,formula;
+  final GradientDrawable[] dotBgs;final TextView[] dots;
+  MixCard(Context c,Theme t,Recipe recipe){this.recipe=recipe;
+   root=new LinearLayout(c);root.setOrientation(LinearLayout.VERTICAL);
+   root.setPadding(26,26,26,22);root.setBackground(Ui.glass(t,44));
+   View result=new View(c);resultBg=new GradientDrawable();
+   resultBg.setCornerRadius(36);result.setBackground(resultBg);
+   root.addView(result,new LinearLayout.LayoutParams(-1,150));
+   resultHex=Ui.text(c,t,"#000000",18,true);
+   resultHex.setPadding(2,14,2,0);root.addView(resultHex);
+   TextView name=Ui.text(c,t,recipe.name,16,true);
+   name.setPadding(2,0,2,8);name.setMinLines(2);root.addView(name);
+   LinearLayout dotRow=Ui.row(c);
+   dotBgs=new GradientDrawable[recipe.idx.length];
+   dots=new TextView[recipe.idx.length];
+   for(int i=0;i<recipe.idx.length;i++){
+    TextView dot=Ui.text(c,t,""+(recipe.idx[i]+1),13,true);
+    dot.setGravity(Gravity.CENTER);dot.setPadding(0,0,0,0);
+    dotBgs[i]=new GradientDrawable();dotBgs[i].setShape(GradientDrawable.OVAL);
+    dot.setBackground(dotBgs[i]);dots[i]=dot;
+    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(52,52);
+    lp.setMargins(0,4,14,10);dotRow.addView(dot,lp);}
+   root.addView(dotRow);
+   formula=Ui.sub(c,t,"");formula.setPadding(2,2,2,2);
+   formula.setMinLines(2);root.addView(formula);}
+  void set(int[] cols){
+   int result=weightedMix(cols,recipe);
+   resultBg.setColor(result);
+   String hx=hexOf(result);
+   if(!hx.equals(resultHex.getText().toString()))resultHex.setText(hx);
+   for(int i=0;i<recipe.idx.length;i++){int col=cols[recipe.idx[i]];
+    dotBgs[i].setColor(col);
+    double lum=(0.299*Color.red(col)+0.587*Color.green(col)
+     +0.114*Color.blue(col))/255.0;
+    dots[i].setTextColor(lum>0.62?0xFF111111:0xFFFFFFFF);}
+   String f=recipeFormula(cols,recipe);
+   if(!f.equals(formula.getText().toString())){
+    formula.setText(f);
+    root.setContentDescription(recipe.name+": "+f+" = "+hx);}}}
  static class Swatch{
   final LinearLayout root;final GradientDrawable bg;final TextView hex;
   TextView order; // numero da ordem, so nasce quando pedido

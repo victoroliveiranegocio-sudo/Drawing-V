@@ -1,12 +1,51 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **1.74 / versionCode 75** (27/12/2026).
+Snapshot completo do app em **1.78 / versionCode 79** (27/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 1.73:
+Mudanças desde o snapshot 1.77:
+- **1.78**: mesclas da página Cores como cartões de receita
+  (referência dele): "Mesclas desta combinação", 2 cartões por
+  linha com cor resultante arredondada, hex, nome da receita
+  (Todas · partes iguais / Primeira dobrada / Última dobrada /
+  Primeira + última / pares vizinhos), pontinhos numerados na
+  ordem das cores e fórmula escrita com hex e pesos
+  (ex.: `2×#EB6F3B + #3BEB6F + #6F3BEB`). Resultado = média
+  ponderada RGB exata da fórmula (`ColorsScreen.recipes/
+  weightedMix/recipeFormula`), mesma conta das mesclas antigas
+  (par 1+1 dá o mesmo hex de antes), ao vivo no giro da roda.
+  No máximo 6 cartões; Complementar não duplica
+  primeira+última (= todas em partes iguais). Resto de Cores e
+  do app intacto.
+Mudanças 1.77:
+- **1.77**: organização profissional da cadeia de códigos, sem mudar
+  comportamento: novo `ARQUITETURA.md` (mapa de pacotes, como uma
+  mudança atravessa o app, fluxo entre frentes, pontos sensíveis),
+  cabeçalho de responsabilidade nas classes que não tinham, imports
+  mortos removidos, documentação defasada corrigida e trava conferindo
+  consistência de versão entre `tools/versao.txt`, README, este guia
+  e o eco final da trava. Nenhuma função/tela/visual mudou.
+Mudanças 1.76:
+- **1.76**: Aulas abrem no app escolhido pelo dono (ex.: YouTube
+  Morphe). Escolha única na página de Aulas entre apps que abrem
+  links do YouTube (`extras/LessonLauncher`, chaves
+  `lessonsAppPkg`/`lessonsAppLabel` no backup com validação);
+  depois abre direto. **Nunca** lance com `FLAG_ACTIVITY_NEW_TASK`:
+  mesma pilha é o que faz voltar/gesto retornar à página de Aulas
+  viva, com busca/rolagem guardadas (`lessonsQuery`/`lessonsScroll`).
+  App sumido/recusando cai no seletor do Android. Queries mínimos
+  no manifesto, sem `QUERY_ALL_PACKAGES`/permissão nova/overlay.
+Mudanças 1.75:
+- **1.75**: desfoque real das janelas flutuantes regulável em
+  Temas > App inteiro > Janelas flutuantes (`themes/PopupBlurSettings`,
+  chave `popupBlur` 0–100, padrão 70 = visual anterior, no backup com
+  clamp). Intensidade dimensiona redução+box blur do `PopupBackdrop`
+  e o raio do blur do sistema; sombra desfocada a 50% atrás de cada
+  janela (`GlassPopup.POPUP_SHADOW_ALPHA`). Não volte a fixar o blur.
+Mudanças 1.74:
 - **1.74**: prancheta sem piscar no zoom. Bitmap ja mostrado fica em
   referencia forte propria da prancheta (nunca cai p/ placeholder);
   resolucao so sobe com o gesto assentado (220ms), troca atomica so
@@ -38,8 +77,9 @@ Mudanças 1.73:
   site, vira a captura real da página onde ele estava (nome no canto
   inferior esquerdo dentro da miniatura; retorno/rolagem/login intactos).
 
-> **Leia este arquivo inteiro antes de editar.** Depois leia `README.md`
-> (histórico detalhado versão a versão, 1.0 → 1.74, com a causa de cada
+> **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
+> (mapa de pacotes) e `README.md`
+> (histórico detalhado versão a versão, 1.0 → 1.78, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -93,13 +133,20 @@ Pré-requisitos: **JDK 17** e **Android SDK** com `platforms;android-34` e
 export JAVA_HOME=/caminho/jdk-17          # se javac não estiver no PATH
 export ANDROID_HOME=/caminho/android-sdk  # se não estiver num local comum
 bash tools/verificar.sh                   # trava anti-regressão (obrigatória)
-bash tools/build-apk.sh                   # 75 / 1.74, chave debug
-bash tools/build-apk.sh 75 1.74 /tmp/DrawingV-1.74.apk
+bash tools/build-apk.sh                   # versao de tools/versao.txt, chave debug
+bash tools/build-apk.sh 79 1.78 /tmp/DrawingV-1.78.apk
 # release (chave do dono, via ambiente — nunca grave senha em arquivo):
 DRAWINGV_KEYSTORE=/seguro/chave.keystore DRAWINGV_KEY_ALIAS=... \
 DRAWINGV_KEYSTORE_PASSWORD=... DRAWINGV_KEY_PASSWORD=... \
-  bash tools/build-apk.sh 75 1.74
+  bash tools/build-apk.sh 79 1.78
 ```
+
+Os PNGs do icone launcher nao sao arquivos do repositorio: viajam em
+`tools/icones-launcher.tar.gz.b64` e sao restaurados pelo
+`tools/build-ci.sh` antes de compilar e pela propria trava
+(`tools/verificar.sh`, logo no inicio) antes de conferir os icones.
+Sem a restauracao na trava, o CI reprova em checkout limpo com
+"falta icone mdpi" (a trava roda antes do build). Nao remova.
 
 O script roda a trava antes de compilar, gera R.java com aapt2, compila com
 javac contra android.jar, dex com d8, zipalign, assina e confere certificado
@@ -141,7 +188,8 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→1.74 (causas e correções)
+README.md                  histórico completo 1.0→1.78 (causas e correções)
+ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```
 
@@ -248,5 +296,5 @@ IDEIAS.md                  especificação original ditada pelo dono
 - Chave/senhas de assinatura (segredo do dono — ver acima).
 - Dados do usuário, backups, APKs prontos, SDK/JDK (instale os seus).
 - O outro app (VICTOR CRIA) e o repositório dele: este zip é só o DRAWING V
-  1.72. Compatibilidade de leitura do backup dele está no código
+  versão de `tools/versao.txt`. Compatibilidade de leitura do backup dele está no código
   (`backup/BackupUtil.importVictorCria`, `board/BoardImport`).

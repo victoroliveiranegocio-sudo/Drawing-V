@@ -1150,3 +1150,25 @@ echo "verificar: OK 1.77"
 grep -q "icones-launcher.tar.gz.b64" tools/verificar.sh || { echo "trava sem restaurar icones do pacote b64"; exit 1; }
 grep -q "icones-launcher.tar.gz.b64" tools/build-ci.sh || { echo "build-ci sem restaurar icones do pacote b64"; exit 1; }
 echo "verificar: OK icones CI"
+
+# 1.78 mesclas de Cores como cartoes de receita (referencia dele):
+# nome da receita, pontinhos numerados na ordem, formula com hex e
+# pesos, resultado = media ponderada exata da formula; grade 2
+# colunas, no maximo 6 receitas, sem voltar a grade antiga de pares
+# soltos (1+2) nem a reconstruir a pagina no giro.
+CS=app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "Mesclas desta combinação" "$CS"
+grep -q "Todas · partes iguais" "$CS"
+grep -q "Primeira dobrada" "$CS"
+grep -q "Última dobrada" "$CS"
+grep -q "Primeira + última" "$CS"
+grep -q "static List<Recipe> recipes(int n)" "$CS"
+grep -q "static int weightedMix(int\[\] cols,Recipe r)" "$CS"
+grep -q "static String recipeFormula(int\[\] cols,Recipe r)" "$CS"
+grep -q "Ui.grid(c,out,mx,2)" "$CS"
+grep -q "for(MixCard card:st.mixCards)card.set(cols)" "$CS"
+! grep -q "Mesclas (até 6)" "$CS" || { echo "grade antiga de mesclas voltou"; exit 1; }
+! grep -q "mixSwatches" "$CS" || { echo "mescla antiga sem receita voltou"; exit 1; }
+grep -q "cartões de receita" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java
+grep -q "Cores — feito (1.78)" PEDIDOS.md
+echo "verificar: OK 1.78"
