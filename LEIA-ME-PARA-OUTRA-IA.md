@@ -1,12 +1,34 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **1.88 / versionCode 89** (27/12/2026).
+Snapshot completo do app em **1.89 / versionCode 90** (27/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 1.87:
+Mudanças desde o snapshot 1.88:
+- **1.89**: lote profissional enxuto aprovado 2026-12-27 22:01
+  (excluídos por ele: outro aparelho, acessibilidade, loja).
+  (1) Backup testado ponta a ponta (69 conferências, cópia
+  limpa) e corrigido: nome-base duplicado derrubava a
+  exportação total (entrada única + `mediaEntries`, antigo
+  importa pelo nome-base); lixeira volta com arquivo;
+  `folderKeep`/`boardKeep`, orientação/selecionada/tempo da
+  prancheta, adblock por site, página do PDF, `booksDesc`,
+  prompt da inferior, assinaturas e flag do gradiente
+  restauram; nota por caminho inteiro; reimportar não
+  duplica (nome determinístico). **Não volte** mídia por
+  nome-base único nem import sem lixeira/marcas. (2) Pasta
+  de 1000 imagens medida: grade virtual (14–21 vistas),
+  miniatura dimensionada à célula, proporções em cache
+  persistido `files/ratio-cache.txt` (chave
+  caminho@mtime:tamanho, teto 4096, pré-aquecimento fora da
+  UI em Pastas) — **não volte** cabeçalho+EXIF de todas na
+  thread principal nem teto 512. (3) Falha em linguagem
+  simples na próxima abertura (enviar/copiar/depois), sem
+  notificação/fundo/envio automático. (4) Ajuda por página
+  completa + página Sobre (versão + mudanças por versão).
+Mudanças 1.88:
 - **1.88**: lote aprovado 2026-12-27 21:45. (A) Mesclas da roda
   8 opções nas harmonias de 3 cores (+ Segunda dobrada 1+2×2+3,
   Extremas dobradas 2×1+2+2×3) e de 4 cores (+ Par 2+3, Meio
@@ -222,7 +244,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 1.88, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 1.89, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -325,13 +347,13 @@ app/src/main/java/com/victor/drawingv/
              cores dos botões, foto de perfil, imagem inferior…
   profile/   Perfil, tempo de estudo, estatísticas, aviso de pausa
   backup/    exportar/importar (streaming, senha AES-GCM), ler VICTOR CRIA
-  extras/    Aulas, Inspiração, Ajuda
+  extras/    Aulas, Inspiração, Ajuda, Sobre
 app/src/main/res/          animações de janela por duração, ícones launcher,
                            styles/colors, file_paths
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→1.88 (causas e correções)
+README.md                  histórico completo 1.0→1.89 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```

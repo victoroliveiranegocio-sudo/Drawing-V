@@ -836,7 +836,7 @@ BU=app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
 grep -q "static Staged readZip" "$BU"
 grep -q "backup-import-" "$BU"
 grep -q "staged.cleanup()" "$BU"
-grep -q "copyFile(data,f)" "$BU"
+grep -q "copyFile(data,tmp)" "$BU"
 ! grep -q "Map<String,byte\[\]>" "$BU" || { echo "backup lendo zip inteiro em memoria voltou"; exit 1; }
 VG=app/src/main/java/com/victor/drawingv/core/VirtualGrid.java
 test -f "$VG"
@@ -1216,7 +1216,7 @@ grep -q "a.dimAmount=0f" "$GP"
 grep -q "a.flags&=~WindowManager.LayoutParams.FLAG_DIM_BEHIND" "$GP"
 ! grep -q "flags|=.*FLAG_DIM_BEHIND" "$GP" || { echo "veu/dim atras da janela voltou"; exit 1; }
 grep -q "GlassPopup.POPUP_RADIUS_DP" "$PB"
-grep -q "App inteiro — feito (1.86)" PEDIDOS.md
+grep -q "App inteiro — feito (1.89)" PEDIDOS.md
 echo "verificar: OK 1.80"
 
 # 1.81 CORRECAO TOTAL das janelas (relato dele: na 1.80 nenhuma
@@ -1312,7 +1312,7 @@ if grep -rn --include='*.java' -E "0xFF2F7FC4|0xFF7FB6DE|0xFFF2F7FC|0xFF050607|0
 grep -q "Claro (rosa/azul pastel)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo claro pastel sumiu"; exit 1; }
 grep -q "Escuro (roxo profundo)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo escuro roxo sumiu"; exit 1; }
 grep -q "Temas — feito (1.83)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
-grep -q "App inteiro — feito (1.86)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86 (TOTAL)"; exit 1; }
+grep -q "App inteiro — feito (1.89)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86 (TOTAL)"; exit 1; }
 echo "verificar: OK 1.83"
 
 # 1.84 Estudando agora em Pranchetas ACIMA das miniaturas
@@ -1380,7 +1380,7 @@ grep -q "decor.getLocationOnScreen" "$PB" || { echo "reserva sem posicao real da
 if grep -rn --include='*.java' -E "new (Dialog|PopupWindow|BottomSheetDialog|DatePickerDialog|TimePickerDialog)\\(|PopupMenu|Snackbar" app/src/main/java | grep -q .; then echo "janela fora do caminho unico voltou (1.85)"; exit 1; fi
 if grep -rn --include='*.java' "\\.show()" app/src/main/java | grep -v "core/Motion.java" | grep -v "Toast" | grep -q .; then echo "janela aberta fora do Motion (1.85)"; exit 1; fi
 grep -q "era SIMULADO" README.md || { echo "README sem admitir o simulado (1.85)"; exit 1; }
-grep -q "App inteiro — feito (1.86)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
+grep -q "App inteiro — feito (1.89)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
 echo "verificar: OK 1.85"
 
 # 1.86 esporas pontudas nos cantos das janelas, TOTAL (print
@@ -1415,7 +1415,7 @@ if grep -rn --include='*.java' "setBackgroundDrawable" app/src/main/java | grep 
 if grep -rn --include='*.java' -E "new (Dialog|PopupWindow|BottomSheetDialog|DatePickerDialog|TimePickerDialog)\(|PopupMenu|Snackbar" app/src/main/java | grep -q .; then echo "janela fora do caminho unico voltou (1.86)"; exit 1; fi
 if grep -rn --include='*.java' "\.show()" app/src/main/java | grep -v "core/Motion.java" | grep -v "Toast" | grep -q .; then echo "janela aberta fora do Motion (1.86)"; exit 1; fi
 grep -q "esporas pontudas" README.md || { echo "README sem a correcao das esporas (1.86)"; exit 1; }
-grep -q "App inteiro — feito (1.86)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
+grep -q "App inteiro — feito (1.89)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
 echo "verificar: OK 1.86"
 
 # 1.87 paleta da imagem: mais 6 espacos, de 14 p/ ate 20 cores
@@ -1524,3 +1524,58 @@ grep -q "8 mesclas" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.ja
 grep -q "até 20 cartões de mistura" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "Ajuda sem ate 20 misturas"; exit 1; }
 grep -q "Cores — feito (1.88)" PEDIDOS.md || { echo "PEDIDOS sem Cores feito 1.88"; exit 1; }
 echo "verificar: OK 1.88"
+
+# 1.89 lote profissional enxuto (aprovado 2026-12-27 22:01;
+# excluidos: outro aparelho, acessibilidade, loja).
+# 1) Backup ponta a ponta: entrada unica, lixeira, marcas,
+# tempos, adblock, pdfpage, nota por caminho, reimport sem
+# duplicar, antigo pelo nome-base.
+BU=app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
+grep -q 'root.put("mediaEntries",mediaEntries)' "$BU" || { echo "1.89 backup sem mediaEntries (nome-base duplicado derruba exportacao)"; exit 1; }
+grep -q "saveByOriginalPath" "$BU" || { echo "1.89 backup sem importar pelo caminho original"; exit 1; }
+grep -q 'root.put("folderKeep",folderKeep)' "$BU" || { echo "1.89 backup sem folderKeep"; exit 1; }
+grep -q 'root.put("boardKeep",boardKeep)' "$BU" || { echo "1.89 backup sem boardKeep"; exit 1; }
+grep -q 'root.put("adblock",adblock)' "$BU" || { echo "1.89 backup sem adblock por site"; exit 1; }
+grep -q 'root.put("pdfPages",pdfPages)' "$BU" || { echo "1.89 backup sem pagina do PDF"; exit 1; }
+grep -q 'm.put("times",times)' "$BU" || { echo "1.89 backup sem tempo de estudo da prancheta"; exit 1; }
+grep -q 'm.put("orient"' "$BU" || { echo "1.89 backup sem orientacao da prancheta"; exit 1; }
+grep -q 'st.list("trash",trashM)' "$BU" || { echo "1.89 lixeira nao volta na importacao"; exit 1; }
+grep -q "imp\"+sha256(key,data)" "$BU" || { echo "1.89 reimport duplicando imagem (nome nao deterministico)"; exit 1; }
+! grep -q "imp\"+System.nanoTime()" "$BU" || { echo "1.89 nome aleatorio de midia importada voltou"; exit 1; }
+grep -q "notes.put(e.getKey().substring(5),e.getValue())" "$BU" || { echo "1.89 nota voltou a colidir por nome-base"; exit 1; }
+grep -q "K_FITTED" "$BU" || { echo "1.89 backup sem flag do gradiente"; exit 1; }
+# 2) Biblioteca grande: virtualizacao, miniatura por celula,
+# proporcao em cache persistido/pre-aquecida, dedupe O(n),
+# visualizador hi-res so atual+vizinha fora da UI.
+FS=app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java
+grep -q "VIRTUAL_MIN=60" "$FS" || { echo "1.89 grade virtual sumiu"; exit 1; }
+grep -q "new VirtualGrid" "$FS" || { echo "1.89 VirtualGrid fora da pasta aberta"; exit 1; }
+grep -q "thumbWantedFor" "$FS" || { echo "1.89 miniatura sem tamanho da celula"; exit 1; }
+! grep -q "ImageLoader.into(iv,imgs.get(i),320)" "$FS" || { echo "1.89 miniatura fixa 320 voltou"; exit 1; }
+grep -q "RATIO_CAP=4096" "$FS" || { echo "1.89 teto de proporcoes voltou a 512"; exit 1; }
+grep -q "ratio-cache.txt" "$FS" || { echo "1.89 cache persistido de proporcoes sumiu"; exit 1; }
+grep -q "prewarmRatios" "$FS" || { echo "1.89 pre-aquecimento de proporcoes sumiu"; exit 1; }
+grep -q 'path+"@"+f.lastModified()' "$FS" || { echo "1.89 proporcao sem invalidar ao girar/editar"; exit 1; }
+grep -q "seen.add(p)" app/src/main/java/com/victor/drawingv/core/PhantomItems.java || { echo "1.89 dedupe O(n^2) voltou"; exit 1; }
+grep -q "Ui.load(path,1600)" app/src/main/java/com/victor/drawingv/folders/ViewerScreen.java || { echo "1.89 visualizador sem hi-res"; exit 1; }
+grep -q "canPrefetch" app/src/main/java/com/victor/drawingv/folders/ViewerScreen.java || { echo "1.89 visualizador sem pre-carga sensata"; exit 1; }
+grep -q "MAX_POOL=64" app/src/main/java/com/victor/drawingv/core/VirtualGrid.java || { echo "1.89 reciclagem da grade sumiu"; exit 1; }
+grep -q "DISK_CAP_BYTES" app/src/main/java/com/victor/drawingv/core/ImageLoader.java || { echo "1.89 cache em disco de miniatura sumiu"; exit 1; }
+# 3) Erro em linguagem simples, sem notificacao/fundo/envio.
+CR=app/src/main/java/com/victor/drawingv/core/CrashReport.java
+grep -q "O que aconteceu, em palavras simples" "$CR" || { echo "1.89 falha sem linguagem simples"; exit 1; }
+grep -q "plainReason" "$CR" || { echo "1.89 falha sem motivo simples"; exit 1; }
+grep -q "summary(h.activity())" "$CR" || { echo "1.89 proxima abertura sem resumo simples"; exit 1; }
+grep -q "Nada é enviado" "$CR" || { echo "1.89 falha sem aviso de nao enviar sozinho"; exit 1; }
+if grep -qi "NotificationManager\|startService\|WorkManager" "$CR"; then echo "1.89 falha com notificacao/fundo voltou"; exit 1; fi
+# 4) Ajuda por pagina + Sobre com versao/mudancas.
+ES=app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java
+for pg in "Início" "Janelas flutuantes" "Pastas" "Pasta aberta" "Selecionar imagens" "Visualizador de imagem" "Pranchetas" "Prancheta aberta" "Sites salvos" "Site aberto" "Cores" "Paleta da imagem" "Livros" "Aulas" "Inspiração" "Temas" "Backup" "Perfil" "Estatísticas de estudo" "Se o app fechar sozinho" "Sobre e mudanças" "Offline"; do
+ grep -q "{\"$pg\"" "$ES" || { echo "1.89 Ajuda sem pagina $pg"; exit 1; }
+done
+grep -q "public static View about(Host h)" "$ES" || { echo "1.89 pagina Sobre sumiu"; exit 1; }
+grep -q "O que mudou, versão por versão" "$ES" || { echo "1.89 Sobre sem registro de mudancas"; exit 1; }
+grep -q 'case "Sobre":return ExtraScreens.about(this)' app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.89 rota Sobre sumiu"; exit 1; }
+grep -q "App inteiro — feito (1.89)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.89"; exit 1; }
+grep -q "Backup — feito (1.89)" PEDIDOS.md || { echo "PEDIDOS sem Backup feito 1.89"; exit 1; }
+echo "verificar: OK 1.89"

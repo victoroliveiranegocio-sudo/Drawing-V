@@ -49,8 +49,11 @@ public final class PhantomItems{
    boolean deep){
   String key="imgs:"+folder;
   List<String> raw=st.list(key),out=new ArrayList<>();
+  // 1.89: dedupe com conjunto (contains na lista era O(n^2):
+  // pasta de 1000 = ~500 mil comparacoes a cada abertura/busca)
+  Set<String> seen=new HashSet<>();
   for(String p:raw)
-   if(validImage(p,deep)&&!out.contains(p))out.add(p);
+   if(validImage(p,deep)&&seen.add(p))out.add(p);
   if(!out.equals(raw))st.list(key,out);
   return out;
  }

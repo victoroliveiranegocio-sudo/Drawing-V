@@ -17,6 +17,7 @@ public class FoldersScreen{
 
  public static View build(Host h){
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
+  prewarmRatios(h); // 1.89: proporcoes fora da UI (ver abaixo)
   LinearLayout col=Ui.col(c);col.addView(Ui.text(c,t,"Pastas",28,true));
   List<String> all=pruneEmptyFolders(st);
   List<String> folders=displayFolders(st,all);
@@ -289,9 +290,11 @@ public class FoldersScreen{
   *  Chave com mtime/tamanho: girar a imagem troca a miniatura, nao
   *  serve a antiga do cache. */
  private static ImageView thumb(Context c,String path){
+  return thumb(c,path,320);}
+ private static ImageView thumb(Context c,String path,int wanted){
   ImageView iv=new ImageView(c);
   iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-  ImageLoader.into(iv,path,320); // rede: coalesce+cache por bytes
+  ImageLoader.into(iv,path,wanted); // 1.89: tamanho da celula
   return iv;
  }
  /** Pasta renomeada com a tela aberta: a fabrica da tela guarda o nome
@@ -375,17 +378,69 @@ public class FoldersScreen{
  }
  public static int thumbScale(Store st){
   return Theme.clampScale(st.i("thumbScale",100));}
- // proporcao (altura/largura) por arquivo, so cabecalho, teto 512
+ // 1.89 biblioteca grande: proporcao (altura/largura) por
+ // arquivo, so cabecalho. Antes: teto de 512 em memoria e chave
+ // so pelo caminho — pasta de 1000 imagens relia o cabecalho+
+ // EXIF de ~metade das imagens NA THREAD PRINCIPAL a cada
+ // abertura/busca (soluco medido: 1000 aberturas de cabecalho
+ // em sequencia antes do primeiro quadro), e girar uma imagem
+ // mantinha a proporcao velha. Agora: chave caminho@mtime:
+ // tamanho (girar/editar invalida), teto 4096, cache persistido
+ // em files/ratio-cache.txt e pre-aquecimento fora da UI ao
+ // abrir Pastas — abrir a pasta grande so consulta o cache.
+ static final int RATIO_CAP=4096;
  private static final Map<String,Float> RATIOS=new LinkedHashMap<>();
+ private static boolean ratioCacheLoaded=false,ratioCacheDirty=false;
+ private static String ratioKey(String path){
+  File f=new File(path);
+  return path+"@"+f.lastModified()+":"+f.length();}
+ static synchronized void ensureRatioCache(Context c){
+  if(ratioCacheLoaded||c==null)return;ratioCacheLoaded=true;
+  try{File f=new File(c.getFilesDir(),"ratio-cache.txt");
+   if(!f.exists())return;
+   for(String line:java.nio.file.Files.readAllLines(f.toPath())){
+    int tab=line.lastIndexOf('\t');if(tab<=0)continue;
+    try{RATIOS.put(line.substring(0,tab),
+     Float.parseFloat(line.substring(tab+1)));}catch(Exception ignored){}}
+   trimRatiosLocked();}
+  catch(Exception ignored){}}
+ private static void trimRatiosLocked(){
+  while(RATIOS.size()>RATIO_CAP){
+   Iterator<String> it=RATIOS.keySet().iterator();
+   if(!it.hasNext())break;it.next();it.remove();}}
+ private static void saveRatioCacheSoon(Context c){
+  if(c==null)return;
+  final File out=new File(c.getFilesDir(),"ratio-cache.txt");
+  ActionNet.io("ratio-cache",()->{
+   List<String> lines=new ArrayList<>();
+   synchronized(FoldersScreen.class){
+    if(!ratioCacheDirty)return;ratioCacheDirty=false;
+    for(Map.Entry<String,Float> e:RATIOS.entrySet())
+     lines.add(e.getKey()+"\t"+e.getValue());}
+   try{File tmp=new File(out.getParent(),"ratio-cache.tmp");
+    java.nio.file.Files.write(tmp.toPath(),lines);
+    if(out.exists())out.delete();tmp.renameTo(out);}
+   catch(Exception ignored){}});}
+ /** Pre-aquece as proporcoes de todas as pastas fora da UI,
+  *  uma vez por abertura de Pastas (chave dedupe da rede). */
+ static void prewarmRatios(Host h){
+  if(!ActionNet.canPrefetch())return;
+  Context c=h.activity();Store st=h.store();
+  ensureRatioCache(c);
+  ActionNet.heavy("ratio-prewarm",()->{
+   for(String folder:st.list("folders"))
+    for(String path:st.list("imgs:"+folder))
+     aspectRatio(path);
+   saveRatioCacheSoon(c);});}
  static float aspectRatio(String path){
-  synchronized(RATIOS){
-   Float hit=RATIOS.get(path);if(hit!=null)return hit;}
+  String key=ratioKey(path);
+  synchronized(FoldersScreen.class){
+   Float hit=RATIOS.get(key);if(hit!=null)return hit;}
   Bitmap thumb=ImageLoader.cached(path,320);
   if(thumb!=null&&thumb.getWidth()>0){
    float r=Math.max(0.45f,Math.min(2.0f,
     thumb.getHeight()/(float)thumb.getWidth()));
-   synchronized(RATIOS){RATIOS.put(path,r);}
-   return r;}
+   putRatio(key,r);return r;}
   float r=1f;
   try{
    BitmapFactory.Options o=new BitmapFactory.Options();
@@ -401,17 +456,18 @@ public class FoldersScreen{
     r=Math.max(0.45f,Math.min(2.0f,hh/(float)w));
    }
   }catch(Throwable ignored){}
-  synchronized(RATIOS){
-   if(RATIOS.size()>512){
-    Iterator<String> it=RATIOS.keySet().iterator();
-    while(RATIOS.size()>512&&it.hasNext()){it.next();it.remove();}}
-   RATIOS.put(path,r);}
-  return r;
+  putRatio(key,r);return r;
  }
+ private static void putRatio(String key,float r){
+  synchronized(FoldersScreen.class){
+   RATIOS.put(key,r);trimRatiosLocked();ratioCacheDirty=true;}}
  private static ImageView folderThumb(Host h,String folder,
    List<String> imgs,int idx,int radiusPx){
+  return folderThumb(h,folder,imgs,idx,radiusPx,320);}
+ private static ImageView folderThumb(Host h,String folder,
+   List<String> imgs,int idx,int radiusPx,int wanted){
   Context c=h.activity();
-  ImageView iv=thumb(c,imgs.get(idx));
+  ImageView iv=thumb(c,imgs.get(idx),wanted);
   if(radiusPx>0){
    iv.setClipToOutline(true);
    final int rad=radiusPx;
@@ -433,6 +489,7 @@ public class FoldersScreen{
  private static void addThumbsVirtual(Host h,LinearLayout col,
    String folder,List<String> imgs,String layout){
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
+  ensureRatioCache(c);
   int scale=thumbScale(st);
   int usable=c.getResources().getDisplayMetrics().widthPixels-56;
   float dens=c.getResources().getDisplayMetrics().density;
@@ -466,6 +523,11 @@ public class FoldersScreen{
   }
   final int totalH=Math.max(0,total);
   final boolean lista="lista".equals(layout);
+  // 1.89: miniatura dimensionada a celula (antes 320 fixo:
+  // Pinterest esticava 320 numa coluna de ~506px e lista/grade4
+  // decodificava maior que a celula). Teto do aparelho segue
+  // no ImageLoader (thumbCap 384 no POCO).
+  final int thumbWanted=thumbWantedFor(layout,usable,scale);
   final int rad="grade2".equals(layout)||"grade3".equals(layout)
    ||"grade4".equals(layout)?0:radius;
   VirtualGrid grid=new VirtualGrid(c,new VirtualGrid.Adapter(){
@@ -506,7 +568,7 @@ public class FoldersScreen{
      :(ImageView)v;
     if(lista)((TextView)((LinearLayout)v).getChildAt(1))
      .setText(ImageActions.baseName(imgs.get(i)));
-    ImageLoader.into(iv,imgs.get(i),320);
+    ImageLoader.into(iv,imgs.get(i),thumbWanted);
     ImageActions.attach(h,iv,imgs.get(i),"imgs:"+folder);
     final int idx=i;
     iv.setOnClickListener(x->h.show(
@@ -523,10 +585,25 @@ public class FoldersScreen{
  // que esta na tela + folga, recicladas ao rolar. Abaixo, o
  // caminho de sempre, identico.
  static final int VIRTUAL_MIN=60;
+ /** Lado maior pedido p/ miniatura de cada organizacao,
+  *  dimensionado a celula real na tela de 1080 do POCO:
+  *  Pinterest coluna ~506 -> 384 (teto), grade2 ~502 -> 384,
+  *  grade3 ~321 -> 340, grade4 ~235 -> 256, lista 170 -> 192,
+  *  panoramica faixa larga -> 384. Um valor por grade (cache
+  *  coerente), nunca o original. */
+ static int thumbWantedFor(String layout,int usable,int scale){
+  switch(layout){
+   case "lista":return Math.max(128,Math.min(256,
+    Math.round(170*scale/100f)+32));
+   case "grade4":return 256;
+   case "grade3":return 340;
+   default:return 384;}}
  public static void addThumbs(Host h,LinearLayout col,String folder,List<String> imgs){
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
   String layout=thumbLayout(st);
-  if(imgs.size()>VIRTUAL_MIN){addThumbsVirtual(h,col,folder,imgs,layout);return;}
+  ensureRatioCache(c);
+  if(imgs.size()>VIRTUAL_MIN){addThumbsVirtual(h,col,folder,imgs,layout);
+   saveRatioCacheSoon(c);return;}
   int scale=thumbScale(st);
   int usable=c.getResources().getDisplayMetrics().widthPixels-56;
   float dens=c.getResources().getDisplayMetrics().density;
@@ -544,7 +621,8 @@ public class FoldersScreen{
     row.addView(cols[k],lp);}
    for(int i=0;i<imgs.size();i++){
     int hh=Math.max(80,(int)(colW*aspectRatio(imgs.get(i))*scale/100f));
-    ImageView iv=folderThumb(h,folder,imgs,i,radius);
+    ImageView iv=folderThumb(h,folder,imgs,i,radius,
+     thumbWantedFor(layout,usable,scale));
     LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,hh);
     lp.setMargins(0,0,0,12);
     int target=heights[0]<=heights[1]?0:1;
@@ -561,7 +639,8 @@ public class FoldersScreen{
     row.setOrientation(LinearLayout.HORIZONTAL);
     row.setGravity(Gravity.CENTER_VERTICAL);
     row.setPadding(0,8,0,8);
-    row.addView(folderThumb(h,folder,imgs,i,radius),
+    row.addView(folderThumb(h,folder,imgs,i,radius,
+     thumbWantedFor(layout,usable,scale)),
      new LinearLayout.LayoutParams(s,s));
     TextView name=Ui.text(c,t,ImageActions.baseName(imgs.get(i)),15,false);
     name.setSingleLine(true);name.setEllipsize(TextUtils.TruncateAt.END);
@@ -574,7 +653,8 @@ public class FoldersScreen{
   if("panoramica".equals(layout)){
    int hh=Math.max(90,(int)(usable*CoverMosaic.PANORAMA_RATIO*scale/100f));
    for(int i=0;i<imgs.size();i++){
-    ImageView iv=folderThumb(h,folder,imgs,i,radius);
+    ImageView iv=folderThumb(h,folder,imgs,i,radius,
+     thumbWantedFor(layout,usable,scale));
     LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,hh);
     lp.setMargins(0,0,0,12);
     col.addView(iv,lp);
@@ -586,7 +666,8 @@ public class FoldersScreen{
   int hh=Math.max(70,cell*scale/100);
   List<View> cells=new ArrayList<>();
   for(int i=0;i<imgs.size();i++){
-   ImageView iv=folderThumb(h,folder,imgs,i,0);
+   ImageView iv=folderThumb(h,folder,imgs,i,0,
+   thumbWantedFor(layout,usable,scale));
    iv.setLayoutParams(new LinearLayout.LayoutParams(-1,hh));
    cells.add(iv);}
   Ui.grid(c,col,cells,colsN);

@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-27, base 1.88/89.
+Ultima sincronizacao: 2026-12-27, base 1.89/90.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -42,7 +42,7 @@ Ultima sincronizacao: 2026-12-27, base 1.88/89.
 
 ## Paginas
 
-### App inteiro — feito (1.86)
+### App inteiro — feito (1.89)
 Vale para todas as paginas: navegacao e retorno, botao + flutuante,
 fade entre telas, tela toda no POCO M6 Pro, segurar imagem abre opcoes.
 Pedido executado na 1.70: animacoes sincronizadas sem atrasos/falhas,
@@ -104,6 +104,23 @@ desfoque real, regulador 0-100% padrao 70%, atras nitido,
 rolagem interna, funcoes/ferramentas, fluidez,
 dados/backup. Trava reprova camada quadrada fora do
 outline e janela fora do caminho unico.
+Lote profissional enxuto executado na 1.89 (aprovado
+2026-12-27 22:01, WhatsApp; excluidos por ele: aparelho
+diferente do POCO, acessibilidade, loja): backup testado
+ponta a ponta com dados completos em copia limpa (69
+conferencias item a item) e divergencias corrigidas
+(nome-base duplicado derrubava a exportacao total,
+lixeira nao voltava, pasta/prancheta vazia intencional
+sumia, tempo de estudo/orientacao/selecao da prancheta,
+adblock por site, pagina do PDF e outras chaves fora;
+reimportar duplicava imagens); biblioteca grande medida
+com 1000 imagens (grade virtual 14-21 vistas, miniatura
+dimensionada a celula, proporcoes em cache persistido
+com pre-aquecimento fora da UI, dedupe O(n)); erro em
+linguagem simples na proxima abertura com enviar/copiar,
+sem notificacao/fundo/envio automatico; Ajuda cobrindo
+cada pagina atual e pagina Sobre com versao e registro
+de mudancas por versao. Backup antigo restaura.
 
 ### Inicio — feito (1.82)
 Tela inicial: capa, foto de perfil, nome e foco, atalhos para as paginas.
@@ -243,9 +260,13 @@ como fundo predominante de cada tema; foto de fundo propria
 continua predominando e mandando no grading como antes, sem
 se perder ao trocar de tema.
 
-### Backup — pendente
+### Backup — feito (1.89)
 Exportar total/parcial, importar backup do DRAWING V e do VICTOR CRIA,
 enviar para o Drive, importar pasta.
+Pedido executado na 1.89 (lote profissional): backup total
+testado ponta a ponta em copia limpa, item a item, com as
+divergencias corrigidas (ver App inteiro). Backup antigo
+continua restaurando e importar de novo nao duplica.
 Pedido: (vazio)
 
 ### Perfil — feito (1.84)

@@ -204,6 +204,7 @@ public class MainActivity extends Activity implements Host{
    case "Aulas":return ExtraScreens.lessons(this);
    case "Inspiração":return ExtraScreens.inspiration(this);
    case "Ajuda":return ExtraScreens.help(this);
+   case "Sobre":return ExtraScreens.about(this); // 1.89
    case "Início":return HomeScreen.build(this);
    default:return null;} // nome desconhecido nunca vira inicial
  }

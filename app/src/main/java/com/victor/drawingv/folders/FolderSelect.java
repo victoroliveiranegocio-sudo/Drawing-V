@@ -32,7 +32,7 @@ public class FolderSelect{
     if(shown>=60)break;shown++;
     ImageView thumb=new ImageView(c);
     thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
-    ImageLoader.into(thumb,path,220);
+    ImageLoader.into(thumb,path,160); // 1.89: celula da faixa 132px
     LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(132,132);
     lp.setMargins(6,6,6,6);stripRow.addView(thumb,lp);}
    if(sel.size()>shown)
@@ -71,7 +71,7 @@ public class FolderSelect{
      String path=imgs.get(i);
      ImageView iv=(ImageView)((FrameLayout)v).getChildAt(0);
      TextView mark=(TextView)((FrameLayout)v).getChildAt(1);
-     ImageLoader.into(iv,path,360);
+     ImageLoader.into(iv,path,340); // 1.89: celula ~321px
      boolean on=sel.contains(path);
      mark.setVisibility(on?View.VISIBLE:View.GONE);
      iv.setAlpha(on?0.75f:1f);
@@ -90,7 +90,7 @@ public class FolderSelect{
    TextView mark=Ui.text(c,t,"✓",22,true);
    mark.setTextColor(0xFFFFFFFF);mark.setShadowLayer(14f,0f,4f,Ui.TEXT_SHADOW_ALPHA<<24); /* sombra difusa 50% */mark.setVisibility(View.GONE);
    box.addView(mark,new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.END));
-   ImageLoader.into(iv,path,360);
+   ImageLoader.into(iv,path,340); // 1.89: celula ~321px
    box.setOnClickListener(v->{
     if(sel.contains(path)){sel.remove(path);mark.setVisibility(View.GONE);iv.setAlpha(1f);}
     else{sel.add(path);mark.setVisibility(View.VISIBLE);iv.setAlpha(0.75f);}

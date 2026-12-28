@@ -9,8 +9,13 @@ public class BackupUtil{
   ZipOutputStream z=new ZipOutputStream(os);
   JSONObject root=new JSONObject();
   root.put("app","DRAWING V");root.put("total",total);
-  for(String k:new String[]{"name","focus","goal","font","booksTree","paletteImage","paletteSavedSig"})
+  for(String k:new String[]{"name","focus","goal","font","booksTree","paletteImage","paletteSavedSig","themePaletteExtractedSig","homeLowerAiPrompt"})
    root.put(k,st.s(k,""));
+  root.put("booksDesc",st.b("booksDesc",false)); // 1.89
+  // 1.89: flag da migracao do gradiente; sem ela restaurar
+  // zerava base/laterais ajustados (fromStore remigraria).
+  root.put(com.victor.drawingv.home.LowerGradientConfig.K_FITTED,
+   st.i(com.victor.drawingv.home.LowerGradientConfig.K_FITTED,0));
   root.put("dark",st.b("dark",false));root.put("a11y",st.b("a11y",false));
   root.put("accent",st.i("accent",0));root.put("accent2",st.i("accent2",0));
   root.put("bgsharp",st.i("bgsharp",st.i("bgop",55)));
@@ -21,7 +26,9 @@ public class BackupUtil{
   root.put("trash",new JSONArray(total?st.list("trash"):new ArrayList<>()));
   JSONObject mediaMap=new JSONObject();
   for(String k:new String[]{"cover","profile","bgphoto","paletteImage","homeLower"}){
-   String path=st.s(k,"");if(!path.isEmpty())mediaMap.put(k,new File(path).getName());}
+   // 1.89: caminho original (antes nome-base, que colidia com
+   // imagem homonima de pasta e restaurava o arquivo errado).
+   String path=st.s(k,"");if(!path.isEmpty())mediaMap.put(k,path);}
   root.put("mediaMap",mediaMap);root.put("homeLowerSource",st.s("homeLowerSource",""));
   // 1.51: gradiente da inferior (formato/intensidade/quatro lados)
   com.victor.drawingv.home.LowerGradientConfig lgc=
@@ -65,6 +72,26 @@ public class BackupUtil{
     &&Boolean.TRUE.equals(e.getValue()))
     fontSites.put(e.getKey().substring(9));
   root.put("fontSites",fontSites);
+  // 1.89: pasta/prancheta vazia criada de proposito (marca
+  // folderKeep/boardKeep) — sem a marca a limpeza da importacao
+  // apagava a vazia restaurada.
+  JSONArray folderKeep=new JSONArray(),boardKeep=new JSONArray();
+  for(String f:st.list("folders"))
+   if(st.b("folderKeep:"+f,false))folderKeep.put(f);
+  for(String b:st.list("boards"))
+   if(st.b("boardKeep:"+b,false))boardKeep.put(b);
+  root.put("folderKeep",folderKeep);root.put("boardKeep",boardKeep);
+  // 1.89: bloqueio de anuncios por site e pagina onde parou
+  // em cada livro (chaves dinamicas, como siteNames).
+  JSONObject adblock=new JSONObject(),pdfPages=new JSONObject();
+  for(Map.Entry<String,?> e:st.p.getAll().entrySet()){
+   if(e.getKey().startsWith("adblock:")
+    &&e.getValue() instanceof Boolean)
+    adblock.put(e.getKey().substring(8),e.getValue());
+   if(e.getKey().startsWith("pdfpage:")
+    &&e.getValue() instanceof Integer)
+    pdfPages.put(e.getKey().substring(8),e.getValue());}
+  root.put("adblock",adblock);root.put("pdfPages",pdfPages);
   JSONObject imgs=new JSONObject();
   if(total){for(String f:st.list("folders"))imgs.put(f,new JSONArray(st.list("imgs:"+f)));
    for(String b:st.list("boards"))imgs.put("board:"+b,new JSONArray(st.list("board:"+b)));}
@@ -77,16 +104,28 @@ public class BackupUtil{
    m.put("pos",pos);m.put("cam",st.s("boardcam:"+b,""));
    m.put("conn",new JSONArray(st.list("boardconn:"+b)));
    m.put("ids",new JSONArray(st.list("boardids:"+b)));
+   // 1.89: orientacao, selecionada e tempo de estudo da
+   // prancheta (total + por dia) tambem sao dados dela.
+   m.put("orient",st.i("boardorient:"+b,0));
+   m.put("sel",st.s("boardsel:"+b,""));
+   JSONObject times=new JSONObject();
+   for(Map.Entry<String,?> e:st.p.getAll().entrySet()){
+    String k=e.getKey(),pre="boardtime:"+b;
+    if((k.equals(pre)||k.startsWith(pre+":"))
+     &&e.getValue() instanceof Integer)
+     times.put(k.substring(pre.length()),e.getValue());}
+   m.put("times",times);
    boardMeta.put(b,m);}
   root.put("boardMeta",boardMeta);
   JSONObject notes=new JSONObject(); // notas das imagens (prancheta)
   for(Map.Entry<String,?> e:st.p.getAll().entrySet()){
    if(e.getKey().startsWith("note:")&&e.getValue() instanceof String
     &&!((String)e.getValue()).isEmpty())
-    notes.put(new File(e.getKey().substring(5)).getName(),e.getValue());}
+    // 1.89: chave e o caminho inteiro; por nome-base, nota de
+    // duas imagens homonimas colidia e uma sobrescrevia a outra.
+    notes.put(e.getKey().substring(5),e.getValue());}
   root.put("notes",notes);
-  z.putNextEntry(new ZipEntry("drawing-v.json"));
-  z.write(root.toString().getBytes("UTF-8"));z.closeEntry();
+  List<String[]> toWrite=new ArrayList<>();
   if(total){Set<String> done=new HashSet<>();
    List<String> all=new ArrayList<>();
    for(String f:st.list("folders"))all.addAll(st.list("imgs:"+f));
@@ -94,8 +133,36 @@ public class BackupUtil{
    for(String[] fe:com.victor.drawingv.themes.Fonts.installed(st))
     all.add(new File(st.dir("fonts"),fe[1]).getAbsolutePath());
    all.add(st.s("cover",""));all.add(st.s("profile",""));all.add(st.s("bgphoto",""));all.add(st.s("paletteImage",""));all.add(st.s("homeLower",""));
-   for(String p:all){if(p==null||p.isEmpty()||!done.add(p))continue;File f=new File(p);
-    if(!f.exists())continue;z.putNextEntry(new ZipEntry("media/"+f.getName()));
+   // 1.89: arquivo da lixeira e imagem com nota tambem viajam
+   // (antes a lixeira era exportada sem o arquivo e nem era
+   // importada: restaurar perdia a lixeira inteira).
+   for(String line:st.list("trash")){
+    String[] a=line.split("\t",-1);if(a.length>0)all.add(a[0]);}
+   for(Map.Entry<String,?> e:st.p.getAll().entrySet())
+    if(e.getKey().startsWith("note:")
+     &&e.getValue() instanceof String
+     &&!((String)e.getValue()).isEmpty())
+     all.add(e.getKey().substring(5));
+   // 1.89: entrada unica por arquivo. Duas imagens com o mesmo
+   // nome-base (foto.jpg em pastas diferentes) derrubavam a
+   // exportacao inteira com ZipException duplicate entry.
+   // mediaEntries mapeia caminho original -> entrada no zip;
+   // backup antigo nao tem o mapa e importa pelo nome-base.
+   JSONObject mediaEntries=new JSONObject();
+   Set<String> usedNames=new HashSet<>();int dup=0;
+   for(String p:all){if(p==null||p.isEmpty()||!done.add(p))continue;
+    File f=new File(p);if(!f.exists())continue;
+    String name=f.getName();
+    if(!usedNames.add(name)){dup++;name=dup+"-"+name;usedNames.add(name);}
+    mediaEntries.put(p,"media/"+name);
+    toWrite.add(new String[]{p,"media/"+name});}
+   root.put("mediaEntries",mediaEntries);}
+  // Indice depois do mapa de midia, antes dos arquivos.
+  z.putNextEntry(new ZipEntry("drawing-v.json"));
+  z.write(root.toString().getBytes("UTF-8"));z.closeEntry();
+  if(total){
+   for(String[] tw:toWrite){File f=new File(tw[0]);
+    z.putNextEntry(new ZipEntry(tw[1]));
     FileInputStream in=new FileInputStream(f);byte[]buf=new byte[8192];int n;
     while((n=in.read(buf))>0)z.write(buf,0,n);in.close();z.closeEntry();}}
   z.close();if(os!=null)os.close();
@@ -177,6 +244,15 @@ public class BackupUtil{
   String base=new File(name==null?"":name).getName();
   return base.replaceAll("[^A-Za-z0-9._-]","_");}
  static final Map<String,String> mediaCache=new HashMap<>();
+ // 1.89: mapa caminho original -> entrada no zip (backup novo);
+ // backup antigo nao tem e cai no nome-base de sempre.
+ static JSONObject currentMediaEntries=null;
+ static String saveByOriginalPath(Host h,Map<String,File> map,String path){
+  if(path==null||path.isEmpty())return null;
+  if(currentMediaEntries!=null&&currentMediaEntries.has(path)){
+   String saved=saveMedia(h,map,currentMediaEntries.optString(path));
+   if(saved!=null)return saved;}
+  return saveMedia(h,map,"media/"+new File(path).getName());}
  static String saveMedia(Host h,Map<String,File> map,String entry){
   if(entry==null||entry.isEmpty())return null;
   String key=null;File data=map.get(entry);
@@ -187,11 +263,32 @@ public class BackupUtil{
   if(data==null||!data.exists())return null;
   String cached=mediaCache.get(key);
   if(cached!=null&&new File(cached).exists())return cached;
-  try{File f=new File(h.store().dir("images"),"imp"+System.nanoTime()+".img");
-   copyFile(data,f); // fluxo arquivo->arquivo, sem byte[] da midia
+  try{
+   // 1.89: nome deterministico (entrada+conteudo). Antes era
+   // imp<nanoTime>: importar o mesmo backup de novo duplicava
+   // todas as imagens com caminho novo. Mesmo arquivo do mesmo
+   // backup volta p/ o mesmo caminho e a mescla nao duplica;
+   // entradas diferentes com conteudo igual ficam separadas.
+   String name="imp"+sha256(key,data)+".img";
+   File f=new File(h.store().dir("images"),name);
+   if(!f.exists()||f.length()!=data.length()){
+    File tmp=new File(h.store().dir("images"),name+".tmp");
+    copyFile(data,tmp); // fluxo arquivo->arquivo, sem byte[] da midia
+    if(f.exists())f.delete();
+    if(!tmp.renameTo(f)){tmp.delete();return null;}}
    mediaCache.put(key,f.getAbsolutePath());return f.getAbsolutePath();}
   catch(Exception e){return null;}
  }
+ static String sha256(String seed,File data)throws Exception{
+  java.security.MessageDigest md=
+   java.security.MessageDigest.getInstance("SHA-256");
+  md.update(seed.getBytes("UTF-8"));md.update((byte)0);
+  try(FileInputStream in=new FileInputStream(data)){
+   byte[]buf=new byte[32768];int n;
+   while((n=in.read(buf))>0)md.update(buf,0,n);}
+  StringBuilder b=new StringBuilder();
+  for(byte x:md.digest())b.append(String.format("%02x",x));
+  return b.substring(0,32);}
  /** Acha a mídia de um imageId do VICTOR CRIA mesmo fora das pastas:
   *  procura images/<id>.* ou qualquer entrada com esse nome-base. */
  static String saveByImageId(Host h,Map<String,File> map,String imageId){
@@ -213,8 +310,18 @@ public class BackupUtil{
   byte[] j=readJson(map.get("drawing-v.json"));
   if(j==null)throw new IOException("Não é backup DRAWING V");
   JSONObject r=new JSONObject(new String(j,"UTF-8"));Store st=h.store();
+  currentMediaEntries=r.optJSONObject("mediaEntries");
   st.putS("name",r.optString("name",st.s("name","Victor Oliveira")));
   st.putS("focus",r.optString("focus",""));st.putS("goal",r.optString("goal",""));
+  // 1.89: assinaturas/prompt/ordenacao que ja eram exportados
+  // (ou nem isso) e nao voltavam na restauracao.
+  for(String k:new String[]{"paletteSavedSig",
+    "themePaletteExtractedSig","homeLowerAiPrompt"})
+   if(!r.optString(k).isEmpty())st.putS(k,r.optString(k));
+  if(r.has("booksDesc"))st.putB("booksDesc",r.optBoolean("booksDesc"));
+  if(r.has(com.victor.drawingv.home.LowerGradientConfig.K_FITTED))
+   st.putI(com.victor.drawingv.home.LowerGradientConfig.K_FITTED,
+    r.optInt(com.victor.drawingv.home.LowerGradientConfig.K_FITTED));
   if(r.has("dark"))st.putB("dark",r.optBoolean("dark"));
   if(r.has("a11y"))st.putB("a11y",r.optBoolean("a11y"));
   if(r.optInt("accent",0)!=0)st.putI("accent",r.optInt("accent"));
@@ -242,7 +349,10 @@ public class BackupUtil{
   JSONObject mm=r.optJSONObject("mediaMap");
   if(mm!=null)for(String k:new String[]{"cover","profile","bgphoto","paletteImage","homeLower"}){
     if(!mm.has(k))continue;
-    String saved=saveMedia(h,map,"media/"+safeBase(mm.optString(k)));
+    String mv=mm.optString(k);
+    String saved=mv.contains("/")
+     ?saveByOriginalPath(h,map,mv)
+     :saveMedia(h,map,"media/"+safeBase(mv));
     if(saved!=null)st.putS(k,saved);}
   if(mm!=null&&mm.has("homeLower")&&!r.optString("homeLowerSource").isEmpty())st.putS("homeLowerSource",r.optString("homeLowerSource"));
   // 1.51: gradiente da inferior volta com clamp (backup velho sem
@@ -266,6 +376,19 @@ public class BackupUtil{
    while(si.hasNext()){String k=si.next();st.putS("sitename:"+k,sn.optString(k));}}
   for(String u:toList(r.optJSONArray("fontSites")))
    st.putB("fontsite:"+u,true);
+  // 1.89: marcas de vazia intencional + adblock/pdfpage.
+  for(String f:toList(r.optJSONArray("folderKeep")))
+   st.putB("folderKeep:"+f,true);
+  for(String b:toList(r.optJSONArray("boardKeep")))
+   st.putB("boardKeep:"+b,true);
+  JSONObject adb=r.optJSONObject("adblock");
+  if(adb!=null){Iterator<String> ai=adb.keys();
+   while(ai.hasNext()){String k=ai.next();
+    st.putB("adblock:"+k,adb.optBoolean(k,true));}}
+  JSONObject pdfp=r.optJSONObject("pdfPages");
+  if(pdfp!=null){Iterator<String> pi=pdfp.keys();
+   while(pi.hasNext()){String k=pi.next();
+    st.putI("pdfpage:"+k,Math.max(0,pdfp.optInt(k)));}}
   if(r.has("breakMins"))st.putI("breakMins",r.optInt("breakMins"));
   if(r.has("colorHue"))st.putI("colorHue",r.optInt("colorHue"));
   if(!r.optString("colorMode").isEmpty())st.putS("colorMode",r.optString("colorMode"));
@@ -287,7 +410,14 @@ public class BackupUtil{
   List<String> fontsM=new ArrayList<>(st.list("fonts"));
   for(String fe:toList(r.optJSONArray("fonts"))){int i=fe.lastIndexOf('|');if(i<=0)continue;
    String fname=safeBase(fe.substring(i+1));
-   File fd=map.get("media/"+fname);
+   // 1.89: entrada certa mesmo se imagem homonima colidiu
+   File fd=null;
+   if(currentMediaEntries!=null){
+    Iterator<String> mi=currentMediaEntries.keys();
+    while(mi.hasNext()){String orig=mi.next();
+     if(orig.endsWith("/fonts/"+fname)){
+      fd=map.get(currentMediaEntries.optString(orig));break;}}}
+   if(fd==null)fd=map.get("media/"+fname);
    File ff=new File(st.dir("fonts"),fname);
    if(fd==null&&!ff.exists())continue; // parcial sem arquivo e sem fonte local
    if(fd!=null&&!ff.exists()){try{copyFile(fd,ff);}catch(Exception ignored){}}
@@ -301,7 +431,7 @@ public class BackupUtil{
    while(it.hasNext()){String k=it.next();
     String key=k.startsWith("board:")?k:"imgs:"+k;
     List<String> out=new ArrayList<>(st.list(key));
-    for(String p:toList(imgs.optJSONArray(k))){String s=saveMedia(h,map,"media/"+new File(p).getName());
+    for(String p:toList(imgs.optJSONArray(k))){String s=saveByOriginalPath(h,map,p);
      if(s!=null&&!out.contains(s)){out.add(s);n++;}}
     st.list(key,out);}}
   JSONObject bm=r.optJSONObject("boardMeta");
@@ -315,13 +445,45 @@ public class BackupUtil{
      if(!pos.optString(i).isEmpty())st.putS("boardpos:"+b+":"+i,pos.optString(i));
     if(!m.optString("cam").isEmpty())st.putS("boardcam:"+b,m.optString("cam"));
     st.list("boardconn:"+b,toList(m.optJSONArray("conn")));
-    st.list("boardids:"+b,toList(m.optJSONArray("ids")));}}
+    st.list("boardids:"+b,toList(m.optJSONArray("ids")));
+    // 1.89: orientacao/selecionada/tempo de estudo.
+    if(m.has("orient"))st.putI("boardorient:"+b,
+     Math.max(0,Math.min(3,m.optInt("orient"))));
+    String sel=m.optString("sel","");
+    if(!sel.isEmpty()){String saved=saveByOriginalPath(h,map,sel);
+     if(saved!=null)st.putS("boardsel:"+b,saved);}
+    JSONObject times=m.optJSONObject("times");
+    if(times!=null){Iterator<String> ti=times.keys();
+     while(ti.hasNext()){String suf=ti.next();
+      String key="boardtime:"+b+suf;
+      // mescla sem regredir: fica o maior tempo conhecido
+      st.putI(key,Math.max(st.i(key,0),
+       Math.max(0,times.optInt(suf))));}}}}
   JSONObject notes=r.optJSONObject("notes");
   if(notes!=null){Iterator<String> ni=notes.keys();
    while(ni.hasNext()){String fname=ni.next();
-    String saved=saveMedia(h,map,"media/"+fname);
+    // 1.89: chave nova e caminho inteiro; antiga, nome-base.
+    String saved=fname.contains("/")
+     ?saveByOriginalPath(h,map,fname)
+     :saveMedia(h,map,"media/"+fname);
     if(saved!=null&&st.s("note:"+saved,"").isEmpty())
      st.putS("note:"+saved,notes.optString(fname));}}
+  // 1.89: lixeira volta (arquivo + quando + origem), mesclando
+  // sem duplicar. Backup parcial/antigo sem arquivo: linha sem
+  // midia nao entra (nada de entrada fantasma).
+  List<String> trashM=new ArrayList<>(st.list("trash"));
+  for(String line:toList(r.optJSONArray("trash"))){
+   String[] a=line.split("\t",-1);if(a.length==0)continue;
+   String saved=saveByOriginalPath(h,map,a[0]);
+   if(saved==null)continue;
+   String merged=saved+"\t"+(a.length>1?a[1]:"")
+    +"\t"+(a.length>2?a[2]:"");
+   boolean dup=false;
+   for(String x:trashM){String[] xa=x.split("\t",-1);
+    if(xa.length>0&&xa[0].equals(saved))dup=true;}
+   if(!dup)trashM.add(merged);}
+  st.list("trash",trashM);
+  currentMediaEntries=null;
   PhantomItems.cleanAll(st,true);
   return st.list("folders").size()+" pastas, "+n+" imagens importadas";
  }
