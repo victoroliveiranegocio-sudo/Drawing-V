@@ -62,6 +62,12 @@ public class MainActivity extends Activity implements Host{
   // geracao sobe igual, entao Paletas/Mesclar retidas voltam novas.
   if(title.equals("Cores"))
    return ActionNet.T_THEME.equals(topic)||ActionNet.T_DATA.equals(topic);
+  // 1.88: pagina da paleta da imagem igual a Cores: tocar numa cor
+  // grava colorHue (T_COLORS) e nao pode reconstruir a pagina
+  // debaixo do dedo; extracao nova reconstrói explicita no
+  // retorno do seletor / abre pagina nova pelo segurar imagem.
+  if(title.equals(ImagePaletteScreen.TITLE))
+   return ActionNet.T_THEME.equals(topic)||ActionNet.T_DATA.equals(topic);
   if(title.startsWith("Paletas")||title.startsWith("Mesclar")
    ||title.equals("Meu material"))
    return ActionNet.T_COLORS.equals(topic)||ActionNet.T_THEME.equals(topic)
@@ -468,6 +474,39 @@ public class MainActivity extends Activity implements Host{
    if(multiple)f.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);
    startActivityForResult(Intent.createChooser(f,"Galeria"),code);}
   Motion.activityFade(this);}
+ /** 1.88: segurar numa imagem (pasta/prancheta/visualizador/capa/
+  *  perfil/paleta, menu unico core/ImageActions) -> "Gerar paleta
+  *  da imagem": coleta ate 20 cores do arquivo como ele esta, sem
+  *  alterar imagem nem pasta, e abre a pagina nova da paleta com
+  *  cores+misturas dela sobre a pagina atual (voltar retorna onde
+  *  estava). paletteImage ganha copia propria como no seletor da
+  *  galeria, p/ salvar a paleta nao depender do arquivo da pasta. */
+ public void openImagePalette(String path){
+  if(path==null||path.isEmpty())return;
+  ActionNet.io("palette:fromImage",()->{
+   java.util.List<Integer> pal=PaletteExtractor.extractFile(path);
+   if(pal.isEmpty()){
+    toast("Não consegui ler as cores dessa imagem");return;}
+   java.util.List<String> hexes=new ArrayList<>();
+   for(int col:pal)hexes.add(PaletteExtractor.hex(col));
+   store.list("palette",hexes);
+   String p=copyFileToImages(path);
+   store.putS("paletteImage",p!=null?p:path);
+   toast("Paleta gerada: "+hexes.size()+" cores");
+   ActionNet.ui(this,()->ImagePaletteScreen.open(this));});
+ }
+ String copyFileToImages(String path){
+  java.io.File src=new java.io.File(path);
+  java.io.File dst=new java.io.File(store.dir("images"),
+   "palette"+System.nanoTime()+".img");
+  try(java.io.InputStream in=new java.io.FileInputStream(src);
+      java.io.FileOutputStream out=new java.io.FileOutputStream(dst)){
+   byte[]buf=new byte[32768];int n;long total=0;
+   while((n=in.read(buf))>0){total+=n;
+    if(total>100L*1024*1024){out.close();dst.delete();return null;}
+    out.write(buf,0,n);}
+   return total>0?dst.getAbsolutePath():null;
+  }catch(Exception e){dst.delete();return null;}}
  public void pickImage(int code){pickGallery(code,"image/*",false);}
  public void pickImages(int code){pickGallery(code,"image/*",true);}
  // So PDF usa gestor de ficheiros: tenta ZArchiver e a pasta escolhida vira raiz padrao.
@@ -562,8 +601,14 @@ public class MainActivity extends Activity implements Host{
      store.list("palette",hexes);
      String p=Ui.copyUri(this,u,store.dir("images"),"palette");
      if(p!=null)store.putS("paletteImage",p);
-     toast("Paleta extraida: "+hexes.size()+" cores");}
-    if(nav.top()!=null&&nav.top().key.equals("Cores"))rebuild();else go("Cores");}
+     toast("Paleta extraída: "+hexes.size()+" cores");}
+    // 1.88: destino e a pagina nova da paleta, nao mais a pagina
+    // Cores espremida; ja nela, reconstrói no lugar (rolagem
+    // preservada), fora dela empilha a pagina nova sobre onde
+    // estava (voltar retorna onde estava).
+    if(nav.top()!=null&&nav.top().key.equals(ImagePaletteScreen.TITLE))
+     rebuild();
+    else ActionNet.ui(this,()->ImagePaletteScreen.open(this));}
    else if(code==41||code==42){
     List<Uri> uris=new ArrayList<>();
     if(data.getClipData()!=null)for(int i=0;i<data.getClipData().getItemCount();i++)

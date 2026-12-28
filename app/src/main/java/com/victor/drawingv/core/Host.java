@@ -5,6 +5,7 @@ import android.view.View;
 public interface Host{
  Store store(); Theme theme(); void show(View v,String title);
  void show(View v,String title,java.util.function.Supplier<View> factory); void go(String name); void back(); void rebuild();
+ void openImagePalette(String path);
  void pickImage(int code); void pickImages(int code); void pickTree(int code); void pickFolderTree(int code,String initial); void pickFile(int code,String mime); void pickFiles(int code,String mime);
  void createDoc(int code,String name); void toast(String s); void previewBackground(int sharpness);
  void setPlus(String label,Runnable r); void setPlusOptions(PlusOption... options);

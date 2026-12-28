@@ -27,7 +27,7 @@ precisam bater com ela (a trava confere).
 | `folders/` | Pastas, pasta aberta, visualizador, mosaicos de capa e conexões. |
 | `board/` | Pranchetas: Estudando agora acima das miniaturas (`StudyingNow`, até 6, cor da prioridade, setas; saiu do Perfil na 1.84), canvas (`BoardView`, gestos e hi-res), tela e importação. |
 | `sites/` | Navegador interno (`SitesScreen`), coletor de imagens, seletor de imagens e adblock por site. |
-| `colors/` | Roda de cores/harmonias, mesclas, paletas, material e extração de paleta da imagem (até 20 cores únicas, 1.87: `PaletteExtractor.MAX_COLORS=20`, frequência + distância 42/24, primeiras cores estáveis, imagem pobre devolve menos). |
+| `colors/` | Roda de cores/harmonias e mesclas (1.88: 8 opções nas harmonias de 3/4 cores, 7 proporções na Complementar), paletas, material e página própria de coleta a partir de foto (`ImagePaletteScreen`, 1.88: foto grande p/ analisar, até 20 cores únicas — `PaletteExtractor.MAX_COLORS=20`, frequência + distância 42/24 — e até 20 cartões de mistura sem duplicar; entrada de Cores e segurar imagem → "Gerar paleta da imagem" pelo menu único `core/ImageActions`/`Host.openImagePalette`, TOTAL onde o gesto aparece; salvar em Paletas do usuário é o `PaletteSaver` de sempre, intacto). |
 | `books/` | Livros (PDF): lista, capas (`PdfCoverCache`), abertura no leitor e leitor interno. |
 | `themes/` | Loja de Temas por página (`ThemeSections`): fontes, velocidades, cores de botões, foto de perfil, imagem inferior, blur das janelas (`PopupBlurSettings`) etc. |
 | `profile/` | Perfil (capa estendida até ~62%, fim de Tempo de estudo, alfa 0 no limite), estatísticas e aviso de pausa. |

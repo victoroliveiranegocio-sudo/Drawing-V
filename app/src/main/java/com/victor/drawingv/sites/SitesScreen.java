@@ -1459,6 +1459,7 @@ public class SitesScreen{
    public void go(String name){h.go(name);}
    public void back(){h.back();}
    public void rebuild(){h.rebuild();}
+   public void openImagePalette(String path){h.openImagePalette(path);}
    public void pickImage(int code){h.pickImage(code);}
    public void pickImages(int code){h.pickImages(code);}
    public void pickTree(int code){h.pickTree(code);}

@@ -390,7 +390,7 @@ public class BoardScreen{
   Motion.showDialog(new AlertDialog.Builder(h.activity()).setTitle(layer)
    .setItems(new String[]{"Notas","Trazer para a frente","Uma camada para a frente",
      "Uma camada para trás","Jogar para trás","Tirar da prancheta",
-     "Opções da imagem"},
+     "Gerar paleta da imagem","Opções da imagem"},
     (d,w)->{
      switch(w){
       case 0:notes(h,path);break;
@@ -400,7 +400,8 @@ public class BoardScreen{
       case 4:bv.moveLayer(i,-1000);h.toast("Imagem atrás");break;
       case 5:bv.removeItem(i);
        h.toast("Imagem tirada da prancheta (continua na pasta)");break;
-      case 6:ImageActions.show(h,path,"board:"+name,()->{
+      case 6:h.openImagePalette(path);break;
+      case 7:ImageActions.show(h,path,"board:"+name,()->{
        bv.reload();h.rebuild();});break;
      }}));
  }

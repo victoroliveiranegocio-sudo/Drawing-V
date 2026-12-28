@@ -48,9 +48,9 @@ grep -q '"Complementar":return new float\[\]{0,180}' app/src/main/java/com/victo
 grep -q '"Tríade":return new float\[\]{0,120,240}' app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
 grep -q "PaletteExtractor" app/src/main/java/com/victor/drawingv/colors/PaletteExtractor.java
 grep -q "Extrair paleta de imagem" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
-grep -q "pickImage(35)" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "pickImage(35)" app/src/main/java/com/victor/drawingv/colors/ImagePaletteScreen.java # 1.88: seletor na pagina nova da paleta
 grep -q "code==35" app/src/main/java/com/victor/drawingv/MainActivity.java
-grep -q "Paleta da imagem" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "Paleta da imagem" app/src/main/java/com/victor/drawingv/colors/ImagePaletteScreen.java
 # 1.6: tag String nunca pode virar rota (bug abrir pasta -> inicial)
 ! grep -rq "wireTiles" app/src/main/java || { echo "wireTiles voltou"; exit 1; }
 ! grep -rq "setTag(path)" app/src/main/java/com/victor/drawingv/folders || { echo "setTag(path) voltou"; exit 1; }
@@ -142,8 +142,8 @@ grep -q "dispatchTouchEvent" app/src/main/java/com/victor/drawingv/MainActivity.
 ! grep -q "setBackground(Ui.glass" app/src/main/java/com/victor/drawingv/books/BooksScreen.java || { echo "cartao de livro voltou"; exit 1; }
 
 # 1.13: salvar paleta extraida em Paletas do usuário
-grep -q "Salvar em Paletas do usuário" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
-grep -q "PaletteSaver.save" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "Salvar em Paletas do usuário" app/src/main/java/com/victor/drawingv/colors/ImagePaletteScreen.java
+grep -q "PaletteSaver.save" app/src/main/java/com/victor/drawingv/colors/ImagePaletteScreen.java
 grep -q 'FOLDER="Paletas do usuário"' app/src/main/java/com/victor/drawingv/colors/PaletteSaver.java
 grep -q 'folders.contains(FOLDER)' app/src/main/java/com/victor/drawingv/colors/PaletteSaver.java
 grep -q '"imgs:"+FOLDER' app/src/main/java/com/victor/drawingv/colors/PaletteSaver.java
@@ -174,7 +174,7 @@ grep -q "ImageActions.show(host,imgs.get(idx)" app/src/main/java/com/victor/draw
 grep -q "ImageActions.show(h,path,\"board:\"+name" app/src/main/java/com/victor/drawingv/board/BoardScreen.java
 grep -q 'ImageActions.attach(h,cover' app/src/main/java/com/victor/drawingv/home/HomeScreen.java
 grep -q 'ImageActions.attach(h,prof' app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
-grep -q '"paletteImage"' app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q '"paletteImage"' app/src/main/java/com/victor/drawingv/colors/ImagePaletteScreen.java
 grep -q "ImageActions.showTrash(h)" app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
 grep -q "Pictures/DRAWING V" "$IA"
 grep -q "referencedElsewhere" "$IA"
@@ -192,7 +192,7 @@ grep -q "plusFab.setVisibility(View.VISIBLE)" app/src/main/java/com/victor/drawi
 for o in "Nova pasta" "Importar imagens da galeria" "Opções da imagem" "Nova prancheta" "Salvar site" "Funções do site" "Trocar pasta de PDFs (ZArchiver)" "Exportar backup total" "Editar perfil"; do
  grep -rq "setPlus(\"$o\"\|PlusOption(\"$o\"" app/src/main/java || { echo "falta opcao do +: $o"; exit 1; }
 done
-grep -q 'new PlusOption("Extrair paleta de imagem"' app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q 'PlusOption.page("Extrair paleta de imagem"' app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
 grep -q 'PlusOption.page("Paletas do usuário"' app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
 
 # 1.18: nitidez do fundo com blur real, nunca opacidade/transparencia
@@ -1187,13 +1187,13 @@ grep -q "static final int FILL_DISTANCE=24" "$PE"
 grep -q "pick(sorted,out,MIN_DISTANCE)" "$PE"
 grep -q "pick(sorted,out,FILL_DISTANCE)" "$PE"
 grep -q "decode(c,uri,256)" "$PE"
-grep -q "Misturas da paleta da imagem" "$CS"
+grep -q "Misturas da paleta da imagem" app/src/main/java/com/victor/drawingv/colors/ImagePaletteScreen.java
 grep -q "static List<Recipe> paletteRecipes(int n)" "$CS"
 grep -q "Principais · partes iguais" "$CS"
-grep -q "for(Recipe r:paletteRecipes(arr.length))" "$CS"
-grep -q "MixCard card=new MixCard(c,t,r);card.set(arr)" "$CS"
+grep -q "ColorsScreen.paletteRecipes(arr.length)" app/src/main/java/com/victor/drawingv/colors/ImagePaletteScreen.java
+grep -q "ColorsScreen.MixCard card=new ColorsScreen.MixCard(c,t,r)" app/src/main/java/com/victor/drawingv/colors/ImagePaletteScreen.java
 grep -q "até 20 cores coletadas" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java
-grep -q "Cores — feito (1.87)" PEDIDOS.md
+grep -q "Cores — feito (1.88)" PEDIDOS.md
 echo "verificar: OK 1.79"
 
 # 1.80 janelas flutuantes na proporcao da referencia dele:
@@ -1442,11 +1442,11 @@ grep -q "for(int o:out)if(distance(col,o)<minDist){far=false;break;}" "$PE" || {
 grep -q "if(!out.contains(col))out.add(col)" "$PE" || { echo "minimo monocromatico sem checar duplicada"; exit 1; }
 grep -q "decode(c,uri,256)" "$PE" || { echo "decode da coleta mudou (primeiras cores instaveis)"; exit 1; }
 # grade/toque/mistura/salvar com a lista inteira (20)
-grep -q "Ui.grid(c,out,sw,4)" "$CS" || { echo "grade 4 colunas da paleta sumiu"; exit 1; }
-grep -q "cm.setPrimaryClip(ClipData.newPlainText(\"cor\",hx))" "$CS" || { echo "toque copia hex da paleta sumiu"; exit 1; }
-grep -q "Color.colorToHSV(color,hsv);st.hue=hsv\[0\]" "$CS" || { echo "toque usa na roda sumiu"; exit 1; }
-grep -q "for(Recipe r:paletteRecipes(arr.length))" "$CS" || { echo "cartoes de mistura fora da lista inteira"; exit 1; }
-grep -q "PaletteSaver.save(h,hexes)" "$CS" || { echo "salvar em Paletas do usuario sumiu"; exit 1; }
+grep -q "Ui.grid(c,col,sw,4)" app/src/main/java/com/victor/drawingv/colors/ImagePaletteScreen.java || { echo "grade 4 colunas da paleta sumiu"; exit 1; }
+grep -q "cm.setPrimaryClip(ClipData.newPlainText(\"cor\",hx))" app/src/main/java/com/victor/drawingv/colors/ImagePaletteScreen.java || { echo "toque copia hex da paleta sumiu"; exit 1; }
+grep -q "Color.colorToHSV(color,hsv)" app/src/main/java/com/victor/drawingv/colors/ImagePaletteScreen.java || { echo "toque usa na roda sumiu"; exit 1; }
+grep -q "ColorsScreen.paletteRecipes(arr.length)" app/src/main/java/com/victor/drawingv/colors/ImagePaletteScreen.java || { echo "cartoes de mistura fora da lista inteira"; exit 1; }
+grep -q "PaletteSaver.save(h,hexes)" app/src/main/java/com/victor/drawingv/colors/ImagePaletteScreen.java || { echo "salvar em Paletas do usuario sumiu"; exit 1; }
 grep -q "int rows=(hexes.size()+cols-1)/cols" app/src/main/java/com/victor/drawingv/colors/PaletteSaver.java || { echo "cartao salvo sem linhas pela contagem (20 nao cabe)"; exit 1; }
 # tetos dos consumidores >= 20 (paletas salvas/temas/material)
 grep -q "MAX_PALETTES=100,MAX_COLORS=24" app/src/main/java/com/victor/drawingv/colors/PalettesScreen.java || { echo "teto de paletas salvas abaixo de 20"; exit 1; }
@@ -1455,6 +1455,72 @@ grep -q "MAX_MATERIALS=100,MAX_COLORS=24" app/src/main/java/com/victor/drawingv/
 grep -q 'root.put("palette",new JSONArray(st.list("palette")))' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "backup novo sem guardar a paleta"; exit 1; }
 grep -q '"studying","palette"' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "backup antigo sem restaurar a paleta"; exit 1; }
 grep -q "até 20 cores coletadas" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "Ajuda sem as 20 cores"; exit 1; }
-grep -q "Cores — feito (1.87)" PEDIDOS.md || { echo "PEDIDOS sem Cores feito 1.87"; exit 1; }
+grep -q "Cores — feito (1.88)" PEDIDOS.md || { echo "PEDIDOS sem Cores feito 1.88"; exit 1; }
 grep -q "ate 20 cores unicas" PEDIDOS.md || { echo "PEDIDOS sem o pedido das 20 cores"; exit 1; }
 echo "verificar: OK 1.87"
+
+# 1.88 lote aprovado 2026-12-27: (A) mesclas da roda 8 opcoes
+# nas harmonias de 3/4 cores e 7 proporcoes na Complementar;
+# (B) ate 20 cartoes de mistura da paleta coletada; (C) pagina
+# nova e independente p/ coleta a partir de foto; (D) salvar
+# paleta exatamente como estava; (E) segurar imagem -> gerar
+# paleta, TOTAL onde o gesto aparece, sem remover opcao.
+CS=app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+IPS=app/src/main/java/com/victor/drawingv/colors/ImagePaletteScreen.java
+PE=app/src/main/java/com/victor/drawingv/colors/PaletteExtractor.java
+IA=app/src/main/java/com/victor/drawingv/core/ImageActions.java
+MA=app/src/main/java/com/victor/drawingv/MainActivity.java
+# A) 8/7 com as receitas novas nomeadas e pesos exatos
+grep -q '"Segunda dobrada",all,new int\[\]{1,2,1}' "$CS" || { echo "A: Segunda dobrada 3 cores sumiu"; exit 1; }
+grep -q '"Extremas dobradas",all,new int\[\]{2,1,2}' "$CS" || { echo "A: Extremas dobradas sumiu"; exit 1; }
+grep -q '"Meio dobrado",all,new int\[\]{1,2,2,1}' "$CS" || { echo "A: Meio dobrado sumiu"; exit 1; }
+grep -q '"Par 2 + 3",new int\[\]{1,2}' "$CS" || { echo "A: Par 2+3 sumiu"; exit 1; }
+for prop in 'Partes iguais · 1:1' 'Primeira dobrada · 2:1' 'Segunda dobrada · 1:2' 'Primeira triplicada · 3:1' 'Segunda triplicada · 1:3' 'Primeira reforçada · 3:2' 'Segunda reforçada · 2:3'; do
+ grep -q "$prop" "$CS" || { echo "A: Complementar sem $prop"; exit 1; }
+done
+# conta verdadeira/formula/pontinhos/grade 2 colunas/giro mesmo quadro
+grep -q "static int weightedMix(int\[\] cols,Recipe r)" "$CS" || { echo "A: media ponderada sumiu"; exit 1; }
+grep -q "recipeFormula(cols,recipe)" "$CS" || { echo "A: formula do cartao sumiu"; exit 1; }
+grep -q "for(MixCard card:st.mixCards)card.set(cols)" "$CS" || { echo "A: cartao nao atualiza no giro"; exit 1; }
+grep -q "Ui.grid(c,out,mx,2)" "$CS" || { echo "A: grade 2 colunas das mesclas sumiu"; exit 1; }
+# B) ate 20 misturas da paleta, sem duplicar, menor gera menos
+grep -q "MAX_PALETTE_MIXES=20" "$CS" || { echo "B: teto 20 misturas sumiu"; exit 1; }
+grep -q "while(out.size()>MAX_PALETTE_MIXES)out.remove(out.size()-1)" "$CS" || { echo "B: corte p/ 20 sumiu"; exit 1; }
+grep -q "static void addRecipe(List<Recipe> out,Recipe r)" "$CS" || { echo "B: anti-duplicada sumiu"; exit 1; }
+grep -q "Arrays.equals(o.idx,r.idx)" "$CS" || { echo "B: anti-duplicada sem idx"; exit 1; }
+grep -q "Principais · partes iguais" "$CS" || { echo "B: principais iguais sumiu"; exit 1; }
+grep -q "Par do meio" "$CS" || { echo "B: par do meio sumiu"; exit 1; }
+grep -q "public static final int MAX_COLORS=20" "$PE" || { echo "B: coleta ate 20 cores sumiu"; exit 1; }
+# C) pagina nova independente, entrada de Cores, Cores sem paleta
+test -f "$IPS" || { echo "C: pagina nova da paleta sumiu"; exit 1; }
+grep -q "ImagePaletteScreen.open(h)" "$CS" || { echo "C: entrada de Cores p/ pagina nova sumiu"; exit 1; }
+! grep -q "renderPalette" "$CS" || { echo "C: paleta voltou espremida em Cores"; exit 1; }
+! grep -q '"Paleta da imagem"' "$CS" || { echo "C: secao da paleta voltou p/ Cores"; exit 1; }
+grep -q "h.show(build(h),TITLE,()->build(h))" "$IPS" || { echo "C: pagina nova fora da pilha/fabrica"; exit 1; }
+grep -q "pickImage(35)" "$IPS" || { echo "C: escolher foto na pagina nova sumiu"; exit 1; }
+grep -q "FIT_CENTER" "$IPS" || { echo "C: foto inteira p/ analisar sumiu"; exit 1; }
+grep -q "Ui.grid(c,col,mx,2)" "$IPS" || { echo "C: grade 2 colunas das misturas sumiu"; exit 1; }
+grep -q "ImagePaletteScreen.TITLE" "$MA" || { echo "C: retorno do seletor fora da pagina nova"; exit 1; }
+! grep -q 'go("Cores")' "$MA" || { echo "C: seletor voltou p/ pagina Cores"; exit 1; }
+# D) salvar exatamente como estava (PaletteSaver intacto) e backup
+grep -q "PaletteSaver.save(h,hexes)" "$IPS" || { echo "D: salvar em Paletas do usuario sumiu"; exit 1; }
+grep -q "public static String save(Host h,List<String> hexes)" app/src/main/java/com/victor/drawingv/colors/PaletteSaver.java || { echo "D: PaletteSaver mudou"; exit 1; }
+grep -q "renderCard(imagePath,hexes,h.theme())" app/src/main/java/com/victor/drawingv/colors/PaletteSaver.java || { echo "D: imagem gerada da paleta mudou"; exit 1; }
+grep -q 'root.put("palette",new JSONArray(st.list("palette")))' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "D: backup novo sem paleta"; exit 1; }
+grep -q '"studying","palette"' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "D: backup antigo sem restaurar paleta"; exit 1; }
+# E) segurar imagem -> gerar paleta TOTAL, sem remover opcoes
+grep -q '"Gerar paleta da imagem"' "$IA" || { echo "E: opcao gerar paleta sumiu do menu unico"; exit 1; }
+grep -q "h.openImagePalette(path)" "$IA" || { echo "E: menu unico nao gera paleta"; exit 1; }
+for opt in Notas Renomear Girar 'Deletar para a lixeira' 'Deletar definitivamente' 'Adicionar à prancheta' 'Enviar para a galeria do aparelho' Compartilhar 'Editar em outro app'; do
+ grep -q "$opt" "$IA" || { echo "E: opcao existente removida: $opt"; exit 1; }
+done
+grep -q "void openImagePalette(String path)" app/src/main/java/com/victor/drawingv/core/Host.java || { echo "E: Host sem openImagePalette"; exit 1; }
+grep -q "PaletteExtractor.extractFile(path)" "$MA" || { echo "E: coleta do arquivo da pasta sumiu"; exit 1; }
+grep -q "public static List<Integer> extractFile(String path)" "$PE" || { echo "E: extractFile sumiu"; exit 1; }
+grep -q '"Gerar paleta da imagem"' app/src/main/java/com/victor/drawingv/board/BoardScreen.java || { echo "E: segurar na prancheta sem gerar paleta"; exit 1; }
+grep -q "ImageActions.attach(h,iv,imgs.get(idx)" app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java || { echo "E: segurar na pasta fora do menu unico"; exit 1; }
+grep -q "ImageActions.show(host,imgs.get(idx)" app/src/main/java/com/victor/drawingv/folders/ViewerScreen.java || { echo "E: segurar no visualizador fora do menu unico"; exit 1; }
+grep -q "8 mesclas" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "Ajuda sem mesclas 8/7"; exit 1; }
+grep -q "até 20 cartões de mistura" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "Ajuda sem ate 20 misturas"; exit 1; }
+grep -q "Cores — feito (1.88)" PEDIDOS.md || { echo "PEDIDOS sem Cores feito 1.88"; exit 1; }
+echo "verificar: OK 1.88"

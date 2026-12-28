@@ -4,15 +4,18 @@ import android.net.*;import android.os.*;import android.provider.*;import androi
 import java.io.*;import java.text.*;import java.util.*;
 /** Menu de tocar e segurar numa imagem, onde ela estiver (pasta, mosaico,
  *  visualizador, prancheta, capa, foto de perfil, paleta):
- *  renomear, girar, deletar para a lixeira, deletar definitivamente,
- *  adicionar a prancheta e enviar para a galeria do aparelho.
+ *  gerar paleta da imagem (1.88), renomear, girar, deletar para a
+ *  lixeira, deletar definitivamente, adicionar a prancheta e enviar
+ *  para a galeria do aparelho. Este menu e o caminho unico do gesto
+ *  de segurar imagem no app inteiro: opcao nova aqui vale TOTAL em
+ *  todo lugar onde o gesto aparece, sem remover opcao existente.
  *  A origem (imgs:<pasta>, board:<prancheta> ou chave simples como cover)
  *  diz de onde a imagem sai ao deletar; o arquivo so vai para a lixeira
  *  quando nenhuma outra referencia a ele resta no app — e a referencia
  *  so sai depois que o arquivo foi movido com sucesso. */
 public final class ImageActions{
  private ImageActions(){}
- public static final String[] OPTIONS={"Notas","Renomear","Girar","Deletar para a lixeira",
+ public static final String[] OPTIONS={"Notas","Gerar paleta da imagem","Renomear","Girar","Deletar para a lixeira",
   "Deletar definitivamente","Adicionar à prancheta","Enviar para a galeria do aparelho","Compartilhar","Editar em outro app"};
  static final String[] SIMPLE_KEYS={"cover","profile","bgphoto","paletteImage","homeLower"};
 
@@ -39,14 +42,17 @@ public final class ImageActions{
    .setItems(OPTIONS,(d,w)->{
     switch(w){
      case 0:notes(h,path);break;
-     case 1:rename(h,path,after);break;
-     case 2:rotate(h,path,after);break;
-     case 3:toTrash(h,path,org,after,false);break;
-     case 4:confirmDeleteForever(h,path,after);break;
-     case 5:addToBoard(h,path);break;
-     case 6:sendToGallery(h,path);break;
-     case 7:shareOutside(h,path);break;
-     case 8:editOutside(h,path);break;
+     // 1.88: gera a paleta DESTA imagem e abre a pagina nova com
+     // cores+misturas dela, sem alterar imagem nem pasta de origem.
+     case 1:h.openImagePalette(path);break;
+     case 2:rename(h,path,after);break;
+     case 3:rotate(h,path,after);break;
+     case 4:toTrash(h,path,org,after,false);break;
+     case 5:confirmDeleteForever(h,path,after);break;
+     case 6:addToBoard(h,path);break;
+     case 7:sendToGallery(h,path);break;
+     case 8:shareOutside(h,path);break;
+     case 9:editOutside(h,path);break;
     }}));
  }
  /** Origem crua ("Referências") vira imgs:/board: se for pasta/prancheta

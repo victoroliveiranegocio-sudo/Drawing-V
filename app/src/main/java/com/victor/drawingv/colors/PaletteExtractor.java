@@ -22,7 +22,28 @@ public class PaletteExtractor{
  public static List<Integer> extract(Context c,Uri uri){
   // 256 (antes 192): detalhe pequeno e cor de destaque tem mais
   // chance de sobreviver a reducao e ser coletado; continua leve.
-  Bitmap bmp=decode(c,uri,256);if(bmp==null)return new ArrayList<>();
+  return fromBitmap(decode(c,uri,256));
+ }
+ /** 1.88: mesma coleta a partir de arquivo ja no app (imagem da
+  *  pasta segurada -> "Gerar paleta da imagem"): mesmo decode
+  *  256, mesmo criterio/ordem/teto 20, sem alterar o arquivo. */
+ public static List<Integer> extractFile(String path){
+  if(path==null||path.isEmpty())return new ArrayList<>();
+  return fromBitmap(decodeFile(path,256));
+ }
+ static Bitmap decodeFile(String path,int max){
+  try{
+   BitmapFactory.Options o=new BitmapFactory.Options();
+   o.inJustDecodeBounds=true;
+   BitmapFactory.decodeFile(path,o);
+   if(o.outWidth<=0||o.outHeight<=0)return null;
+   int s=1;while(o.outWidth/s>max||o.outHeight/s>max)s*=2;
+   BitmapFactory.Options o2=new BitmapFactory.Options();
+   o2.inSampleSize=s;
+   return BitmapFactory.decodeFile(path,o2);
+  }catch(Exception e){return null;}}
+ static List<Integer> fromBitmap(Bitmap bmp){
+  if(bmp==null)return new ArrayList<>();
   // Agrupa pixels em baldes de 4 bits por canal, pesando pela frequencia
   // e guardando a soma real para a cor media de cada balde.
   Map<Integer,long[]> buckets=new HashMap<>();
@@ -50,6 +71,7 @@ public class PaletteExtractor{
    if(out.size()>=Math.min(4,sorted.size()))break;
    int col=Color.rgb((int)(a[1]/a[0]),(int)(a[2]/a[0]),(int)(a[3]/a[0]));
    if(!out.contains(col))out.add(col);}
+  bmp.recycle();
   return out;
  }
  // Uma passada pela lista de baldes (ordem de frequencia): entra

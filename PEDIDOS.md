@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-27, base 1.87/88.
+Ultima sincronizacao: 2026-12-27, base 1.88/89.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -157,7 +157,7 @@ Navegador dentro do app: Funcoes do site no + (ler imagens da tela,
 parar/play, baixar em lote, retornar ao app sem perder o caminho).
 Pedido: (vazio)
 
-### Cores — feito (1.87)
+### Cores — feito (1.88)
 Pedido executado na 1.70: misturas mostrando a ordem das cores usadas
 para obter as resultantes.
 Referencia na planilha: 1000070513.jpg.
@@ -188,6 +188,35 @@ cores estaveis. Cartoes de mistura, Salvar em Paletas do
 usuario, toque copia hex/usa na roda funcionando com 20;
 paletas antigas e backup antigo intactos, backup novo
 guarda. Isolado na coleta/paleta da imagem, resto intacto.
+Pedido executado na 1.88 (lote aprovado 2026-12-27 21:45,
+WhatsApp, uma versao so): (A) mesclas da roda 8 opcoes nas
+harmonias de 3 cores (Analogas/Triade: + Segunda dobrada
+1+2x2+3 e Extremas dobradas 2x1+2+2x3) e de 4 cores
+(Tetradica/Quadrada/Monocromatica: + Par 2+3 e Meio dobrado
+1+2x2+2x3+4); Complementar 7 proporcoes equilibradas (1:1,
+2:1, 1:2, 3:1, 1:3, 3:2, 2:3) com nome claro; formula,
+pontinhos numerados na ordem, hex verdadeiros, conta exata
+da formula, atualizacao ao girar a roda no mesmo quadro,
+grade 2 colunas. (B) Paleta da imagem com ate 20 cartoes de
+mistura das cores coletadas quando disponiveis, iguais aos
+cards da roda (resultado, hex, receita, pontinhos numerados
+na ordem, formula com pesos, conta verdadeira), sem duplicar
+receita/conta, receitas coerentes (principais iguais,
+primeira/ultima dobrada, pares vizinhos relevantes,
+proporcoes etc.); paleta menor gera menos, sem inventar.
+(C) Pagina NOVA e independente p/ coleta a partir de foto,
+com espaco de tela p/ analisar a imagem, ate 20 cores e ate
+20 cards; entrada de Cores ("Extrair paleta de imagem")
+leva a pagina nova, pagina Cores sem espremer a paleta;
+voltar retorna onde estava, rolagem/estado sensatos,
+navegacao/retorno preservados. (D) Salvar paletas a partir
+de imagem exatamente como estava; imagem gerada salva nas
+pastas do app permanece igual; paletas antigas/backup
+antigo intactos, backup novo guarda. (E) Imagem das pastas
+gerando paleta: segurar na imagem dentro da pasta -> opcao
+gerar paleta -> abre a pagina nova com cores+cards daquela
+imagem, sem alterar imagem/pasta; total onde o gesto de
+segurar imagem aparece, sem remover opcoes existentes.
 
 ### Livros — feito (1.70)
 Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
