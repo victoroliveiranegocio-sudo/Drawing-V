@@ -1176,11 +1176,11 @@ grep -q "cartões de receita" app/src/main/java/com/victor/drawingv/extras/Extra
 grep -q "Cores — feito" PEDIDOS.md
 echo "verificar: OK 1.78"
 
-# 1.79 paleta da imagem: 14 espacos de coleta (+6) so com cores
+# 1.79 paleta da imagem: espacos de coleta so com cores
 # reais detectadas (teto antigo de 8 deixava cor distinta de
 # fora) + cartoes de mistura da paleta no mesmo MixCard da roda.
 PE=app/src/main/java/com/victor/drawingv/colors/PaletteExtractor.java
-grep -q "public static final int MAX_COLORS=14" "$PE"
+grep -q "public static final int MAX_COLORS=20" "$PE"
 ! grep -q "MAX_COLORS=8" "$PE" || { echo "teto antigo de 8 cores voltou"; exit 1; }
 grep -q "static final int MIN_DISTANCE=42" "$PE"
 grep -q "static final int FILL_DISTANCE=24" "$PE"
@@ -1192,8 +1192,8 @@ grep -q "static List<Recipe> paletteRecipes(int n)" "$CS"
 grep -q "Principais · partes iguais" "$CS"
 grep -q "for(Recipe r:paletteRecipes(arr.length))" "$CS"
 grep -q "MixCard card=new MixCard(c,t,r);card.set(arr)" "$CS"
-grep -q "até 14 cores coletadas" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java
-grep -q "Cores — feito (1.79)" PEDIDOS.md
+grep -q "até 20 cores coletadas" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java
+grep -q "Cores — feito (1.87)" PEDIDOS.md
 echo "verificar: OK 1.79"
 
 # 1.80 janelas flutuantes na proporcao da referencia dele:
@@ -1417,3 +1417,44 @@ if grep -rn --include='*.java' "\.show()" app/src/main/java | grep -v "core/Moti
 grep -q "esporas pontudas" README.md || { echo "README sem a correcao das esporas (1.86)"; exit 1; }
 grep -q "App inteiro — feito (1.86)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
 echo "verificar: OK 1.86"
+
+# 1.87 paleta da imagem: mais 6 espacos, de 14 p/ ate 20 cores
+# unicas (print dele com a grade de 14 cheia). Teto novo na
+# coleta, criterio/ordem os mesmos (frequencia, 42 principal,
+# 24 preenchimento so com balde real distinto): primeiras
+# cores estaveis, imagem pobre devolve menos, sem duplicar/
+# quase igual p/ encher. Consumidores (mistura, salvar,
+# paletas, temas, backup) aceitam 20 sem mudar formato.
+PE=app/src/main/java/com/victor/drawingv/colors/PaletteExtractor.java
+CS=app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java
+grep -q "public static final int MAX_COLORS=20" "$PE" || { echo "teto de 20 cores da paleta sumiu"; exit 1; }
+! grep -q "MAX_COLORS=14" "$PE" || { echo "teto antigo de 14 cores voltou"; exit 1; }
+! grep -q "MAX_COLORS=8" "$PE" || { echo "teto antigo de 8 cores voltou"; exit 1; }
+grep -q "static final int MIN_DISTANCE=42" "$PE" || { echo "distancia principal 42 mudou (primeiras cores instaveis)"; exit 1; }
+grep -q "static final int FILL_DISTANCE=24" "$PE" || { echo "distancia de preenchimento 24 mudou (quase igual p/ encher)"; exit 1; }
+grep -q "pick(sorted,out,MIN_DISTANCE)" "$PE" || { echo "escolha principal da paleta sumiu"; exit 1; }
+grep -q "pick(sorted,out,FILL_DISTANCE)" "$PE" || { echo "preenchimento distinto da paleta sumiu"; exit 1; }
+grep -q "if(out.size()<MAX_COLORS)pick(sorted,out,FILL_DISTANCE)" "$PE" || { echo "preenchimento sem respeitar o teto de 20"; exit 1; }
+grep -q "if(out.size()>=MAX_COLORS)break" "$PE" || { echo "pick sem teto de 20 cores"; exit 1; }
+# unicidade: pick so entra longe de TODAS as escolhidas e o
+# minimo monocromatico nunca repete cor ja presente
+grep -q "for(int o:out)if(distance(col,o)<minDist){far=false;break;}" "$PE" || { echo "unicidade/distancia do pick sumiu (duplicada/quase igual)"; exit 1; }
+grep -q "if(!out.contains(col))out.add(col)" "$PE" || { echo "minimo monocromatico sem checar duplicada"; exit 1; }
+grep -q "decode(c,uri,256)" "$PE" || { echo "decode da coleta mudou (primeiras cores instaveis)"; exit 1; }
+# grade/toque/mistura/salvar com a lista inteira (20)
+grep -q "Ui.grid(c,out,sw,4)" "$CS" || { echo "grade 4 colunas da paleta sumiu"; exit 1; }
+grep -q "cm.setPrimaryClip(ClipData.newPlainText(\"cor\",hx))" "$CS" || { echo "toque copia hex da paleta sumiu"; exit 1; }
+grep -q "Color.colorToHSV(color,hsv);st.hue=hsv\[0\]" "$CS" || { echo "toque usa na roda sumiu"; exit 1; }
+grep -q "for(Recipe r:paletteRecipes(arr.length))" "$CS" || { echo "cartoes de mistura fora da lista inteira"; exit 1; }
+grep -q "PaletteSaver.save(h,hexes)" "$CS" || { echo "salvar em Paletas do usuario sumiu"; exit 1; }
+grep -q "int rows=(hexes.size()+cols-1)/cols" app/src/main/java/com/victor/drawingv/colors/PaletteSaver.java || { echo "cartao salvo sem linhas pela contagem (20 nao cabe)"; exit 1; }
+# tetos dos consumidores >= 20 (paletas salvas/temas/material)
+grep -q "MAX_PALETTES=100,MAX_COLORS=24" app/src/main/java/com/victor/drawingv/colors/PalettesScreen.java || { echo "teto de paletas salvas abaixo de 20"; exit 1; }
+grep -q "MAX_MATERIALS=100,MAX_COLORS=24" app/src/main/java/com/victor/drawingv/colors/MaterialScreen.java || { echo "teto de material abaixo de 20"; exit 1; }
+# backup novo guarda e antigo restaura a chave palette inteira
+grep -q 'root.put("palette",new JSONArray(st.list("palette")))' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "backup novo sem guardar a paleta"; exit 1; }
+grep -q '"studying","palette"' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "backup antigo sem restaurar a paleta"; exit 1; }
+grep -q "até 20 cores coletadas" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "Ajuda sem as 20 cores"; exit 1; }
+grep -q "Cores — feito (1.87)" PEDIDOS.md || { echo "PEDIDOS sem Cores feito 1.87"; exit 1; }
+grep -q "ate 20 cores unicas" PEDIDOS.md || { echo "PEDIDOS sem o pedido das 20 cores"; exit 1; }
+echo "verificar: OK 1.87"

@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-27, base 1.86/87.
+Ultima sincronizacao: 2026-12-27, base 1.87/88.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -157,7 +157,7 @@ Navegador dentro do app: Funcoes do site no + (ler imagens da tela,
 parar/play, baixar em lote, retornar ao app sem perder o caminho).
 Pedido: (vazio)
 
-### Cores — feito (1.79)
+### Cores — feito (1.87)
 Pedido executado na 1.70: misturas mostrando a ordem das cores usadas
 para obter as resultantes.
 Referencia na planilha: 1000070513.jpg.
@@ -177,6 +177,17 @@ paleta da imagem no mesmo visual das mesclas da roda (resultado,
 hex, receita, pontinhos numerados na ordem, formula com pesos),
 p/ entender a composicao/harmonia e se inspirar. Estrutura,
 paginas e caminhos intactos; paletas/backup antigos restauram.
+Pedido executado na 1.87 ("pode fazer" 2026-12-27 21:30,
+WhatsApp, print da paleta com 14 cores numeradas e hex,
+grade 4 colunas): mais 6 espacos na paleta da imagem, de 14
+p/ ate 20 cores unicas quando a imagem tiver cores distintas
+disponiveis; espaco so preenchido com cor realmente
+detectada, sem duplicar/quase igual p/ encher, imagem pobre
+devolve menos; ordem/criterio atuais coerentes e primeiras
+cores estaveis. Cartoes de mistura, Salvar em Paletas do
+usuario, toque copia hex/usa na roda funcionando com 20;
+paletas antigas e backup antigo intactos, backup novo
+guarda. Isolado na coleta/paleta da imagem, resto intacto.
 
 ### Livros — feito (1.70)
 Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,

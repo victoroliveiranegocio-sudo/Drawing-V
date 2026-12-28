@@ -1,12 +1,24 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **1.86 / versionCode 87** (27/12/2026).
+Snapshot completo do app em **1.87 / versionCode 88** (27/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 1.85:
+Mudanças desde o snapshot 1.86:
+- **1.87**: paleta da imagem de 14 p/ até **20 cores únicas**
+  (+6 espaços, print dele com a grade de 14 cheia).
+  `colors/PaletteExtractor.MAX_COLORS=20`, critério/ordem os
+  mesmos (frequência, distância 42 principal, preenchimento
+  ≥24 só com baldes reais distintos, decode 256px): primeiras
+  cores estáveis, imagem pobre devolve menos, sem duplicar/
+  quase igual p/ encher (mínimo antigo de 4 monocromático
+  fica). Grade/toque copia hex+roda/cartões de mistura/
+  Salvar em Paletas do usuário/paletas/temas/backup já
+  aceitavam 20 (teto 24 onde havia), formato intacto.
+  **Não volte** o teto p/ 14 nem baixe as distâncias.
+Mudanças 1.86:
 - **1.86**: esporas pontudas nos cantos das janelas corrigidas,
   TOTAL. Causa: a região do blur real imita o OUTLINE do fundo
   da janela e o `Drawable.getOutline` padrão é o retângulo
@@ -186,7 +198,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 1.86, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 1.87, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -295,7 +307,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→1.86 (causas e correções)
+README.md                  histórico completo 1.0→1.87 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```

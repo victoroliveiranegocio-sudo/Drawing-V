@@ -4,12 +4,15 @@ import java.io.*;import java.util.*;
 /** Extrai a paleta dominante de uma imagem (galeria ou pasta do aparelho). */
 public class PaletteExtractor{
  // 1.79: eram 8 espacos e cores distintas da imagem ficavam de
- // fora (a 9a em diante nunca entrava, por mais presente que
- // estivesse). Agora sao 14 espacos (+6), preenchidos SO por
- // cores realmente detectadas nos pixels: imagem com poucas
- // cores distintas devolve poucas, sem duplicar nem inventar
- // tom quase igual so para encher a grade.
- public static final int MAX_COLORS=14;
+ // fora; virou 14 (+6). 1.87 ("pode fazer" 2026-12-27, print
+ // dele com a grade de 14 cheia): mais 6 espacos, ate 20 cores
+ // unicas, preenchidos SO por cores realmente detectadas nos
+ // pixels: imagem com poucas cores distintas devolve poucas,
+ // sem duplicar nem inventar tom quase igual so para encher a
+ // grade. Criterio/ordem os mesmos (frequencia, distancia 42
+ // na escolha principal e 24 no preenchimento): as primeiras
+ // cores nao mudam, os espacos novos so continuam a coleta.
+ public static final int MAX_COLORS=20;
  // Distancia minima RGB da escolha principal (a mesma de antes:
  // as primeiras cores e a ordem por frequencia nao mudam).
  static final int MIN_DISTANCE=42;
@@ -40,7 +43,7 @@ public class PaletteExtractor{
   // distintos, mas proximos): completa com os proximos baldes
   // mais frequentes ainda claramente distintos dos escolhidos.
   // Sem cor distinta disponivel, o espaco fica vazio de verdade:
-  // a paleta devolve menos de 14 em vez de repetir quase iguais.
+  // a paleta devolve menos de 20 em vez de repetir quase iguais.
   if(out.size()<MAX_COLORS)pick(sorted,out,FILL_DISTANCE);
   // Imagem quase monocromatica: completa com os baldes seguintes.
   for(long[] a:sorted){
