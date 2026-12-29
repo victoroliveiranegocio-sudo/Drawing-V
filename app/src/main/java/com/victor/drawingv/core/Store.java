@@ -61,7 +61,7 @@ public class Store{
    ||k.equals("importBoard")
    ||k.startsWith("homeLowerPending")||k.equals("homeLowerAiPrompt"))return null;
   String topic;
-  if(k.equals("dark")||k.equals("themeMode")||k.equals("font")||k.equals("fonts")||k.equals("bgphoto")
+  if(k.equals("dark")||k.equals("themeMode")||k.equals(ThemeModes.K_USER_DARK)||k.equals(ThemeModes.K_USER_SHARP)||k.equals("font")||k.equals("fonts")||k.equals("bgphoto")
    ||k.equals("bgsharp")||k.equals("bgop")||k.equals("popupBlur")||k.equals(Depth.KEY)||k.equals("accent")||k.equals("accent2")
    ||k.equals("menuStyle")||k.equals("menuStyleV135")||k.equals("buttonScale")
    ||k.equals("iconScale")||k.equals("textScale")||k.equals("a11y")

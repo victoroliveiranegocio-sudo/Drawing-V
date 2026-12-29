@@ -322,7 +322,7 @@ grep -q 'root.put("fonts"' app/src/main/java/com/victor/drawingv/backup/BackupUt
 grep -q "Fonts.installed(st)" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java
 ! grep -q "setItems(f" app/src/main/java/com/victor/drawingv/themes/*.java || { echo "dialogo antigo de fontes voltou"; exit 1; }
 
-grep -q 'new PlusOption("Foto de fundo"' app/src/main/java/com/victor/drawingv/themes/*.java
+grep -q 'PlusOption.page("Tema do usuário"' app/src/main/java/com/victor/drawingv/themes/*.java # 1.93: foto virou Tema do usuario, lugar unico
 # 1.30b: fonte aplicada em tudo (paginas, menus, dialogos, progresso)
 grep -q "applyFont" app/src/main/java/com/victor/drawingv/core/Motion.java
 grep -q "fontDialog(d)" app/src/main/java/com/victor/drawingv/core/Motion.java
@@ -461,7 +461,7 @@ grep -q "Editar em outro app" app/src/main/java/com/victor/drawingv/core/ImageAc
 grep -q "Recarregar página" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
 grep -q "Editar endereço" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java
 grep -q "Remover capa" app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
-grep -q "Remover foto de fundo" app/src/main/java/com/victor/drawingv/themes/*.java
+grep -q "Remover foto" app/src/main/java/com/victor/drawingv/themes/UserThemeSettings.java
 grep -q "getParcelableArrayListExtra" app/src/main/java/com/victor/drawingv/MainActivity.java
 grep -q "Ordenar A-Z" app/src/main/java/com/victor/drawingv/books/BooksScreen.java
 grep -q "miniPlayer" app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
@@ -1313,7 +1313,7 @@ grep -q "if(path.isEmpty())return ThemeIdentity.palette(dark);" app/src/main/jav
 if grep -rn --include='*.java' -E "0xFF2F7FC4|0xFF7FB6DE|0xFFF2F7FC|0xFF050607|0xFFD6DADE|0xCC17191C|0xB317191C|azul gelo|preto/prata|preto/cinza" app/src/main/java | grep -q .; then echo "cor da identidade antiga voltou (tema nao foi TOTAL)"; exit 1; fi
 grep -q "Claro (rosa/azul pastel)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo claro pastel sumiu"; exit 1; }
 grep -q "Escuro (roxo profundo)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo escuro roxo sumiu"; exit 1; }
-grep -q "Temas — feito (1.92)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
+grep -q "Temas — feito (1.93)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
 grep -q "App inteiro — feito (1.91)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito (TOTAL)"; exit 1; }
 echo "verificar: OK 1.83"
 
@@ -1652,8 +1652,8 @@ grep -q "changedQuiet" "$ST" || { echo "1.91 geracao sem publicar sumiu"; exit 1
 grep -q "sliderSaved" app/src/main/java/com/victor/drawingv/core/Host.java || { echo "1.91 Host sem sliderSaved"; exit 1; }
 grep -q "public void sliderSaved" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.91 MainActivity sem sliderSaved"; exit 1; }
 grep -q "addOnLayoutChangeListener" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.91 rolagem restaurada so no post (pulo)"; exit 1; }
-TS=app/src/main/java/com/victor/drawingv/themes/ThemesScreen.java
-grep -q 'putIQuiet("bgsharp"' "$TS" || { echo "1.91 nitidez gravando no gesto"; exit 1; }
+TS=app/src/main/java/com/victor/drawingv/themes/UserThemeSettings.java
+grep -q 'putIQuiet("bgsharp"' "$TS" || { echo "1.91/1.93 nitidez gravando no gesto"; exit 1; }
 if grep -q "lastSave" "$TS"; then echo "1.91 nitidez salvando durante arrasto"; exit 1; fi
 for f in DepthSettings PopupBlurSettings FolderLayout MenuLayout ProfilePhotoSettings; do
  grep -q "putIQuiet" "app/src/main/java/com/victor/drawingv/themes/$f.java" || { echo "1.91 regulador $f sem gravacao quieta"; exit 1; }
@@ -1666,7 +1666,7 @@ grep -q "ActionNet.interactive(null,Depth::renderLoop)" "$DP" || { echo "1.91 pr
 grep -q "baseFor" "$DP" || { echo "1.91 base reduzida do fundo sumiu"; exit 1; }
 if grep -q "sharpBucket\|depthBucket" "$DP"; then echo "1.91 faixa de 5 voltou p/ previa"; exit 1; fi
 grep -q "1.91" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.91 Sobre sem a versao"; exit 1; }
-grep -q "Temas — feito (1.92)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92 (historico)"; exit 1; }
+grep -q "Temas — feito (1.93)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92 (historico)"; exit 1; }
 echo "verificar: OK 1.91"
 # 1.92 tema Renascimento + Museu de Bolso
 RN=app/src/main/java/com/victor/drawingv/core/Renaissance.java
@@ -1682,10 +1682,10 @@ for a in inicio-criacao-de-adao perfil-homem-vitruviano pastas-escola-de-atenas 
 done
 grep -q "artFor" "$RN" || { echo "1.92 sem heranca de fundo"; exit 1; }
 grep -q "paletteFor" "$RN" || { echo "1.92 sem grading da obra"; exit 1; }
-grep -q "themeMode" app/src/main/java/com/victor/drawingv/core/Theme.java || { echo "1.92 Theme sem themeMode"; exit 1; }
+grep -q "ThemeModes.resolve" app/src/main/java/com/victor/drawingv/core/Theme.java || { echo "1.92/1.93 Theme sem themeMode"; exit 1; }
 grep -q "themeMode" app/src/main/java/com/victor/drawingv/core/Store.java || { echo "1.92 Store sem topico themeMode"; exit 1; }
 grep -q 'root.put("themeMode"' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.92 backup sem themeMode"; exit 1; }
-grep -q 'r.has("themeMode")' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.92 import sem themeMode"; exit 1; }
+grep -q 'optString("themeMode"' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.92/1.93 import sem themeMode"; exit 1; }
 grep -q "Renascimento" app/src/main/java/com/victor/drawingv/themes/ThemesScreen.java || { echo "1.92 Temas sem Renascimento"; exit 1; }
 grep -q "Museu de Bolso" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.92 sem rota/entrada do museu"; exit 1; }
 grep -q "MuseumScreen.build" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.92 rota do museu quebrada"; exit 1; }
@@ -1695,5 +1695,59 @@ done
 grep -q "Buscar no acervo" "$MS" || { echo "1.92 museu sem busca"; exit 1; }
 if grep -q "http" "$MS"; then echo "1.92 museu dependente de internet"; exit 1; fi
 grep -q "1.92" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.92 Sobre sem a versao"; exit 1; }
-grep -q "Temas — feito (1.92)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92"; exit 1; }
+grep -q "Temas — feito (1.93)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92"; exit 1; }
 echo "verificar: OK 1.92"
+
+# 1.93 Tema do usuario: quatro temas exclusivos, um caminho so.
+# Diagnostico dele: foto predominava sempre, outros temas
+# mudavam por baixo sem aparecer.
+TM=app/src/main/java/com/victor/drawingv/core/ThemeModes.java
+UT=app/src/main/java/com/victor/drawingv/themes/UserThemeSettings.java
+test -f "$TM" || { echo "1.93 sem core/ThemeModes"; exit 1; }
+test -f "$UT" || { echo "1.93 sem pagina do Tema do usuario"; exit 1; }
+for m in CLARO ESCURO RENASCIMENTO USUARIO; do
+ grep -q "String $m=" "$TM" || { echo "1.93 tema $m sumiu"; exit 1; }
+done
+grep -q 'USUARIO="usuario"' "$TM" || { echo "1.93 valor usuario sumiu"; exit 1; }
+grep -q "themeV193" "$TM" || { echo "1.93 migracao sumiu"; exit 1; }
+grep -q "hasPhoto" "$TM" || { echo "1.93 migracao com foto sumiu"; exit 1; }
+grep -q "K_USER_SHARP" "$TM" || { echo "1.93 nitidez guardada sumiu"; exit 1; }
+grep -q "K_USER_DARK" "$TM" || { echo "1.93 textos guardados sumiram"; exit 1; }
+grep -q "mode=ThemeModes.resolve" app/src/main/java/com/victor/drawingv/core/Theme.java || { echo "1.93 Theme fora da fonte unica"; exit 1; }
+# Fundo so do tema ativo: foto so no Tema do usuario.
+grep -q "boolean userPhoto=theme.userTheme" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.93 fundo fora do tema ativo"; exit 1; }
+if grep -q 'boolean identity=path.isEmpty()' app/src/main/java/com/victor/drawingv/MainActivity.java; then echo "1.93 foto predominando sempre voltou"; exit 1; fi
+if grep -q 'renaissance&&store.s("bgphoto"' app/src/main/java/com/victor/drawingv/MainActivity.java; then echo "1.93 Renascimento escondido pela foto voltou"; exit 1; fi
+# Grading so do tema ativo.
+grep -q "if(!ThemeModes.isUser(st))return ThemeIdentity.palette" app/src/main/java/com/victor/drawingv/core/ButtonColors.java || { echo "1.93 grading da foto vazando p/ outro tema"; exit 1; }
+grep -q "userPalette" app/src/main/java/com/victor/drawingv/core/ButtonColors.java || { echo "1.93 previa de cores do usuario sumiu"; exit 1; }
+grep -q 't.userTheme?st.s("bgphoto"' app/src/main/java/com/victor/drawingv/home/HomeScreen.java || { echo "1.93 ondas da foto fora do tema do usuario"; exit 1; }
+# Quatro temas em Temas - Aparencia, configuracao num lugar so.
+for lbl in Claro Escuro Renascimento "Tema do usuário" "Configurar Tema do usuário"; do
+ grep -q "$lbl" app/src/main/java/com/victor/drawingv/themes/ThemesScreen.java || { echo "1.93 Temas sem $lbl"; exit 1; }
+done
+grep -q "ThemeModes.apply" app/src/main/java/com/victor/drawingv/themes/ThemesScreen.java || { echo "1.93 Temas fora do ThemeModes"; exit 1; }
+grep -q "ThemeModes.apply" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "1.93 secoes mudando so dark por baixo"; exit 1; }
+if grep -rn 'putB("dark"' app/src/main/java/com/victor/drawingv/themes/ThemesScreen.java app/src/main/java/com/victor/drawingv/themes/ThemeSections.java; then echo "1.93 tema mudando so dark voltou"; exit 1; fi
+# Ajuste do usuario espalhado reprova: pickImage(33) so na pagina dele.
+for f in ThemesScreen ThemeSections ButtonColorSettings; do
+ if grep -q "pickImage(33)" "app/src/main/java/com/victor/drawingv/themes/$f.java"; then echo "1.93 foto do usuario espalhada em $f"; exit 1; fi
+done
+grep -q "pickImage(33)" "$UT" || { echo "1.93 galeria fora da pagina do usuario"; exit 1; }
+grep -q "Pastas do app" "$UT" || { echo "1.93 foto das pastas sumiu"; exit 1; }
+grep -q "Remover foto" "$UT" || { echo "1.93 remover foto sumiu"; exit 1; }
+grep -q "Nitidez do fundo" "$UT" || { echo "1.93 nitidez fora da pagina do usuario"; exit 1; }
+grep -q "previewBackground" "$UT" || { echo "1.93 previa em tempo real sumiu"; exit 1; }
+grep -q "Cores nascidas da foto" "$UT" || { echo "1.93 cores da foto sumiram"; exit 1; }
+grep -q "Nenhuma foto escolhida" "$UT" || { echo "1.93 convite sem foto sumiu"; exit 1; }
+if grep -q "Nitidez do fundo" app/src/main/java/com/victor/drawingv/themes/ThemesScreen.java; then echo "1.93 nitidez espalhada em Temas voltou"; exit 1; fi
+# Escolher foto ativa o tema dele.
+grep -q "ThemeModes.apply(store,ThemeModes.USUARIO)" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.93 escolher foto nao ativa tema do usuario"; exit 1; }
+# Backup novo tema+ajustes; antigo com foto = usuario.
+grep -q 'root.put("themeV193",true)' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.93 backup novo sem marca"; exit 1; }
+grep -q "K_USER_SHARP" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.93 backup sem ajustes do usuario"; exit 1; }
+grep -q "backupPhoto" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.93 backup antigo com foto sem migracao"; exit 1; }
+grep -q "restoredBg" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.93 foto restaurada nao conferida"; exit 1; }
+grep -q "1.93" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.93 Ajuda/Sobre sem a versao"; exit 1; }
+grep -q "Temas — feito (1.93)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.93"; exit 1; }
+echo "verificar: OK 1.93"

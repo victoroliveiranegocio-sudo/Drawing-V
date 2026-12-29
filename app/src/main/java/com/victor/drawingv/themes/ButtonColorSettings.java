@@ -9,7 +9,7 @@ import com.victor.drawingv.core.*;import java.util.*;
  *  Pagina nova, retorno por gesto; extras tambem no +. */
 public class ButtonColorSettings{
  static final String[][] OPTIONS={
-  {ButtonColors.FUNDO,"Imagem de fundo","Botões e ícones nas cores dominantes da sua foto de fundo, extraídas automaticamente ao trocar a foto."},
+  {ButtonColors.FUNDO,"Imagem de fundo","Botões e ícones nas cores do fundo do tema ativo: sua foto no Tema do usuário, a identidade no claro/escuro, a obra da página no Renascimento."},
   {ButtonColors.TEMA,"Tema em uso","Botões e ícones nos acentos do tema (os de \"Paleta da foto\" em Temas)."},
   {ButtonColors.NEUTRO,"Neutro","Preto no modo claro e branco no escuro, como era antes."}};
  public static View build(Host h){
@@ -59,7 +59,7 @@ public class ButtonColorSettings{
    new PlusOption("Tema em uso","◐",()->choose(h,ButtonColors.TEMA,"Tema em uso")),
    new PlusOption("Neutro","○",()->choose(h,ButtonColors.NEUTRO,"Neutro")),
    PlusOption.page("Paleta do app","◐",()->h.show(AppPaletteSettings.build(h),"Paleta do app",()->AppPaletteSettings.build(h))),
-   new PlusOption("Foto de fundo","▣",()->h.pickImage(33)));
+   PlusOption.page("Tema do usuário","▣",()->UserThemeSettings.open(h)));
   return Ui.scroll(c,col);
  }
  static void choose(Host h,String key,String label){

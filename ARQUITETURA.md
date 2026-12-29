@@ -22,14 +22,14 @@ precisam bater com ela (a trava confere).
 | Pacote | Responsabilidade |
 |---|---|
 | (raiz) `MainActivity` | Hospeda navegação/chrome, seletores de arquivo/imagem, intents e o botão +. Não contém tela. |
-| `core/` | Infraestrutura comum: `ActionNet` (eventos + lanes de trabalho + governador), `Store` (dados), `Nav`/`Host` (pilha de telas e contrato com as telas), `Motion` (relógio único de animação e janelas), `Theme`/`ThemeIdentity`/`Ui`/`Icons`/`ButtonColors` (visual: identidades claro pastel/escuro roxo 1.83, fundos embutidos em assets), `ImageLoader` (carregador único, incl. hi-res da prancheta), `GlassPopup`/`PopupBackdrop` (janelas flutuantes e blur), `Renaissance` (tema Renascimento 1.92: obra por página, grading da obra, cache de fundos), `Depth` (profundidade de campo 1.90: fundo distante pré-calculado+vinheta, sombra de elevação dos cards, borda luminosa da janela, parallax), `DeviceProfile` (POCO), `PhantomItems`, `VirtualGrid`, `CrashReport`, `Fullscreen`, arquivos/pastas do aparelho. |
+| `core/` | Infraestrutura comum: `ActionNet` (eventos + lanes de trabalho + governador), `Store` (dados), `Nav`/`Host` (pilha de telas e contrato com as telas), `Motion` (relógio único de animação e janelas), `Theme`/`ThemeModes`/`ThemeIdentity`/`Ui`/`Icons`/`ButtonColors` (visual: quatro temas exclusivos 1.93 — claro pastel, escuro roxo, Renascimento, usuário — um caminho só de fundo/grading), `ImageLoader` (carregador único, incl. hi-res da prancheta), `GlassPopup`/`PopupBackdrop` (janelas flutuantes e blur), `Renaissance` (tema Renascimento 1.92: obra por página, grading da obra, cache de fundos), `ThemeModes` (1.93: fonte única do tema ativo, migração e ajustes guardados do usuário), `Depth` (profundidade de campo 1.90: fundo distante pré-calculado+vinheta, sombra de elevação dos cards, borda luminosa da janela, parallax), `DeviceProfile` (POCO), `PhantomItems`, `VirtualGrid`, `CrashReport`, `Fullscreen`, arquivos/pastas do aparelho. |
 | `home/` | Tela inicial limpa: capa (`CoverFadeView`, alfa real), ondas, foto de perfil, imagem inferior + gradiente regulável. A capa do Perfil reusa `CoverFadeView`. |
 | `folders/` | Pastas, pasta aberta, visualizador, mosaicos de capa e conexões. 1.89: proporções Pinterest em cache persistido com pré-aquecimento fora da UI e miniatura dimensionada à célula (pasta de 1000 medida). |
 | `board/` | Pranchetas: Estudando agora acima das miniaturas (`StudyingNow`, até 6, cor da prioridade, setas; saiu do Perfil na 1.84), canvas (`BoardView`, gestos e hi-res), tela e importação. |
 | `sites/` | Navegador interno (`SitesScreen`), coletor de imagens, seletor de imagens e adblock por site. |
 | `colors/` | Roda de cores/harmonias e mesclas (1.88: 8 opções nas harmonias de 3/4 cores, 7 proporções na Complementar), paletas, material e página própria de coleta a partir de foto (`ImagePaletteScreen`, 1.88: foto grande p/ analisar, até 20 cores únicas — `PaletteExtractor.MAX_COLORS=20`, frequência + distância 42/24 — e até 20 cartões de mistura sem duplicar; entrada de Cores e segurar imagem → "Gerar paleta da imagem" pelo menu único `core/ImageActions`/`Host.openImagePalette`, TOTAL onde o gesto aparece; salvar em Paletas do usuário é o `PaletteSaver` de sempre, intacto). |
 | `books/` | Livros (PDF): lista, capas (`PdfCoverCache`), abertura no leitor e leitor interno. |
-| `themes/` | Loja de Temas por página (`ThemeSections`): fontes, velocidades, cores de botões, foto de perfil, imagem inferior, blur das janelas (`PopupBlurSettings`), profundidade de campo (`DepthSettings`) etc. |
+| `themes/` | Loja de Temas por página (`ThemeSections`): fontes, velocidades, cores de botões, foto de perfil, imagem inferior, blur das janelas (`PopupBlurSettings`), profundidade de campo (`DepthSettings`) e o Tema do usuário num lugar só (`UserThemeSettings`, 1.93) etc. |
 | `profile/` | Perfil (capa estendida até ~62%, fim de Tempo de estudo, alfa 0 no limite), estatísticas e aviso de pausa. |
 | `backup/` | Exportar/importar (`BackupUtil`, streaming, senha AES-GCM, lê VICTOR CRIA) e a página. 1.89: entrada de mídia única por arquivo (`mediaEntries`, antigo pelo nome-base), lixeira/marcas de vazia/tempo de estudo/adblock/página de PDF restauram, reimportar não duplica (nome determinístico). |
 | `extras/` | Aulas (com `LessonLauncher`: app externo escolhido), Inspiração, Museu de Bolso (1.92: acervo offline do Renascimento, `MuseumScreen`+`MuseumData`), Ajuda (uma seção por página atual, 1.89) e Sobre (versão + registro de mudanças por versão, 1.89). |
@@ -85,19 +85,23 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
 6. **Tema Renascimento e Museu (1.92)**: `core/Renaissance` é a
    fonte única do tema (obra por página com herança coerente,
    paleta/grading por obra, fundos em base64 com cache de 3 e
-   decode fora da UI); foto própria predomina, mesmas
-   configurações dos temas claro/escuro, chave `themeMode` no
-   backup. Museu de Bolso é acervo offline em
+   decode fora da UI), chave `themeMode` no backup. Museu de Bolso é acervo offline em
    `extras/MuseumData` (movimento, linha do tempo, artistas,
    obras reusando os fundos, estudo) com busca; sem internet.
    **Tema/identidade (1.83)**: claro (branco/rosa e azul pastel,
    textos pretos) e escuro (roxo profundo, textos brancos) nascem
    das imagens dele em `assets/fundo-claro.jpg.b64`/`fundo-escuro.jpg.b64`
-   via `core/ThemeIdentity` — fundo predominante nítido sem foto
-   própria e grading geral (botões/ícones/menus/janelas/cartões)
-   da imagem que está de fundo; foto própria (`bgphoto`) predomina
-   e manda no grading como sempre. Cor de tema fora de
-   ThemeIdentity/Theme/ButtonColors reprova na trava.
+   via `core/ThemeIdentity` — fundo predominante nítido e
+   grading geral (botões/ícones/menus/janelas/cartões) da
+   imagem do tema ativo. **Quatro temas exclusivos (1.93)**:
+   `core/ThemeModes` é a fonte única do tema ativo; a foto
+   própria (`bgphoto`) é o Tema do usuário e só predomina/
+   manda no grading com ele ativo, com todas as configurações
+   em `themes/UserThemeSettings`; trocar não apaga foto nem
+   ajustes guardados, voltar restaura; migração com foto →
+   usuário ativo idêntico, sem foto → tema atual; backup novo
+   guarda tema+ajustes, antigo com foto = usuário. Cor/fundo
+   fora do tema ativo reprova na trava.
 7. **Fluidez e reguladores (1.91)**: imagem grande de exibição
    decodifica com prioridade e em paralelo na abertura (3
    vagas, sem fade próprio na inicial); card de profundidade

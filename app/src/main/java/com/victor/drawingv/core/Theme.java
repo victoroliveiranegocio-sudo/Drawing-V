@@ -7,7 +7,7 @@ public class Theme{
  static{ActionNet.registerCache("theme-font",level->clearFontCache());}
  public static void clearFontCache(){synchronized(FONT_CACHE){FONT_CACHE.clear();}}
  Store store;
- public boolean dark; public boolean renaissance; /* 1.92 tema Renascimento (themeMode) */ public String font="Padrão"; public boolean a11y; public int accent=ThemeIdentity.PALETTE_LIGHT[0], accent2=ThemeIdentity.PALETTE_LIGHT[1]; // identidade 1.83
+ public boolean dark; public boolean renaissance; public boolean userTheme; public String mode=ThemeModes.CLARO; /* 1.93: quatro temas exclusivos (core/ThemeModes) */ public String font="Padrão"; public boolean a11y; public int accent=ThemeIdentity.PALETTE_LIGHT[0], accent2=ThemeIdentity.PALETTE_LIGHT[1]; // identidade 1.83
  public int bgSharpness=55; // 0 desfocado, 100 nitido
  public int popupBlur=70; // 1.75: intensidade do desfoque real das janelas flutuantes (0-100)
  public int depth=Depth.DEFAULT; // 1.90: profundidade de campo (0-100, 0=visual anterior exato)
@@ -21,14 +21,15 @@ public class Theme{
  public int profileBorderHue=-1,profileBorderWidth=0;
  public int buttonColor(int idx){return buttonPalette[Math.floorMod(idx,buttonPalette.length)];}
  public int buttonColor2(int idx){return buttonPalette[Math.floorMod(idx+1,buttonPalette.length)];} public int buttonScale=100,iconScale=100,textScale=100; // organizacao/tamanhos do menu (1.31)
- public Theme(Store st){store=st;renaissance=Renaissance.MODE.equals(st.s("themeMode",""));
-  dark=renaissance||st.b("dark",false);font=st.s("font","Padrão");a11y=st.b("a11y",false);accent=st.i("accent",renaissance?Renaissance.paletteFor(null)[0]:ThemeIdentity.palette(dark)[0]);accent2=st.i("accent2",renaissance?Renaissance.paletteFor(null)[1]:ThemeIdentity.palette(dark)[1]);bgSharpness=Math.max(0,Math.min(100,st.i("bgsharp",st.i("bgop",55))));menuStyle=st.s("menuStyle","pinterest");
+ public Theme(Store st){store=st;mode=ThemeModes.resolve(st);renaissance=ThemeModes.RENASCIMENTO.equals(mode);userTheme=ThemeModes.USUARIO.equals(mode);
+  dark=ThemeModes.darkFor(mode,st);font=st.s("font","Padrão");a11y=st.b("a11y",false);accent=st.i("accent",renaissance?Renaissance.paletteFor(null)[0]:ThemeIdentity.palette(dark)[0]);accent2=st.i("accent2",renaissance?Renaissance.paletteFor(null)[1]:ThemeIdentity.palette(dark)[1]);bgSharpness=Math.max(0,Math.min(100,st.i("bgsharp",st.i("bgop",55))));menuStyle=st.s("menuStyle","pinterest");
   if(!st.b("menuStyleV135",false)){ // migra uma vez p/ o layout Pinterest,
    // preservando estilo diferente que ele ja tenha escolhido de proposito
    if("grade2".equals(menuStyle)){menuStyle="pinterest";st.putS("menuStyle",menuStyle);}
    st.putB("menuStyleV135",true);}buttonScale=clampScale(st.i("buttonScale",100));iconScale=clampScale(st.i("iconScale",100));textScale=clampScale(st.i("textScale",100));
   buttonColorMode=ButtonColors.valid(st.s(ButtonColors.KEY,ButtonColors.FUNDO));
-  if(renaissance&&st.s("bgphoto","").isEmpty()&&ButtonColors.FUNDO.equals(buttonColorMode))buttonPalette=Renaissance.paletteFor(null);else buttonPalette=ButtonColors.palette(st,dark,accent,accent2);
+  // 1.93: grading nasce do tema ATIVO; a foto so manda no Tema do usuario.
+  if(renaissance&&ButtonColors.FUNDO.equals(buttonColorMode))buttonPalette=Renaissance.paletteFor(null);else buttonPalette=ButtonColors.palette(st,dark,accent,accent2);
   profileShape=ProfilePhotoView.validShape(st.s("profileShape","quadrada"));
   profileSize=Math.max(70,Math.min(140,st.i("profileSize",100)));
   profileBorderHue=st.i("profileBorderHue",-1);
@@ -44,7 +45,7 @@ public class Theme{
  // azul pastel com textos PRETOS; escuro roxo profundo/preto com
  // textos BRANCOS. Texto fixo do modo, sem adaptativo; grading
  // geral nasce da imagem que esta de fundo (identidade do tema
- // sem foto propria; foto propria predomina, ButtonColors).
+ // do tema ativo; a foto propria e o Tema do usuario, 1.93).
  public int bg(){return renaissance?Renaissance.BG:ThemeIdentity.bg(dark);}
  public int text(){return renaissance?Renaissance.TEXT:dark?ThemeIdentity.TEXT_DARK:ThemeIdentity.TEXT_LIGHT;}
  public int sub(){return renaissance?Renaissance.SUB:dark?ThemeIdentity.SUB_DARK:ThemeIdentity.SUB_LIGHT;}

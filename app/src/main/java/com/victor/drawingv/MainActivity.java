@@ -246,9 +246,9 @@ public class MainActivity extends Activity implements Host{
   ActionNet.publish(ActionNet.T_NAV,e.title,nav.path());
   SitesScreen.onPagePresented(e.view);
   currentTitle=e.title;plusOptions=e.plusOptions;updateChrome(e);
-  // 1.92 Renascimento: fundo e grading nascem da obra da pagina
-  // (foto propria predomina; sem ela, cada pagina sua obra).
-  if(theme.renaissance&&store.s("bgphoto","").isEmpty()
+  // 1.92/1.93 Renascimento ativo: fundo e grading nascem da obra
+  // da pagina; foto guardada so aparece no Tema do usuario.
+  if(theme.renaissance
     &&ButtonColors.FUNDO.equals(theme.buttonColorMode)){
    theme.buttonPalette=Renaissance.paletteFor(e.title);refreshChrome();}
   applyBackground();
@@ -367,15 +367,15 @@ public class MainActivity extends Activity implements Host{
  void applyBackground(){
   if(bgView==null)return;
   String path=store.s("bgphoto","");
-  // 1.83: sem foto propria, o fundo predominante e a imagem da
-  // identidade do tema (claro pastel/escuro roxo, embutida),
-  // nitida; com foto propria, ela predomina como sempre (com a
-  // nitidez/desfoque regulavel). Trocar claro/escuro troca a
-  // imagem; a foto propria guardada nao se perde.
-  boolean identity=path.isEmpty();
-  // 1.92: Renascimento sem foto propria = obra da pagina atual
-  // (heranca coerente nas subpaginas, core/Renaissance).
-  boolean rena=identity&&theme.renaissance;
+  // 1.93: um caminho so de fundo — o do tema ATIVO. A foto
+  // propria so e o fundo no Tema do usuario (com a nitidez
+  // regulavel dele); claro/escuro mostram a identidade deles e
+  // Renascimento a obra da pagina, mesmo com foto guardada.
+  // Tema do usuario sem foto: identidade de reserva (textos
+  // como ele deixou) ate ele escolher a foto, sem quebrar.
+  boolean userPhoto=theme.userTheme&&!path.isEmpty();
+  boolean identity=!userPhoto;
+  boolean rena=theme.renaissance;
   String stamp=rena?("renascimento:"+Renaissance.artFor(currentTitle))
    :identity?("tema:"+(theme.dark?"escuro":"claro"))
    :path+"|"+new java.io.File(path).lastModified();
@@ -394,14 +394,16 @@ public class MainActivity extends Activity implements Host{
   // propria com a nitidez regulavel).
   Depth.applyBackground(bgView,bgBitmap,theme,identity);
  }
+ /** Fundo e foto do usuario? (previas de regulador, 1.93) */
+ boolean userPhotoActive(){
+  return theme.userTheme&&!store.s("bgphoto","").isEmpty();}
  /** Previa ao arrastar a barra em Temas, sem reconstruir a pagina. */
  public void previewBackground(int sharpness){
   theme.bgSharpness=Math.max(0,Math.min(100,sharpness));
   // 1.90: previa pelo plano distante (com depth=0 e o caminho
   // anterior exato; foto propria segue a barra de nitidez).
   if(bgView!=null&&bgBitmap!=null)
-   Depth.applyBackground(bgView,bgBitmap,theme,
-    store.s("bgphoto","").isEmpty());
+   Depth.applyBackground(bgView,bgBitmap,theme,!userPhotoActive());
  }
  /** 1.90: previa ao vivo da profundidade ao arrastar o
   *  regulador em Temas, sem reconstruir a pagina debaixo do
@@ -409,8 +411,7 @@ public class MainActivity extends Activity implements Host{
  public void previewDepth(int depth){
   theme.depth=Depth.clamp(depth);
   if(bgView!=null)
-   Depth.applyBackground(bgView,bgBitmap,theme,
-    store.s("bgphoto","").isEmpty());
+   Depth.applyBackground(bgView,bgBitmap,theme,!userPhotoActive());
  }
  void refreshChrome(){ // tema novo: recria so o + com a cor do tema
   if(plusFab==null)return;ViewGroup parent=(ViewGroup)plusFab.getParent();
@@ -638,7 +639,11 @@ public class MainActivity extends Activity implements Host{
  void handleResult(int code,Intent data){
   try{
    if(code==31||code==32||code==33){String p=Ui.copyUri(this,data.getData(),store.dir("images"),"pick");
-    if(p!=null){store.putS(code==31?"cover":code==32?"profile":"bgphoto",p);rebuild();}}
+    if(p!=null){store.putS(code==31?"cover":code==32?"profile":"bgphoto",p);
+    // 1.93: escolher a foto ativa o Tema do usuario (ela e dele).
+    if(code==33){ThemeModes.apply(store,ThemeModes.USUARIO);
+     toast("Tema do usuário ativo");}
+    rebuild();}}
    else if(code==37){ // imagem inferior da galeria / gerada salva
     String p=Ui.copyUri(this,data.getData(),store.dir("images"),"homelower");
     if(p!=null&&Ui.load(p,64)!=null){

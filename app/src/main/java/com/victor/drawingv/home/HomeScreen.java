@@ -67,11 +67,10 @@ public class HomeScreen{
   FrameLayout.LayoutParams av=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.END);
   av.setMargins(0,88,40,0);hero.addView(appVersion,av); // 1.67: entrada e da pagina (relogio unico), sem fade proprio dessincronizado
   // Ondas desfocadas em gradiente, atras da foto de perfil, animadas
-  // suaves e com cores tiradas do papel de fundo (bgphoto). Sem foto de
-  // fundo, a capa vira a fonte das cores; sem imagem, acentos do tema.
+  // suaves e com cores do fundo DO TEMA ATIVO (1.93: a foto propria
+  // so manda no Tema do usuario; nos outros temas, a capa).
   CoverWaves waves=new CoverWaves(c,t,null); // acentos ate a foto chegar
-  // Cores das ondas fora da UI: papel de fundo, senao a capa.
-  String wallpaperPath=st.s("bgphoto","");
+  String wallpaperPath=t.userTheme?st.s("bgphoto",""):"";
   if(!wallpaperPath.isEmpty())
    loadAsync(wallpaperPath,256,bmp->{
     int[] cols=WallpaperPalette.waveColors(bmp,t);

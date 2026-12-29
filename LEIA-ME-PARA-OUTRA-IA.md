@@ -1,21 +1,43 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **1.92 / versionCode 93** (28/12/2026).
+Snapshot completo do app em **1.93 / versionCode 94** (28/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 1.91:
+Mudanças desde o snapshot 1.92:
+- **1.93**: **quatro temas mutuamente exclusivos** (diagnóstico
+  dele: a foto própria predominava sempre e Claro/Escuro/
+  Renascimento mudavam por baixo sem aparecer — um tema só).
+  `core/ThemeModes` é a fonte única do tema ativo (`themeMode`:
+  claro/escuro/renascimento/usuario); o escolhido aparece no
+  app inteiro, fundo e grading nascidos dele, sem fonte
+  concorrente — foto guardada **não** vaza p/ outro tema
+  (fundo, `ButtonColors` modo fundo, ondas da inicial,
+  acentos). **Tema do usuário** = foto própria predominando e
+  baseando cores como antes, com **todas** as configurações
+  num único lugar (`themes/UserThemeSettings`): galeria ou
+  pastas, trocar/remover, nitidez com prévia 1.91, textos
+  brancos/pretos, paleta/cores da foto, prévia. Trocar de tema
+  não apaga foto nem ajustes (`userBgSharp`/`userThemeDark`/
+  `userAccent*`); voltar restaura tudo. Sem foto, convida a
+  escolher sem quebrar. Migração uma vez (`themeV193`): com
+  foto aplicada → Tema do usuário ativo, visual idêntico;
+  sem foto → mantém o tema atual. Backup novo guarda tema
+  ativo + foto/ajustes; antigo com foto restaura como Tema do
+  usuário. **Não volte** foto predominando fora do Tema do
+  usuário, ajuste dele espalhado pela página nem tema mudando
+  só o `dark` por baixo.
+Mudanças 1.92:
 - **1.92**: tema **Renascimento** (`core/Renaissance`, chave
   `themeMode` no backup com validação; antigo sem a chave
   restaura claro/escuro pelo `dark`) ao lado de claro/escuro:
   cada página com sua obra aprovada de fundo (12 fundos
   1080px em `assets/renascimento-*.webp.b64`, decode fora da
   UI, cache de 3), subpágina herda a mais próxima, grading
-  nasce da obra da página, mesmas configurações (nitidez,
-  profundidade, parallax) e foto própria predomina sem se
-  perder. Página **Museu de Bolso** (`extras/MuseumScreen` +
+  nasce da obra da página, mesmas configurações
+  (profundidade, parallax). Página **Museu de Bolso** (`extras/MuseumScreen` +
   `MuseumData`, entrada Funções/Inspiração/Temas): acervo
   offline do Renascimento (movimento, linha do tempo, 14
   artistas com ficha, obras com imagem reusando os fundos,
@@ -44,7 +66,7 @@ Mudanças 1.90:
 - **1.90**: profundidade de campo TOTAL (aprovado 2026-12-28
   21:37, sem quebrar raiz/usabilidade), `core/Depth` é a fonte
   única dos três planos. Fundo distante: identidade claro/
-  escuro e foto própria levemente fora de foco + vinheta
+  escuro/Renascimento/usuário levemente fora de foco + vinheta
   suave, **pré-calculado uma vez por troca** (bitmap pequeno
   em cache fora da UI, sem RenderEffect por quadro); foto
   própria mais desfocada pela nitidez continua como estava.
@@ -167,11 +189,10 @@ Mudanças 1.83:
   (`core/ThemeIdentity` + assets/fundo-claro.jpg.b64/fundo-escuro.jpg.b64):
   claro branco/rosa e azul pastel, textos PRETOS; escuro roxo
   profundo/preto, textos BRANCOS. Sem foto própria (`bgphoto`
-  vazio), a imagem do tema é o fundo predominante nítido e o
+  ativo), a imagem do tema é o fundo predominante nítido e o
   grading geral (botões/ícones/menus/janelas/cartões/destaques)
-  nasce dela; com foto própria, ela predomina como sempre
-  (nitidez/desfoque regulável, ButtonColors extrai dela) e
-  trocar de tema não a perde. **Não volte** a fundo liso sem
+  nasce dela; a foto própria é o Tema do usuário (1.93) e só
+  predomina com ele ativo, sem se perder ao trocar. **Não volte** a fundo liso sem
   imagem, texto claro azulado/prata nem grading fora da
   identidade/foto de fundo — atualização de tema é TOTAL.
 Mudanças 1.82:
@@ -302,7 +323,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 1.92, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 1.93, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -411,7 +432,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→1.92 (causas e correções)
+README.md                  histórico completo 1.0→1.93 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```

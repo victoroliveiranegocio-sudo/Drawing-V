@@ -6,10 +6,10 @@ import java.util.*;
 /**
  * Cores dos botoes do app inteiro (1.54), padrao unico:
  *  - "fundo" (padrao): tres cores dominantes e distintas extraidas
- *    automaticamente da imagem de fundo (bgphoto do usuario
- *    predomina; sem ela, vale a identidade do tema claro/escuro
- *    e sua imagem embutida, 1.83), sem precisar tocar em
- *    "Paleta da foto";
+ *    automaticamente da imagem de fundo DO TEMA ATIVO (1.93:
+ *    a foto propria so manda no Tema do usuario; claro/escuro
+ *    nascem da identidade deles, Renascimento da obra da pagina),
+ *    sem precisar tocar em "Paleta da foto";
  *  - "tema": acentos do tema em uso (accent/accent2 + analoga);
  *  - "paleta" (1.70): paleta salva/gerada em Cores escolhida em
  *    Temas > Paleta do app, aplicada de forma inteligente (cores
@@ -45,9 +45,15 @@ public final class ButtonColors{
    if(smart!=null)return smart;
    return themePalette(accent,accent2,dark);} // sem snapshot: acentos
   if(TEMA.equals(mode)||st==null)return themePalette(accent,accent2,dark);
-  String path=st.s("bgphoto","");
-  // 1.83: sem foto propria, o fundo e a imagem da identidade do
-  // tema e o grading nasce dela (nao mais da capa).
+  // 1.93: foto guardada NAO vaza p/ outro tema. Fora do Tema do
+  // usuario, o grading e o do tema ativo (identidade/obra).
+  if(!ThemeModes.isUser(st))return ThemeIdentity.palette(dark);
+  return userPalette(st,dark,accent,accent2);
+ }
+ /** Cores nascidas da foto do Tema do usuario (previa na pagina
+  *  dele mesmo com outro tema ativo; sem foto, identidade). */
+ public static int[] userPalette(Store st,boolean dark,int accent,int accent2){
+  String path=st==null?"":st.s("bgphoto","");
   if(path.isEmpty())return ThemeIdentity.palette(dark);
   File f=new File(path);
   String key=path+"@"+f.lastModified()+"@"+dark;

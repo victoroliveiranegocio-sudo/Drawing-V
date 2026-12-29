@@ -32,12 +32,15 @@ public class ThemeSections{
   List<IconsTile> items=new ArrayList<>();
   switch(section){
    case "app":
+    // 1.93: quatro temas exclusivos, um caminho so (ThemeModes).
     items.add(tile(h,"☀","Claro (rosa/azul pastel)",0,
-     ()->{st.putB("dark",false);h.rebuild();}));
+     ()->{ThemeModes.apply(st,ThemeModes.CLARO);h.rebuild();}));
     items.add(tile(h,"☾","Escuro (roxo profundo)",1,
-     ()->{st.putB("dark",true);h.rebuild();}));
-    items.add(tile(h,"▣","Foto de fundo",2,()->h.pickImage(33)));
-    items.add(tile(h,"◐","Paleta da foto",3,()->ThemesScreen.palette(h)));
+     ()->{ThemeModes.apply(st,ThemeModes.ESCURO);h.rebuild();}));
+    items.add(tile(h,"🏛","Renascimento (obra por página)",11,
+     ()->{ThemeModes.apply(st,ThemeModes.RENASCIMENTO);h.rebuild();}));
+    items.add(tile(h,"▣","Tema do usuário (sua foto)",2,
+     ()->UserThemeSettings.open(h)));
     items.add(tile(h,"◐","Paleta do app",4,
      ()->h.show(AppPaletteSettings.build(h),"Paleta do app",
       ()->AppPaletteSettings.build(h))));
@@ -66,8 +69,8 @@ public class ThemeSections{
     items.add(tile(h,"◉","Foto de perfil",1,
      ()->h.show(ProfilePhotoSettings.build(h),"Foto de perfil",
       ()->ProfilePhotoSettings.build(h))));
-    items.add(tile(h,"▣","Foto de fundo",2,()->h.pickImage(33)));
-    items.add(tile(h,"◐","Paleta da foto",3,()->ThemesScreen.palette(h)));
+    items.add(tile(h,"▣","Tema do usuário (sua foto)",2,
+     ()->UserThemeSettings.open(h)));
     items.add(tile(h,"⌂","Ver inicial",4,()->h.go("Início")));
     break;
    case "pastas":
@@ -149,7 +152,7 @@ public class ThemeSections{
  }
  static String subtitle(String section){
   switch(section){
-   case "app":return "Modo, fundo, paleta, fonte, menu, animações e janelas flutuantes de tudo. Arraste da borda para voltar.";
+   case "app":return "Tema ativo (claro, escuro, Renascimento ou o seu), paleta, fonte, menu, animações e janelas flutuantes de tudo. Arraste da borda para voltar.";
    case "inicio":return "Capa, imagem inferior e foto de perfil da tela inicial.";
    case "pastas":return "Capas, miniaturas e navegação das pastas.";
    case "pranchetas":return "Estilo das pranchetas e ritmo das animações.";

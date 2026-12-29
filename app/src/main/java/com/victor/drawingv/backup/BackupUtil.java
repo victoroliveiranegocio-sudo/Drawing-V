@@ -16,7 +16,22 @@ public class BackupUtil{
   // zerava base/laterais ajustados (fromStore remigraria).
   root.put(com.victor.drawingv.home.LowerGradientConfig.K_FITTED,
    st.i(com.victor.drawingv.home.LowerGradientConfig.K_FITTED,0));
-  root.put("dark",st.b("dark",false));root.put("themeMode",st.s("themeMode","")); // 1.92root.put("a11y",st.b("a11y",false));
+  // 1.93: tema ativo (quatro exclusivos) + ajustes do Tema do
+  // usuario; a foto viaja no mediaMap/media como sempre.
+  root.put("dark",st.b("dark",false));
+  root.put("themeMode",ThemeModes.resolve(st));
+  root.put("themeV193",true);
+  root.put(ThemeModes.K_USER_DARK,
+   st.b(ThemeModes.K_USER_DARK,st.b("dark",false)));
+  root.put(ThemeModes.K_USER_SHARP,ThemeModes.clampSharp(
+   st.p.contains(ThemeModes.K_USER_SHARP)
+    ?st.i(ThemeModes.K_USER_SHARP,55)
+    :st.i("bgsharp",st.i("bgop",55))));
+  if(st.p.contains(ThemeModes.K_USER_ACCENT))
+   root.put(ThemeModes.K_USER_ACCENT,st.i(ThemeModes.K_USER_ACCENT,0));
+  if(st.p.contains(ThemeModes.K_USER_ACCENT2))
+   root.put(ThemeModes.K_USER_ACCENT2,st.i(ThemeModes.K_USER_ACCENT2,0));
+  root.put("a11y",st.b("a11y",false));
   root.put("accent",st.i("accent",0));root.put("accent2",st.i("accent2",0));
   root.put("bgsharp",st.i("bgsharp",st.i("bgop",55)));
   root.put("popupBlur",Theme.clampPopupBlur(st.i("popupBlur",70))); // 1.75
@@ -323,13 +338,9 @@ public class BackupUtil{
   if(r.has(com.victor.drawingv.home.LowerGradientConfig.K_FITTED))
    st.putI(com.victor.drawingv.home.LowerGradientConfig.K_FITTED,
     r.optInt(com.victor.drawingv.home.LowerGradientConfig.K_FITTED));
-  if(r.has("dark"))st.putB("dark",r.optBoolean("dark"));
-  // 1.92: tema Renascimento no backup; antigo sem themeMode
-  // restaura claro/escuro pelo dark dele, sem quebrar nada.
-  if(r.has("themeMode")){String tm=r.optString("themeMode","");
-   st.putS("themeMode",Renaissance.MODE.equals(tm)?tm
-    :"claro".equals(tm)||"escuro".equals(tm)?tm:"");}
-  else if(r.has("dark"))st.putS("themeMode",r.optBoolean("dark")?"escuro":"claro");
+  // 1.93: tema decidido depois da midia (abaixo): backup novo
+  // traz o tema ativo; antigo com foto era foto predominando,
+  // entao restaura como Tema do usuario, sem quebrar nada.
   if(r.has("a11y"))st.putB("a11y",r.optBoolean("a11y"));
   if(r.optInt("accent",0)!=0)st.putI("accent",r.optInt("accent"));
   if(r.optInt("accent2",0)!=0)st.putI("accent2",r.optInt("accent2"));
@@ -356,13 +367,67 @@ public class BackupUtil{
    for(String x:toList(r.optJSONArray(lk)))if(!cur.contains(x))cur.add(x);
    st.list(lk,cur);}
   JSONObject mm=r.optJSONObject("mediaMap");
+  boolean restoredBg=false;
   if(mm!=null)for(String k:new String[]{"cover","profile","bgphoto","paletteImage","homeLower"}){
     if(!mm.has(k))continue;
     String mv=mm.optString(k);
     String saved=mv.contains("/")
      ?saveByOriginalPath(h,map,mv)
      :saveMedia(h,map,"media/"+safeBase(mv));
-    if(saved!=null)st.putS(k,saved);}
+    if(saved!=null){st.putS(k,saved);
+     if("bgphoto".equals(k))restoredBg=true;}}
+  // 1.93 tema restaurado: novo = tema ativo + ajustes do
+  // usuario; antigo com foto no backup = Tema do usuario
+  // (era o visual dele); antigo sem foto = claro/escuro/
+  // Renascimento do backup. Foto guardada nunca e apagada.
+  {
+   String tm=r.optString("themeMode","");
+   boolean newBackup=r.optBoolean("themeV193",false)
+    ||ThemeModes.USUARIO.equals(tm);
+   boolean backupPhoto=restoredBg||(mm!=null&&mm.has("bgphoto")
+    &&!st.s("bgphoto","").isEmpty());
+   if(r.has(ThemeModes.K_USER_DARK))
+    st.putB(ThemeModes.K_USER_DARK,
+     r.optBoolean(ThemeModes.K_USER_DARK));
+   if(r.has(ThemeModes.K_USER_SHARP))
+    st.putI(ThemeModes.K_USER_SHARP,ThemeModes.clampSharp(
+     r.optInt(ThemeModes.K_USER_SHARP,55)));
+   if(r.optInt(ThemeModes.K_USER_ACCENT,0)!=0)
+    st.putI(ThemeModes.K_USER_ACCENT,
+     r.optInt(ThemeModes.K_USER_ACCENT));
+   if(r.optInt(ThemeModes.K_USER_ACCENT2,0)!=0)
+    st.putI(ThemeModes.K_USER_ACCENT2,
+     r.optInt(ThemeModes.K_USER_ACCENT2));
+   String mode;
+   if(newBackup&&ThemeModes.valid(tm))mode=tm;
+   else if(!newBackup&&backupPhoto){
+    mode=ThemeModes.USUARIO;
+    if(!r.has(ThemeModes.K_USER_DARK)&&r.has("dark"))
+     st.putB(ThemeModes.K_USER_DARK,r.optBoolean("dark"));
+    if(!r.has(ThemeModes.K_USER_SHARP)&&r.has("bgsharp"))
+     st.putI(ThemeModes.K_USER_SHARP,ThemeModes.clampSharp(
+      r.optInt("bgsharp",55)));
+    if(r.optInt("accent",0)!=0)
+     st.putI(ThemeModes.K_USER_ACCENT,r.optInt("accent"));
+    if(r.optInt("accent2",0)!=0)
+     st.putI(ThemeModes.K_USER_ACCENT2,r.optInt("accent2"));
+   }
+   else if(ThemeModes.valid(tm)
+     &&!ThemeModes.USUARIO.equals(tm))mode=tm;
+   else if(r.has("dark"))
+    mode=r.optBoolean("dark")?ThemeModes.ESCURO:ThemeModes.CLARO;
+   else mode=ThemeModes.resolve(st);
+   // Aplica sem snapshot de saida (restauracao manda): grava
+   // direto tema + dark derivado + nitidez do usuario se ativo.
+   st.putS("themeMode",mode);
+   st.putB("dark",ThemeModes.darkFor(mode,st));
+   st.putB("themeV193",true);
+   if(ThemeModes.USUARIO.equals(mode)
+     &&st.p.contains(ThemeModes.K_USER_SHARP)){
+    int sharp=ThemeModes.clampSharp(
+     st.i(ThemeModes.K_USER_SHARP,55));
+    st.putI("bgsharp",sharp);st.putI("bgop",sharp);}
+  }
   if(mm!=null&&mm.has("homeLower")&&!r.optString("homeLowerSource").isEmpty())st.putS("homeLowerSource",r.optString("homeLowerSource"));
   // 1.51: gradiente da inferior volta com clamp (backup velho sem
   // as chaves mantem o ajuste atual).
@@ -517,7 +582,11 @@ public class BackupUtil{
    st.putS("focus",prof.optString("focus",""));}
   String cover=saveMedia(h,map,"profile-cover.img");if(cover!=null)st.putS("cover",cover);
   String photo=saveMedia(h,map,"profile-photo.img");if(photo!=null)st.putS("profile",photo);
-  String theme=saveMedia(h,map,"theme-photo.img");if(theme!=null)st.putS("bgphoto",theme);
+  String theme=saveMedia(h,map,"theme-photo.img");
+  if(theme!=null){st.putS("bgphoto",theme);
+   // Foto de tema do VICTOR CRIA entra como Tema do usuario
+   // ativo (era o visual predominante de la), ajustes guardados.
+   ThemeModes.apply(st,ThemeModes.USUARIO);}
   // sites
   List<String> sites=new ArrayList<>(st.list("sites"));
   collectUrls(r.optJSONArray("socialLinks"),sites);collectUrls(r.optJSONArray("sites"),sites);

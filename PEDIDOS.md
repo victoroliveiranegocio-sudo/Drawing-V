@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-28, base 1.92/93.
+Ultima sincronizacao: 2026-12-28, base 1.93/94.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -256,7 +256,7 @@ Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
 lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
-### Temas — feito (1.92)
+### Temas — feito (1.93)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
 configuracoes dedicadas a cada pagina.
@@ -288,6 +288,25 @@ Autorretrato de Durer), subpagina herda a mais proxima,
 mesmas configuracoes (nitidez, profundidade, parallax,
 grading da obra), foto propria predomina sem se perder,
 backup com themeMode validado e antigo restaurando.
+Pedido executado na 1.93 (diagnostico dele 2026-12-28, print
+1.92 Noite Estrelada mandando: foto propria predominava sempre
+e Claro/Escuro/Renascimento mudavam por baixo sem aparecer;
+aprovado "Isso mesmo do jeitinho que quero pode fazer"):
+quatro temas mutuamente exclusivos em Temas - Aparencia
+(Claro, Escuro, Renascimento, Tema do usuario), o escolhido
+aparecendo no app inteiro com fundo e grading nascidos dele,
+um caminho so de cor/fundo (core/ThemeModes). Tema do
+usuario: foto da galeria ou das pastas predominando e
+baseando cores como antes, TODAS as configuracoes num unico
+lugar (escolher/trocar/remover, nitidez/desfoque com previa
+em tempo real 1.91, textos, cores nascidas dela, previa).
+Trocar de tema nao apaga foto nem ajustes; voltar restaura
+tudo; sem foto convida a escolher sem quebrar. Migracao:
+com foto aplicada, Tema do usuario ativo e visual identico;
+sem foto, mantem o tema atual. Backup novo guarda tema ativo
++ foto/ajustes; antigo com foto restaura como Tema do
+usuario. Renascimento/profundidade/parallax/janelas/Museu/
+1.91 intactos.
 Pagina nova MUSEU DE BOLSO (Funcoes/Inspiracao/Temas):
 acervo offline do Renascimento — movimento/virada de
 chave, linha do tempo, 14 artistas com ficha, obras com

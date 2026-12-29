@@ -9,9 +9,9 @@ import java.util.*;
  *  com o Pipeline dele e aprovada uma a uma (12 fundos verticais
  *  1080px, centro calmo p/ texto). Mesmas configuracoes dos temas
  *  claro/escuro: nitidez do fundo, profundidade de campo,
- *  parallax e grading nascendo da obra da pagina; foto propria
- *  (bgphoto) continua predominando quando ativa e trocar de
- *  volta nao perde nada. Pagina sem obra propria herda a mais
+ *  parallax e grading nascendo da obra da pagina. Um dos
+ *  quatro temas exclusivos (1.93): ativo, a obra e o fundo;
+ *  a foto propria guardada so aparece no Tema do usuario. Pagina sem obra propria herda a mais
  *  proxima coerente (mapa abaixo). Imagens viajam em base64 em
  *  assets (repositorio so aceita texto, mesmo caminho das
  *  identidades 1.83), decode fora da UI, cache pequeno (3 fundos
@@ -48,6 +48,7 @@ public final class Renaissance{
   {"Inspiração","inspiracao-a-tempestade"},
   {"Museu de Bolso","pastas-escola-de-atenas"},
   {"Temas","temas-a-primavera"},
+  {"Tema do usuário","temas-a-primavera"}, // 1.93
   {"Backup","backup-o-diluvio"},
   {"Ajuda","ajuda-sobre-autorretrato-durer"},
   {"Sobre","ajuda-sobre-autorretrato-durer"}};

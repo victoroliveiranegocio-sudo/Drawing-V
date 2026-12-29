@@ -9,10 +9,10 @@ import java.io.InputStream;
  *    pastel (assets/fundo-claro.jpg.b64); textos PRETOS.
  *  - ESCURO: roxo profundo sobre preto, brilho violeta central
  *    (assets/fundo-escuro.jpg.b64); textos BRANCOS.
- * As imagens sao o fundo predominante quando o tema e selecionado
- * e nao ha foto de fundo propria (bgphoto): com bgphoto, a imagem
- * do usuario predomina e o grading segue ela (ButtonColors modo
- * fundo extrai dela, como sempre). Sem bgphoto, o grading geral
+ * As imagens sao o fundo predominante quando claro/escuro e o
+ * tema ATIVO (1.93, quatro temas exclusivos): a foto propria
+ * guardada so predomina no Tema do usuario, e o grading segue
+ * o tema ativo (ButtonColors modo fundo). O grading geral
  * (botoes/icones/menus/janelas/cartoes/destaques) nasce destas
  * paletas, amostradas das imagens e aprofundadas so o bastante
  * p/ contraste de botao (texto do modo ja contrasta: preto sobre
