@@ -177,6 +177,7 @@ public class ExtraScreens{
    +"github.com/victoroliveiranegocio-sudo/Drawing-V "
    +"(README.md, versão por versão)."));
   String[][] changes={
+   {"1.91","Fluidez: imagem inferior pronta junto com a tela ao abrir; rolagem mais leve em todas as páginas e em Pastas, com a profundidade mantida; barra de nitidez do fundo e os outros reguladores atuam em tempo real, sincronizados com o dedo, sem a página pular nem perder a rolagem."},
    {"1.90","Profundidade de campo no app inteiro: fundo levemente fora de foco com vinheta suave (pré-calculado, sem travar), pastas/pranchetas/livros/sites e cartões flutuando com sombra macia, janela flutuante perto com sombra e borda luminosa fina (desfoque real dentro mantido) e fundo andando mais devagar ao rolar. Regulador em Temas (0–100%, padrão 55%; 0% é o visual anterior exato), com prévia ao vivo."},
    {"1.89","Lote profissional: backup testado de ponta a ponta e corrigido (lixeira, pasta/prancheta vazia, tempo de estudo, notas e imagens homônimas voltam na restauração; importar de novo não duplica); biblioteca grande mais leve (proporções em cache, miniatura dimensionada à célula); erro em linguagem simples ao reabrir; Ajuda cobrindo cada página e esta página Sobre."},
    {"1.88","Mesclas da roda com 8 opções (3 e 4 cores) e 7 proporções na Complementar; paleta da imagem com até 20 cartões de mistura; página nova e independente da paleta da imagem; segurar em qualquer imagem gera a paleta dela."},

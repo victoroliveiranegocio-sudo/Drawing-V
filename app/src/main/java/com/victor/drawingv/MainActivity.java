@@ -256,8 +256,32 @@ public class MainActivity extends Activity implements Host{
   java.util.List<ScrollView> svs=new ArrayList<>();collectScrollViews(v,svs);
   for(int i=0;i<Math.min(scrolls.size(),svs.size());i++){
    final ScrollView sv=svs.get(i);final int y=scrolls.get(i);
-   sv.post(()->sv.scrollTo(0,y));}
+   if(y<=0)continue;
+   // 1.91: restaurar a rolagem no layout, ANTES do primeiro
+   // desenho da pagina nova. So com post() ela nascia no topo,
+   // desenhava um quadro la e pulava p/ a posicao guardada
+   // (o pulo topo<->secao do video do desfoque em Temas).
+   sv.addOnLayoutChangeListener(new View.OnLayoutChangeListener(){
+    public void onLayoutChange(View vv,int l,int t,int r,int b,
+      int ol,int ot,int orr,int ob){
+     sv.removeOnLayoutChangeListener(this);
+     sv.scrollTo(0,y);}});
+   sv.post(()->{if(sv.getScrollY()!=y)sv.scrollTo(0,y);});}
   e.themeGen=themeGen;snapshotGens(e);
+ }
+ /** 1.91: regulador gravado com previa ao vivo ja na tela. So
+  *  reler o tema (proximas paginas nascem com o valor novo) e
+  *  marcar a pagina atual como atualizada: nada de reconstruir
+  *  debaixo do dedo, pular p/ o topo ou perder a rolagem. As
+  *  retidas ficam velhas pela geracao (putIQuiet) e se
+  *  reconstroem ao voltar, com a rolagem delas. */
+ public void sliderSaved(){
+  if(Looper.myLooper()!=Looper.getMainLooper()){
+   ActionNet.ui(this,this::sliderSaved);return;}
+  theme=new Theme(store);Motion.configure(store);
+  Nav.Entry e=nav.top();
+  if(e!=null){e.themeGen=themeGen;snapshotGens(e);}
+  lastRebuildAt=System.currentTimeMillis();
  }
  void collectScrolls(View v,java.util.List<Integer> out){
   if(v instanceof ScrollView)out.add(((ScrollView)v).getScrollY());

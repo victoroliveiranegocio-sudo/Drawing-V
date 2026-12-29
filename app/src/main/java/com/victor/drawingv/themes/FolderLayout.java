@@ -109,8 +109,9 @@ public class FolderLayout{
     tv.setText(label+": "+Theme.clampScale(p+70)+"%");}
    public void onStartTrackingTouch(SeekBar s){}
    public void onStopTrackingTouch(SeekBar s){
-    h.store().putI(key,Theme.clampScale(s.getProgress()+70));
-    h.rebuild();}});
+    // 1.91: grava sem reconstruir/pular; Pastas volta atualizada.
+    h.store().putIQuiet(key,Theme.clampScale(s.getProgress()+70));
+    h.sliderSaved();}});
   col.addView(sb);
   col.addView(Ui.sub(c,t,"Esquerda: menor • Direita: maior"));
  }

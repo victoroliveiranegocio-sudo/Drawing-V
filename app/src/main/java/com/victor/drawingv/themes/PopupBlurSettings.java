@@ -26,12 +26,14 @@ public class PopupBlurSettings{
     label.setText("Intensidade do desfoque: "+value[0]+"%");}
    public void onStartTrackingTouch(SeekBar s){}
    public void onStopTrackingTouch(SeekBar s){
-    st.putI("popupBlur",Theme.clampPopupBlur(s.getProgress()));}});
+    // 1.91: grava sem reconstruir a pagina debaixo do dedo.
+    st.putIQuiet("popupBlur",Theme.clampPopupBlur(s.getProgress()));
+    h.sliderSaved();}});
   col.addView(sb);
   col.addView(Ui.sub(c,t,"Esquerda: fundo real nítido atrás do véu • Direita: desfoque máximo (padrão 70%). Fora da janela tudo continua nítido."));
   LinearLayout row=Ui.row(c);
   row.addView(Ui.pill(c,t,"Testar janela",v->{
-   st.putI("popupBlur",value[0]);
+   st.putIQuiet("popupBlur",value[0]);h.sliderSaved();
    Motion.showDialog(new AlertDialog.Builder(c)
     .setTitle("Janela de teste")
     .setMessage("O fundo atrás desta janela está desfocado em "+value[0]+"%, com sombra desfocada a 50% atrás dela.")
@@ -39,7 +41,7 @@ public class PopupBlurSettings{
   row.addView(Ui.pill(c,t,"Voltar ao padrão (70%)",v->{
    value[0]=70;sb.setProgress(70);
    label.setText("Intensidade do desfoque: 70%");
-   st.putI("popupBlur",70);}));
+   st.putIQuiet("popupBlur",70);h.sliderSaved();}));
   col.addView(row);
   h.setPlusOptions(PlusOption.page("Temas","✎",()->h.go("Temas")));
   return Ui.scroll(c,col);

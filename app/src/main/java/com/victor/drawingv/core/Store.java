@@ -12,6 +12,19 @@ public class Store{
  public void putB(String k,boolean v){boolean old=b(k,!v);p.edit().putBoolean(k,v).apply();if(old!=v)changed(k);}
  public int i(String k,int d){try{return p.getInt(k,d);}catch(ClassCastException e){try{return Integer.parseInt(s(k,""+d));}catch(Exception x){return d;}}}
  public void putI(String k,int v){int old=i(k,Integer.MIN_VALUE);p.edit().putInt(k,v).apply();if(old!=v)changed(k);}
+ /** 1.91: gravar regulador visual SEM reconstruir a pagina debaixo
+  *  do dedo. Causa do pulo em Temas (video 2026-12-28): gravar
+  *  bgsharp durante o arrasto publicava T_THEME e a pagina era
+  *  reconstruida no meio do gesto, pulando entre o topo e a secao
+  *  Nitidez do fundo. A previa ja esta aplicada ao vivo pela
+  *  propria pagina; aqui so persiste e sobe a GERACAO do topico
+  *  (evento "gen", que a MainActivity ignora p/ reconstruir), p/
+  *  pagina retida voltar atualizada ao ser apresentada. */
+ public void putIQuiet(String k,int v){int old=i(k,Integer.MIN_VALUE);
+  p.edit().putInt(k,v).apply();if(old!=v)changedQuiet(k);}
+ public void putSQuiet(String k,String v){String old=s(k,null);
+  p.edit().putString(k,v).apply();
+  if(old==null?!"".equals(v):!old.equals(v))changedQuiet(k);}
  // Uma so escrita (edit/apply) p/ estado de rolagem do site: varias
  // escritas seguidas no retorno geravam a travada percebida.
  public void putScrollState(String root,String cur,int y){
@@ -30,7 +43,15 @@ public class Store{
   *  Rolagem/posicao/transitorio nao avisa (seria reconstruir a toa e
   *  gastar bateria); tema/perfil/cores/estudo/dados avisam coalescidos
   *  e sobem a geracao, p/ tela retida nunca voltar velha. */
+ static void changedQuiet(String k){
+  String topic=topicOf(k);
+  if(topic!=null)ActionNet.bump(topic);}
  static void changed(String k){
+  String topic=topicOf(k);
+  if(topic==null)return;
+  ActionNet.bump(topic);ActionNet.publish(topic,k,"");}
+ /** Topico dono da chave, ou null p/ transitorio (rolagem etc.). */
+ static String topicOf(String k){
   if(k==null||k.startsWith("scroll:")||k.startsWith("lasturl:")
    ||k.startsWith("boardcam:")||k.startsWith("boardpos:")
    ||k.startsWith("boardsel:")||k.startsWith("pdfpage:")
@@ -38,7 +59,7 @@ public class Store{
    ||k.equals("lessonsAppPkg")||k.equals("lessonsAppLabel")
    ||k.equals("booksScroll")||k.startsWith("booksIndex")||k.equals("importFolder")||k.startsWith("anim")
    ||k.equals("importBoard")
-   ||k.startsWith("homeLowerPending")||k.equals("homeLowerAiPrompt"))return;
+   ||k.startsWith("homeLowerPending")||k.equals("homeLowerAiPrompt"))return null;
   String topic;
   if(k.equals("dark")||k.equals("font")||k.equals("fonts")||k.equals("bgphoto")
    ||k.equals("bgsharp")||k.equals("bgop")||k.equals("popupBlur")||k.equals(Depth.KEY)||k.equals("accent")||k.equals("accent2")
@@ -62,6 +83,6 @@ public class Store{
   else if(k.equals("studying")||k.equals("breakMins")||k.startsWith("boardtime:"))
    topic=ActionNet.T_STUDY;
   else topic=ActionNet.T_DATA;
-  ActionNet.bump(topic);ActionNet.publish(topic,k,"");}
+  return topic;}
  public File dir(String n){File f=new File(ctx.getFilesDir(),n);f.mkdirs();return f;}
 }

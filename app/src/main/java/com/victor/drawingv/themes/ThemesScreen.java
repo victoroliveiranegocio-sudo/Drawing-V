@@ -32,15 +32,20 @@ public class ThemesScreen{
   col.addView(Ui.text(c,t,"Nitidez do fundo",18,true));
   SeekBar sb=Ui.seek(c,t);sb.setMax(100);sb.setProgress(t.bgSharpness);
   sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-   final long[] lastSave={0};
-   public void onProgressChanged(SeekBar s,int p,boolean u){if(!u)return;
-    long now=System.currentTimeMillis();
-    if(now-lastSave[0]>300){lastSave[0]=now;st.putI("bgsharp",p);st.putI("bgop",p);}
-    h.previewBackground(p);}
+   // 1.91: arrastar e SO previa em tempo real (fundo atras da
+   // pagina, sincronizado com o dedo). Antes gravava a cada
+   // 300ms no meio do gesto e cada gravacao reconstruia Temas
+   // (pulo topo<->Nitidez, rolagem perdida) — video dele.
+   public void onProgressChanged(SeekBar s,int p,boolean u){
+    if(u)h.previewBackground(p);}
    public void onStartTrackingTouch(SeekBar s){}
    public void onStopTrackingTouch(SeekBar s){
-    st.putI("bgsharp",s.getProgress());st.putI("bgop",s.getProgress());
-    h.rebuild();}});
+    // Soltar: grava sem reconstruir, previa final exata (sem
+    // salto), pagina parada onde esta com a rolagem intacta.
+    st.putIQuiet("bgsharp",s.getProgress());
+    st.putIQuiet("bgop",s.getProgress());
+    h.previewBackground(s.getProgress());
+    h.sliderSaved();}});
   col.addView(sb);
   col.addView(Ui.sub(c,t,"Esquerda: desfoque máximo • Direita: nítido. Sem foto própria, o fundo é a imagem do tema (claro pastel, escuro roxo); a nitidez vale para a foto de fundo escolhida."));
   h.setPlusOptions(

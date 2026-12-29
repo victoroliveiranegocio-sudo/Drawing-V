@@ -33,7 +33,7 @@ public class ProfilePhotoSettings{
     (key.equals(t.profileShape)?"✓ ":"")+label,i,
     v->{st.putS("profileShape",key);h.toast("Foto: "+label);h.rebuild();}));}
   Ui.grid(c,col,shapes,2);
-  slider(h,col,"Tamanho da foto",t.profileSize,70,140,"%","profileSize");
+  slider(h,col,"Tamanho da foto",t.profileSize,70,140,"%","profileSize",preview,prow);
   col.addView(Ui.text(c,t,"Borda",19,true));
   col.addView(Ui.sub(c,t,t.profileBorderHue<0||t.profileBorderWidth<=0
    ?"Sem borda. Arraste a cor da roda para ligar."
@@ -59,14 +59,20 @@ public class ProfilePhotoSettings{
    public void onProgressChanged(SeekBar s,int p,boolean u){
     if(!u)return;
     hueSample.setBackgroundColor(Color.HSVToColor(
-     new float[]{p,.78f,.92f}));}
+     new float[]{p,.78f,.92f}));
+    // 1.91: previa viva na foto, sem reconstruir a pagina.
+    t.profileBorderHue=p;
+    if(t.profileBorderWidth<=0)t.profileBorderWidth=8;
+    preview.configure(t);}
    public void onStartTrackingTouch(SeekBar s){}
    public void onStopTrackingTouch(SeekBar s){
-    st.putI("profileBorderHue",s.getProgress());
-    if(st.i("profileBorderWidth",0)<=0)st.putI("profileBorderWidth",8);
-    h.rebuild();}});
+    // 1.91: grava sem reconstruir/pular; inicial/perfil atualizam.
+    st.putIQuiet("profileBorderHue",s.getProgress());
+    if(st.i("profileBorderWidth",0)<=0)
+     st.putIQuiet("profileBorderWidth",8);
+    h.sliderSaved();}});
   col.addView(hue);
-  slider(h,col,"Espessura da borda",t.profileBorderWidth,0,28,"","profileBorderWidth");
+  slider(h,col,"Espessura da borda",t.profileBorderWidth,0,28,"","profileBorderWidth",preview,prow);
   PinterestMenu.section(c,t,col,"Foto",Arrays.asList(
    Icons.menuTile(c,t,"◉","Trocar foto",0,v->h.pickImage(32)),
    Icons.menuTile(c,t,"◉","Abrir Perfil",1,v->h.go("Perfil")),
@@ -78,7 +84,8 @@ public class ProfilePhotoSettings{
   return Ui.scroll(c,col);
  }
  static void slider(Host h,LinearLayout col,String label,int value,
-   int min,int max,String suffix,String key){
+   int min,int max,String suffix,String key,
+   ProfilePhotoView preview,LinearLayout prow){
   Context c=h.activity();Theme t=h.theme();
   TextView tv=Ui.text(c,t,label+": "+value+suffix,17,true);col.addView(tv);
   SeekBar sb=Ui.seek(c,t);sb.setMax(max-min);
@@ -86,10 +93,21 @@ public class ProfilePhotoSettings{
   sb.setContentDescription(label);
   sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
    public void onProgressChanged(SeekBar s,int p,boolean u){
-    if(u)tv.setText(label+": "+(p+min)+suffix);}
+    if(!u)return;
+    tv.setText(label+": "+(p+min)+suffix);
+    // 1.91: previa viva (tamanho/borda na foto) com o dedo,
+    // pagina parada; gravar so ao soltar, sem reconstruir.
+    if("profileSize".equals(key)){
+     t.profileSize=p+min;
+     int ph=Math.round(300*t.profileSize/100f);
+     int pw=ProfilePhotoView.widthFor(t.profileShape,ph);
+     preview.setLayoutParams(new LinearLayout.LayoutParams(pw,ph));
+    }else if("profileBorderWidth".equals(key)){
+     t.profileBorderWidth=p+min;preview.configure(t);}}
    public void onStartTrackingTouch(SeekBar s){}
    public void onStopTrackingTouch(SeekBar s){
-    h.store().putI(key,s.getProgress()+min);h.rebuild();}});
+    h.store().putIQuiet(key,s.getProgress()+min);
+    h.sliderSaved();}});
   col.addView(sb);
   col.addView(Ui.sub(c,t,"Esquerda: menor • Direita: maior"));
  }

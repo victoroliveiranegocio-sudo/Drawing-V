@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-28, base 1.90/91.
+Ultima sincronizacao: 2026-12-28, base 1.91/92.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -42,7 +42,7 @@ Ultima sincronizacao: 2026-12-28, base 1.90/91.
 
 ## Paginas
 
-### App inteiro — feito (1.90)
+### App inteiro — feito (1.91)
 Vale para todas as paginas: navegacao e retorno, botao + flutuante,
 fade entre telas, tela toda no POCO M6 Pro, segurar imagem abre opcoes.
 Pedido executado na 1.70: animacoes sincronizadas sem atrasos/falhas,
@@ -122,7 +122,23 @@ sem notificacao/fundo/envio automatico; Ajuda cobrindo
 cada pagina atual e pagina Sobre com versao e registro
 de mudancas por versao. Backup antigo restaura.
 
-### Inicio — feito (1.82)
+Correcoes executadas na 1.91 ("pode fazer" 2026-12-28 21:54,
+videos dele na 1.90): (a) imagem inferior atrasada ao abrir —
+3 decodes em paralelo com prioridade de exibicao, sem fade
+proprio, copia de ambiente fora da UI; (b) leve engasgo ao
+rolar em todas as paginas, mais evidente em Pastas — card de
+profundidade nao desliga mais o recorte do pai, parallax so
+em pixel inteiro, grade virtual sem revarrer 1000 itens por
+quadro, capa/inferior em camada de hardware, ondas ~20fps,
+profundidade/visual preservados; (c) regulador Nitidez do
+fundo em Temas pulando entre topo e secao e sem tempo real —
+arrastar e so previa exata sincronizada com o dedo (ultimo
+valor vence), soltar grava sem reconstruir nem perder a
+rolagem, sem salto; total nos reguladores irmaos
+(profundidade, desfoque das janelas, tamanhos, foto de
+perfil, gradiente da inferior).
+
+### Inicio — feito (1.91)
 Tela inicial: capa, foto de perfil, nome e foco, atalhos para as paginas.
 Correcao aplicada na 1.82 (atualizacao TOTAL do pedido do
 Perfil): capa, imagem inferior e foto de perfil em alta
@@ -130,7 +146,7 @@ resolucao pelo caminho hi-res (2560/768px), sem o teto de
 miniatura de 384px do POCO nem cache recomprimido que
 lavavam as tres. Layout/ondas/gradiente intactos.
 
-### Pastas — pendente
+### Pastas — feito (1.91)
 Grade das pastas com mosaico das miniaturas contidas; + com Nova pasta
 e Importar imagens.
 Pedido: (vazio)
@@ -240,7 +256,7 @@ Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
 lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
-### Temas — feito (1.83)
+### Temas — feito (1.91)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
 configuracoes dedicadas a cada pagina.

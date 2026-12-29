@@ -74,8 +74,8 @@ public class CoverWaves extends View implements Choreographer.FrameCallback{
   if(!isShown()||getWindowVisibility()!=VISIBLE||!ActionNet.canAnimate()
    ||!getGlobalVisibleRect(new android.graphics.Rect())){
    stop();return;} // escondida/economia/termico: congela sem gastar
-  if(lastFrame!=0&&(frameTimeNanos-lastFrame)<30000000L){
-   Choreographer.getInstance().postFrameCallback(this);return;} // ~30fps
+  if(lastFrame!=0&&(frameTimeNanos-lastFrame)<48000000L){
+   Choreographer.getInstance().postFrameCallback(this);return;} // ~20fps (1.91: onda de 14s nao precisa de 30; sobra quadro p/ rolagem)
   if(lastFrame!=0){
    long deltaMs=Math.min(50,(frameTimeNanos-lastFrame)/1000000L);
    // 1.67: ondas no ritmo do Geral selecionado (0,5x metade,

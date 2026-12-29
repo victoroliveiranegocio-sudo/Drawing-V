@@ -34,6 +34,18 @@ public final class Depth{
  // ---------- plano distante: fundo pre-calculado ----------
  private static Bitmap cachedSrc,cachedOut;
  private static String cachedKey="",wantedKey="";
+ // 1.91: previa de regulador em tempo real — ultimo valor vence.
+ // Antes: faixa de 5 em 5 + fila IO compartilhada com decodes,
+ // render velho rodando ate o fim e o novo esperando atras: a
+ // barra nao atuava em tempo real nem em sincronia com o dedo
+ // (relato dele 2026-12-28). Agora valor EXATO, lane interativa,
+ // coalescencia pelo mais recente (o intermediario nem renderiza)
+ // e base reduzida em cache p/ cada render ser pequeno.
+ private static Bitmap baseSrc,baseBmp;private static float baseFactor=1f;
+ private static String pendingKey="";
+ private static Bitmap pendingSrc;
+ private static int pendingSharp,pendingDepth;
+ private static boolean pendingDark,rendering=false;
  private static WeakReference<ImageView> bgRef;
  private static int parallaxDepth=DEFAULT;
  static{ActionNet.registerCache("depth-bg",level->{
@@ -62,32 +74,66 @@ public final class Depth{
   if(src==null){view.setImageBitmap(null);
    BackgroundBlur.clearEffect(view);return;}
   int sharp=effectiveSharpness(t,identity);
-  int sharpBucket=Math.round(sharp/5f)*5;
-  int depthBucket=Math.round(t.depth/5f)*5;
-  String key=System.identityHashCode(src)+":"+sharpBucket
-   +":"+depthBucket+":"+(t.dark?"d":"l");
+  String key=System.identityHashCode(src)+":"+sharp
+   +":"+clamp(t.depth)+":"+(t.dark?"d":"l");
   wantedKey=key;
-  float radius=BackgroundBlur.radius(sharp);
-  // Zoom: borda do blur fora da tela (como antes) + margem
-  // do parallax, p/ o fundo andar sem revelar vazio.
-  float zoom=(1f+Math.min(0.14f,radius/1100f))
-   *(1f+0.07f*strength(t.depth));
+  // Zoom estavel durante o arrasto da nitidez (1.91): margem
+  // cheia do blur + margem do parallax pela profundidade; so
+  // o desfoque muda com o dedo, o fundo nao anda/escala junto.
+  float zoom=1.14f*(1f+0.07f*strength(t.depth));
   view.setScaleX(zoom);view.setScaleY(zoom);
   BackgroundBlur.clearEffect(view); // pre-calculado, sem GPU/quadro
   if(key.equals(cachedKey)&&cachedOut!=null&&!cachedOut.isRecycled()){
    view.setImageBitmap(cachedOut);return;}
-  // Uma vez por troca, fora da UI; o fundo atual fica na tela
-  // ate o novo ficar pronto (sem piscar, sem travar a pagina).
-  final Bitmap fsrc=src;final boolean fdark=t.dark;
-  final int fsharp=sharpBucket,fdepth=depthBucket;
-  ActionNet.io("depth:bg:"+key,()->{
-   Bitmap out=render(fsrc,fsharp,fdepth,fdark);
-   if(out==null)return;
-   ActionNet.ui(null,()->{
+  // Fora da UI, ultimo valor vence: o fundo atual fica na tela
+  // ate o novo ficar pronto (sem piscar, sem travar a pagina) e
+  // soltar a barra nao troca de caminho — o valor final e o
+  // mesmo render da previa, sem salto.
+  synchronized(Depth.class){
+   pendingKey=key;pendingSrc=src;pendingSharp=sharp;
+   pendingDepth=clamp(t.depth);pendingDark=t.dark;
+   if(rendering)return;
+   rendering=true;}
+  ActionNet.interactive(null,Depth::renderLoop);
+ }
+ private static void renderLoop(){
+  while(true){
+   final String key;final Bitmap src;
+   final int sharp,depth;final boolean dark;
+   synchronized(Depth.class){
+    key=pendingKey;src=pendingSrc;sharp=pendingSharp;
+    depth=pendingDepth;dark=pendingDark;}
+   Bitmap out=src==null?null:render(baseFor(src),sharp,depth,dark);
+   if(out!=null)ActionNet.ui(null,()->{
     if(!key.equals(wantedKey))return; // troca mais nova venceu
-    cachedSrc=fsrc;cachedOut=out;cachedKey=key;
+    cachedSrc=src;cachedOut=out;cachedKey=key;
     ImageView v=bgRef==null?null:bgRef.get();
-    if(v!=null)v.setImageBitmap(out);});});
+    if(v!=null)v.setImageBitmap(out);});
+   synchronized(Depth.class){
+    if(key.equals(pendingKey)){rendering=false;return;}
+    // dedo andou durante o render: vai direto ao valor atual,
+    // sem renderizar os intermediarios (sincronia com o dedo).
+   }
+  }
+ }
+ /** Base reduzida do fundo (lado maior 720) em cache por fonte:
+  *  o render da previa parte dela, nao da foto inteira a cada
+  *  evento do dedo. O bitmap final continua o mesmo tamanho. */
+ private static Bitmap baseFor(Bitmap src){
+  synchronized(Depth.class){
+   if(src==baseSrc&&baseBmp!=null&&!baseBmp.isRecycled())
+    return baseBmp;}
+  int big=Math.max(src.getWidth(),src.getHeight());
+  Bitmap base=src;
+  if(big>720){
+   float f=720f/big;
+   try{base=Bitmap.createScaledBitmap(src,
+     Math.max(48,Math.round(src.getWidth()*f)),
+     Math.max(48,Math.round(src.getHeight()*f)),true);}
+   catch(Throwable ignored){base=src;}}
+  synchronized(Depth.class){baseSrc=src;baseBmp=base;
+   baseFactor=base==src?1f:big/720f;}
+  return base;
  }
  /** Bitmap do fundo distante: reduz + box blur deslizante
   *  (formas suaves, sem detalhe) + vinheta radial nas bordas.
@@ -97,6 +143,10 @@ public final class Depth{
    float radius=BackgroundBlur.radius(sharp);
    float scale=1f/(1f+radius/16f);
    scale=Math.max(0.12f,Math.min(0.72f,scale));
+   // base reduzida no lugar da fonte: compensa p/ o bitmap
+   // final ter o mesmo tamanho/blur de antes (fator 1 = fonte
+   // ja pequena, nada muda).
+   scale=Math.min(1f,scale*baseFactor);
    int w=Math.max(48,Math.round(src.getWidth()*scale));
    int h=Math.max(48,Math.round(src.getHeight()*scale));
    Bitmap small=Bitmap.createScaledBitmap(src,w,h,true);
@@ -148,18 +198,14 @@ public final class Depth{
    int col=(alpha<<24)|(dark?0x000000:0x2A1450);
    v.setOutlineAmbientShadowColor(col);
    v.setOutlineSpotShadowColor(col);}
-  // Sombra precisa respirar p/ fora da celula: pai imediato
-  // nao recorta filhos (a grade virtual ja fazia isso).
-  v.post(()->{
-   ViewParent parent=v.getParent();
-   // Grade/lista reciclada e rolagem mantem o recorte proprio
-   // (celula saindo da janela nao desenha sobre o vizinho).
-   if(parent instanceof ViewGroup
-     &&!(parent instanceof AbsListView)
-     &&!(parent instanceof ScrollView)
-     &&!(parent instanceof HorizontalScrollView)){
-    ((ViewGroup)parent).setClipChildren(false);
-    ((ViewGroup)parent).setClipToPadding(false);}});
+  // 1.91: NAO desligar o recorte do pai. A 1.90 punha
+  // clipChildren=false em toda linha/coluna com card e isso
+  // derrubava a otimizacao de dano da rolagem (a tela inteira
+  // redesenhava a cada quadro: o leve engasgo em todas as
+  // paginas, mais evidente em Pastas). A sombra continua
+  // desenhando dentro dos limites do pai — as celulas tem
+  // respiro entre si; so a cauda na borda extrema do pai
+  // recorta, como em qualquer grade do Android.
  }
 
  // ---------- primeiro plano: janela proxima ----------
@@ -210,15 +256,24 @@ public final class Depth{
  /** Fundo anda mais devagar que o conteudo, com teto na
   *  margem do zoom (nunca revela vazio nem salta ao voltar:
   *  rolagem 0 = fundo no lugar). */
+ private static int lastShiftPx=Integer.MIN_VALUE;
  public static void onScrollY(int scrollY){
   ImageView bg=bgRef==null?null:bgRef.get();
   if(bg==null)return;
-  if(parallaxDepth<=0){bg.setTranslationY(0f);return;}
+  if(parallaxDepth<=0){
+   if(lastShiftPx!=0){lastShiftPx=0;bg.setTranslationY(0f);}
+   return;}
   float s=strength(parallaxDepth);
   float margin=bg.getHeight()>0
    ?bg.getHeight()*(bg.getScaleY()-1f)/2f*0.92f:0f;
   float shift=Math.min(Math.max(0,scrollY)*0.045f*s,margin);
-  bg.setTranslationY(-shift);
+  // 1.91: so mexer no fundo quando o deslocamento muda de
+  // pixel inteiro — evento de rolagem sub-pixel nao invalida
+  // a tela toda de novo (custo por quadro da rolagem).
+  int px=Math.round(shift);
+  if(px==lastShiftPx)return;
+  lastShiftPx=px;
+  bg.setTranslationY(-px);
  }
  /** Pagina nova/retida: fundo acompanha a rolagem dela (ou
   *  volta ao lugar se a pagina nao rola). */

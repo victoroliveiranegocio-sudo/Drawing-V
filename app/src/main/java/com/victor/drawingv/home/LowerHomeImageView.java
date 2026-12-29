@@ -49,12 +49,21 @@ public class LowerHomeImageView extends FrameLayout{
  public void setImageBitmap(Bitmap bmp){
   sharp.setImageBitmap(bmp);
   if(bmp==null){blurred.setImageBitmap(null);ambient.setImageBitmap(null);return;}
-  int w=Math.max(24,bmp.getWidth()/4),h=Math.max(24,bmp.getHeight()/4);
-  Bitmap small=null;
-  try{small=Bitmap.createScaledBitmap(bmp,w,h,true);}catch(Throwable ignored){}
-  Bitmap soft=small==null?bmp:small;
-  blurred.setImageBitmap(soft);ambient.setImageBitmap(soft);
-  if(Build.VERSION.SDK_INT>=31){WavesBlur31.apply(blurred,18f);WavesBlur31.apply(ambient,28f);}
+  // 1.91: copia desfocada fora da UI (reduzir o bitmap grande
+  // na thread principal travava o quadro da abertura); a camada
+  // nitida ja esta na tela e as de ambiente entram em seguida,
+  // sem piscar. Troca de imagem no meio descarta o velho.
+  final Bitmap src=bmp;
+  com.victor.drawingv.core.ActionNet.io(null,()->{
+   int w=Math.max(24,src.getWidth()/4),h=Math.max(24,src.getHeight()/4);
+   Bitmap small=null;
+   try{small=Bitmap.createScaledBitmap(src,w,h,true);}catch(Throwable ignored){}
+   final Bitmap soft=small==null?src:small;
+   post(()->{
+    if(sharp.getDrawable()==null)return;
+    blurred.setImageBitmap(soft);ambient.setImageBitmap(soft);
+    if(Build.VERSION.SDK_INT>=31){
+     WavesBlur31.apply(blurred,18f);WavesBlur31.apply(ambient,28f);}});});
  }
  static float smoother(float x){
   x=Math.max(0f,Math.min(1f,x));return x*x*x*(x*(x*6f-15f)+10f);}
@@ -76,7 +85,11 @@ public class LowerHomeImageView extends FrameLayout{
    // 1.53: ENCAIXE embaixo/laterais como a capa em cima — matriz
    // propria ancorada na BASE (ver fitMatrix), sem ampliacao de
    // blur/ambiente deslocando a foto das bordas da tela.
-   setScaleType(ScaleType.MATRIX);}
+   setScaleType(ScaleType.MATRIX);
+   // 1.91: camada de hardware — mascara+imagem compostas uma
+   // vez e reusadas ao rolar (saveLayer por quadro era custo
+   // de rolagem na inicial). Visual identico.
+   setLayerType(LAYER_TYPE_HARDWARE,null);}
   public void setImageBitmap(Bitmap bmp){
    super.setImageBitmap(bmp);fitMatrix();}
   /** Preenche largura e altura e ancora a foto na base: a borda

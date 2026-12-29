@@ -56,8 +56,9 @@ public class MenuLayout{
     tv.setText(label+": "+v+"%");} // sem putI por evento do dedo
    public void onStartTrackingTouch(SeekBar s){}
    public void onStopTrackingTouch(SeekBar s){
-    h.store().putI(key,Theme.clampScale(s.getProgress()+70));
-    h.rebuild();}}); // aplica sem sair da pagina
+    // 1.91: grava sem reconstruir/pular; menus voltam atualizados.
+    h.store().putIQuiet(key,Theme.clampScale(s.getProgress()+70));
+    h.sliderSaved();}});
   col.addView(sb);
   col.addView(Ui.sub(c,t,"Esquerda: menor • Direita: maior"));
  }

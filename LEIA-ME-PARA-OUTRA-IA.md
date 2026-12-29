@@ -1,12 +1,30 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **1.90 / versionCode 91** (28/12/2026).
+Snapshot completo do app em **1.91 / versionCode 92** (28/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 1.89:
+Mudanças desde o snapshot 1.90:
+- **1.91**: lote de fluidez (vídeos dele 2026-12-28, profundidade
+  1.90 preservada). Abertura: inferior atrasava (2 decodes, fade
+  próprio, cópia desfocada na UI) — agora 3 decodes com
+  prioridade hi-res de exibição, sem fade na inicial, ambiente
+  fora da UI. Rolagem: `Depth.card` **não** desliga mais
+  `clipChildren` do pai (derrubava o dano otimizado = engasgo
+  em todas as páginas/Pastas), parallax só em pixel inteiro,
+  `VirtualGrid` só revarre após 350px, capa/inferior em camada
+  de hardware, ondas ~20fps. Reguladores: arrastar é **só
+  prévia** (valor exato, render interativo último-vence, base
+  em cache, zoom estável); soltar grava `Store.putIQuiet`
+  (persiste + geração, **sem reconstruir** a página/rolagem) —
+  TOTAL: nitidez, profundidade, blur de janela, tamanhos,
+  foto de perfil (prévia viva), gradiente da inferior.
+  **Não volte** gravar regulador com `putI`/`rebuild` no gesto,
+  faixa de 5 na prévia do fundo, clip desligado em card nem
+  fade próprio nas imagens da inicial.
+Mudanças 1.90:
 - **1.90**: profundidade de campo TOTAL (aprovado 2026-12-28
   21:37, sem quebrar raiz/usabilidade), `core/Depth` é a fonte
   única dos três planos. Fundo distante: identidade claro/
@@ -268,7 +286,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 1.90, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 1.91, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -377,7 +395,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→1.90 (causas e correções)
+README.md                  histórico completo 1.0→1.91 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```

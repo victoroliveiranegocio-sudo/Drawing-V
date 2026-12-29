@@ -8,6 +8,10 @@ public interface Host{
  void openImagePalette(String path);
  void pickImage(int code); void pickImages(int code); void pickTree(int code); void pickFolderTree(int code,String initial); void pickFile(int code,String mime); void pickFiles(int code,String mime);
  void createDoc(int code,String name); void toast(String s); void previewBackground(int sharpness); void previewDepth(int depth);
+ /** 1.91: regulador visual gravado (Store.putIQuiet) com a previa
+  *  ja aplicada ao vivo: atualiza o tema p/ as proximas paginas
+  *  SEM reconstruir a pagina atual nem perder a rolagem dela. */
+ void sliderSaved();
  void setPlus(String label,Runnable r); void setPlusOptions(PlusOption... options);
  boolean updatePlusForView(View v,java.util.List<PlusOption> options);
  void setBackInterceptor(java.util.function.BooleanSupplier b); void showNoFade(View v,String title);

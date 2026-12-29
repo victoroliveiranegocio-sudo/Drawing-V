@@ -31,6 +31,7 @@ public class VirtualGrid extends ViewGroup{
  private final Map<View,Integer> indexOf=new IdentityHashMap<>();
  private final Deque<View> pool=new ArrayDeque<>();
  private ScrollView scroller;
+ private int lastViewTop=Integer.MIN_VALUE,lastViewBottom=0;
  private final android.view.ViewTreeObserver.OnScrollChangedListener scrollCb=this::queueWindow;
  private boolean windowQueued=false;
  public VirtualGrid(Context c,Adapter a){
@@ -40,8 +41,10 @@ public class VirtualGrid extends ViewGroup{
  public int activeCount(){return active.size();}
  /** Reamarra as vistas visiveis (ex.: selecionar todas). */
  public void refresh(){
+  lastViewTop=Integer.MIN_VALUE;
   for(Map.Entry<Integer,View> e:active.entrySet())
-   adapter.bind(e.getValue(),e.getKey());}
+   adapter.bind(e.getValue(),e.getKey());
+  queueWindow();}
  protected void onMeasure(int wSpec,int hSpec){
   int w=MeasureSpec.getSize(wSpec);
   setMeasuredDimension(w,Math.max(0,adapter.totalHeight()));
@@ -110,6 +113,14 @@ public class VirtualGrid extends ViewGroup{
    int sh=getResources().getDisplayMetrics().heightPixels;
    viewTop=-OVERSCAN_PX;viewBottom=sh+OVERSCAN_PX;
   }
+  // 1.91: janela quase parada nao varre a lista inteira de novo
+  // a cada evento de rolagem (pasta de 1000: 1000 retangulos por
+  // quadro). A folga de 1400px cobre o passo; refresh/reciclagem
+  // forcada zeram a marca.
+  if(lastViewTop!=Integer.MIN_VALUE
+    &&Math.abs(viewTop-lastViewTop)<350
+    &&Math.abs(viewBottom-lastViewBottom)<350)return;
+  lastViewTop=viewTop;lastViewBottom=viewBottom;
   int n=adapter.count();
   // Sai da janela: volta p/ piscina.
   Iterator<Map.Entry<Integer,View>> it=active.entrySet().iterator();
@@ -138,6 +149,7 @@ public class VirtualGrid extends ViewGroup{
   }
  }
  private void recycleAll(){
+  lastViewTop=Integer.MIN_VALUE;
   for(View v:active.values()){
    indexOf.remove(v);
    removeView(v);

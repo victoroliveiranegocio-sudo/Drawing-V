@@ -90,7 +90,18 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
    da imagem que está de fundo; foto própria (`bgphoto`) predomina
    e manda no grading como sempre. Cor de tema fora de
    ThemeIdentity/Theme/ButtonColors reprova na trava.
-7. **Profundidade de campo (1.90)**: `core/Depth` é a fonte
+7. **Fluidez e reguladores (1.91)**: imagem grande de exibição
+   decodifica com prioridade e em paralelo na abertura (3
+   vagas, sem fade próprio na inicial); card de profundidade
+   não desliga o recorte do pai, parallax só em pixel inteiro,
+   grade virtual só revarre após 350px e capa/inferior usam
+   camada de hardware — custo por quadro da rolagem mínimo,
+   visual da profundidade intacto. Regulador visual: arrastar
+   é só prévia ao vivo (valor exato, último vence); soltar
+   grava `Store.putIQuiet` + `Host.sliderSaved()` sem
+   reconstruir a página nem perder a rolagem (geração sobe p/
+   retidas). Vale TOTAL p/ todo regulador irmão.
+8. **Profundidade de campo (1.90)**: `core/Depth` é a fonte
    única dos três planos — fundo distante pré-calculado uma
    vez por troca (bitmap em cache fora da UI, vinheta suave,
    sem custo por quadro; identidade e foto própria), meio
@@ -102,9 +113,9 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
    margem do zoom. Regulador `depth` 0–100 padrão 55 em
    Temas (`DepthSettings`, prévia ao vivo, backup com clamp);
    0% delega ao visual anterior exato.
-8. **Correção de defeito**: ganha regra nova em `tools/verificar.sh`
+9. **Correção de defeito**: ganha regra nova em `tools/verificar.sh`
    impedindo o retorno, na seção da versão que a introduziu.
-9. **Versão**: sobe `tools/versao.txt`, título/entrada do `README.md`,
+10. **Versão**: sobe `tools/versao.txt`, título/entrada do `README.md`,
    snapshot do `LEIA-ME-PARA-OUTRA-IA.md` e o eco final da trava —
    os quatro juntos (a trava confere a consistência).
 

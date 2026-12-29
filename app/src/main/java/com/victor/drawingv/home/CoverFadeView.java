@@ -11,7 +11,10 @@ public class CoverFadeView extends ImageView{
  private final Paint maskPaint=new Paint(Paint.ANTI_ALIAS_FLAG);
  private final Paint fillPaint=new Paint();
  private Shader mask;private int fallbackColor;
- public CoverFadeView(Context c){super(c);setScaleType(ScaleType.CENTER_CROP);}
+ public CoverFadeView(Context c){super(c);setScaleType(ScaleType.CENTER_CROP);
+  // 1.91: camada de hardware (mascara composta uma vez, reusada
+  // ao rolar; saveLayer por quadro custava na rolagem).
+  setLayerType(LAYER_TYPE_HARDWARE,null);}
  public void setFallbackColor(int color){fallbackColor=color;invalidate();}
  /** 1.82 (Perfil): onde o esmaecimento comeca, fracao da altura
   *  da vista; o alfa chega a 0 exato na base (limite pedido),

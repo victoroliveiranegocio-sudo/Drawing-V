@@ -44,9 +44,11 @@ public class HomeScreen{
   CoverFadeView cover=new CoverFadeView(c);
   cover.setFallbackColor(t.accent);
   hero.addView(cover,new FrameLayout.LayoutParams(-1,heroH)); // 1.67: entrada e da pagina (relogio unico), sem fade proprio dessincronizado
+  // 1.91: sem fade proprio — a entrada e da pagina (relogio
+  // unico); fade depois do decode era atraso percebido na
+  // abertura (inferior/capa chegando "depois" da tela).
   loadHiAsync(cover,st.s("cover",""),ImageLoader.DISPLAY_MAX,
-   (bmp,cached)->cover.post(()->{
-    cover.setImageBitmap(bmp);if(!cached)Motion.fadeIn(cover);}));
+   (bmp,cached)->cover.post(()->cover.setImageBitmap(bmp)));
   ImageActions.attach(h,cover,st.s("cover",""),"cover");
   // Nome do app no canto superior esquerdo, sobre a capa, com veu em
   // gradiente transparente no topo para ler sobre qualquer foto.
@@ -84,8 +86,7 @@ public class HomeScreen{
   // Temas valem aqui e no perfil, sombra difusa 50% do tema.
   ProfilePhotoView prof=new ProfilePhotoView(c);prof.configure(t);
   loadHiAsync(prof,st.s("profile",""),ImageLoader.PROFILE_MAX,
-   (bmp,cached)->prof.post(()->{
-    prof.setImageBitmap(bmp);if(!cached)Motion.fadeIn(prof);}));
+   (bmp,cached)->prof.post(()->prof.setImageBitmap(bmp)));
   int profH=Math.round(260*t.profileSize/100f);
   int profW=ProfilePhotoView.widthFor(t.profileShape,profH);
   FrameLayout.LayoutParams pl=new FrameLayout.LayoutParams(profW,profH,Gravity.BOTTOM|Gravity.START);
@@ -153,9 +154,8 @@ public class HomeScreen{
     int gap=col.getHeight()-lowerView.getBottom();
     if(gap>0){llp.height+=gap;lowerView.setLayoutParams(llp);}});
    loadHiAsync(lowerView,lower,ImageLoader.DISPLAY_MAX,
-    (bmp,cached)->lowerView.post(()->{
-     lowerView.setImageBitmap(bmp);
-     if(!cached)Motion.fadeIn(lowerView);}));
+    (bmp,cached)->lowerView.post(
+     ()->lowerView.setImageBitmap(bmp)));
    ImageActions.attach(h,lowerView,lower,"homeLower");
    // 1.59: tocar na imagem inferior NAO abre as configuracoes
    // dela (pedido dele) — a imagem e so ambientacao da inicial.

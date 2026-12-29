@@ -1490,6 +1490,7 @@ public class SitesScreen{
    public void previewBackground(int sharpness){
     h.previewBackground(sharpness);}
    public void previewDepth(int depth){h.previewDepth(depth);}
+   public void sliderSaved(){h.sliderSaved();} // 1.91
    public void setPlus(String label,Runnable r){h.setPlus(label,r);}
    public void setPlusOptions(PlusOption... options){
     h.setPlusOptions(options);}

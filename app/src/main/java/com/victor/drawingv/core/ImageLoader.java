@@ -59,7 +59,11 @@ public final class ImageLoader{
   *  pedido nos tres lugares p/ compartilhar cache, acima do
   *  maior tamanho exibido (420px) sem gastar memoria a toa. */
  public static final int PROFILE_MAX=768;
- private static final int MAX_ACTIVE=2;      // decodes simultaneos
+ // 1.91: 3 decodes simultaneos — capa, foto de perfil e imagem
+ // inferior da inicial decodificam juntas na abertura. Com 2, a
+ // inferior esperava uma vaga e chegava depois da tela pronta
+ // (video dele 2026-12-28: inferior ~2 quadros atras do resto).
+ private static final int MAX_ACTIVE=3;      // decodes simultaneos
  private static final int DELIVER_PER_FRAME=6;
  private static final long DISK_CAP_BYTES=64L*1024*1024;
  private static final int DISK_CAP_FILES=700;
@@ -185,7 +189,9 @@ public final class ImageLoader{
     &&vis.height()>0;
    double s=onScreen?dist:10000+dist;
    if(s<best)best=s;}
-  return best;}
+  // 1.91: imagem grande de exibicao (capa/inferior/perfil,
+  // prancheta) na frente de miniatura: e o que a tela mostra.
+  return r.hi?best-20000:best;}
  private static void runJob(Request job){
   Bitmap bmp=null;boolean fromDisk=false;
   try{

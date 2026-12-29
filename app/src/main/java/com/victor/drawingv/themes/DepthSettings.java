@@ -49,13 +49,16 @@ public class DepthSettings{
     refreshSample.run();}
    public void onStartTrackingTouch(SeekBar s){}
    public void onStopTrackingTouch(SeekBar s){
-    st.putI(Depth.KEY,Depth.clamp(s.getProgress()));
-    h.rebuild();}});
+    // 1.91: grava sem reconstruir (previa ja e o efeito final).
+    st.putIQuiet(Depth.KEY,Depth.clamp(s.getProgress()));
+    h.previewDepth(Depth.clamp(s.getProgress()));
+    h.sliderSaved();}});
   col.addView(sb);
   col.addView(Ui.sub(c,t,"Esquerda (0%): visual anterior exato, sem efeito nenhum • Padrão 55%: moderado • Direita (100%): profundidade máxima. O conteúdo continua nítido e legível em qualquer intensidade."));
   LinearLayout row=Ui.row(c);
   row.addView(Ui.pill(c,t,"Testar janela",v->{
-   st.putI(Depth.KEY,value[0]);h.previewDepth(value[0]);
+   st.putIQuiet(Depth.KEY,value[0]);h.previewDepth(value[0]);
+   h.sliderSaved();
    Motion.showDialog(new AlertDialog.Builder(c)
     .setTitle("Janela de teste")
     .setMessage("Primeiro plano em "+value[0]+"%: desfoque real só dentro da janela, sombra de proximidade e borda luminosa fina. Fora, tudo nítido.")
@@ -64,7 +67,7 @@ public class DepthSettings{
    value[0]=Depth.DEFAULT;sb.setProgress(Depth.DEFAULT);
    label.setText("Intensidade: "+Depth.DEFAULT+"%");
    h.previewDepth(Depth.DEFAULT);refreshSample.run();
-   st.putI(Depth.KEY,Depth.DEFAULT);h.rebuild();}));
+   st.putIQuiet(Depth.KEY,Depth.DEFAULT);h.sliderSaved();}));
   col.addView(row);
   h.setPlusOptions(PlusOption.page("Temas","✎",()->h.go("Temas")));
   return Ui.scroll(c,col);

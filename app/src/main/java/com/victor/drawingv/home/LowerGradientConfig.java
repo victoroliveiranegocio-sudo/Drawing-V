@@ -56,10 +56,13 @@ public class LowerGradientConfig{
   return c;}
  public void save(Store st){
   if(st==null)return;
-  st.putS(K_FORMAT,validFormat(format));
-  st.putI(K_INTENSITY,clampIntensity(intensity));
-  st.putI(K_TOP,clampSide(top));st.putI(K_BOTTOM,clampSide(bottom));
-  st.putI(K_LEFT,clampSide(left));st.putI(K_RIGHT,clampSide(right));}
+  // 1.91: quieto — arrastar o gradiente nao publica tema a cada
+  // evento (reconstruia fundo/tema atras da previa); a geracao
+  // sobe e a inicial volta atualizada.
+  st.putSQuiet(K_FORMAT,validFormat(format));
+  st.putIQuiet(K_INTENSITY,clampIntensity(intensity));
+  st.putIQuiet(K_TOP,clampSide(top));st.putIQuiet(K_BOTTOM,clampSide(bottom));
+  st.putIQuiet(K_LEFT,clampSide(left));st.putIQuiet(K_RIGHT,clampSide(right));}
  public void reset(){format="suave";intensity=DEF_INTENSITY;
   top=DEF_TOP;bottom=DEF_BOTTOM;left=DEF_LEFT;right=DEF_RIGHT;}
  public static String validFormat(String f){
