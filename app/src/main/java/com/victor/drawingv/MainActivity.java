@@ -118,10 +118,19 @@ public class MainActivity extends Activity implements Host{
    ActionNet.subscribe(topic,this,e->onNetEvent(e));
   // Economia/calor mudando: taxa da tela se reajusta (120<->60Hz)
   ActionNet.subscribe(ActionNet.T_POWER,this,e->Fullscreen.apply(this));
-  store=new Store(this);PhantomItems.cleanAll(store,false);theme=new Theme(store);Motion.configure(store);
-  // Conferencia profunda (cabecalho) fora da UI: imagem corrompida
-  // tambem sai, sem travar a abertura.
-  ActionNet.io("phantom:clean",()->PhantomItems.cleanAll(store,true));
+  store=new Store(this);
+  // 1.94: pre-carga da inicial (inferior primeiro, capa, perfil)
+  // no inicio do processo, ANTES de montar pagina/fundo: o
+  // decode comeca ja e a primeira tela nasce com as imagens
+  // prontas ou a caminho na lane prioritaria, sem competir com
+  // limpeza/fundo/ondas na lane IO (raiz do atraso na 1.93).
+  HomeScreen.preload(store);
+  PhantomItems.cleanAll(store,false);theme=new Theme(store);Motion.configure(store);
+  // Conferencia profunda (cabecalho) fora da UI e ADIADA (1.94):
+  // e limpeza de fundo, nao pode ocupar a lane IO na abertura.
+  ActionNet.uiDelayed(this,2000,
+   ()->ActionNet.io("phantom:clean",
+    ()->PhantomItems.cleanAll(store,true)));
   FrameLayout root=new FrameLayout(this);
   bgView=new ImageView(this);bgView.setScaleType(ImageView.ScaleType.CENTER_CROP);
   applyBackground();root.addView(bgView);
@@ -134,7 +143,9 @@ public class MainActivity extends Activity implements Host{
   // 1.68: capas de Livros pre-aquecidas (disco->memoria, fila
   // limitada) p/ a miniatura ja estar pronta ao abrir a pagina,
   // sem surgir depois da transicao.
-  ActionNet.uiDelayed(this,400,()->BooksScreen.prewarm(this));
+  // 1.94: pre-aquecimento de Livros depois da abertura assentar
+  // (400ms ainda competia com a inferior decodificando).
+  ActionNet.uiDelayed(this,2500,()->BooksScreen.prewarm(this));
   handleShare(getIntent());
   // Falha da sessao anterior: oferece o relatorio guardado.
   new Handler(Looper.getMainLooper()).postDelayed(()->{

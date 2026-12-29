@@ -31,7 +31,7 @@ public class UserThemeSettings{
    Depth.card(preview,t,44f);
    col.addView(preview,new LinearLayout.LayoutParams(-1,640));
    // Previa hi-res (1.82), mesmo caminho das imagens de exibicao.
-   ImageLoader.loadHiResFor(preview,path,ImageLoader.DISPLAY_MAX,
+   ImageLoader.loadDisplayFor(preview,path,ImageLoader.DISPLAY_MAX,
     bmp->preview.post(()->{
      if(bmp!=null)preview.setImageBitmap(bmp);}));
    ImageActions.attach(h,preview,path,"bgphoto");

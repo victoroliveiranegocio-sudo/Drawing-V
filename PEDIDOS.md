@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-28, base 1.93/94.
+Ultima sincronizacao: 2026-12-28, base 1.94/95.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -42,7 +42,7 @@ Ultima sincronizacao: 2026-12-28, base 1.93/94.
 
 ## Paginas
 
-### App inteiro — feito (1.91)
+### App inteiro — feito (1.94)
 Vale para todas as paginas: navegacao e retorno, botao + flutuante,
 fade entre telas, tela toda no POCO M6 Pro, segurar imagem abre opcoes.
 Pedido executado na 1.70: animacoes sincronizadas sem atrasos/falhas,
@@ -138,13 +138,34 @@ rolagem, sem salto; total nos reguladores irmaos
 (profundidade, desfoque das janelas, tamanhos, foto de
 perfil, gradiente da inferior).
 
-### Inicio — feito (1.91)
+### Inicio — feito (1.94)
 Tela inicial: capa, foto de perfil, nome e foco, atalhos para as paginas.
 Correcao aplicada na 1.82 (atualizacao TOTAL do pedido do
 Perfil): capa, imagem inferior e foto de perfil em alta
 resolucao pelo caminho hi-res (2560/768px), sem o teto de
 miniatura de 384px do POCO nem cache recomprimido que
 lavavam as tres. Layout/ondas/gradiente intactos.
+Correcao executada na 1.94 ("Pode fazer a correção"
+2026-12-28 23:18, relato dele na 1.93: imagem inferior AINDA
+carregava com atraso na abertura, apos a correcao parcial da
+1.91): causa provada no codigo — no POCO a lane IO tem 2
+threads, entao o 3o decode simultaneo da 1.91 so enfileirava
+atras de limpeza profunda/fundo do tema/ondas na mesma fila;
+a inferior era pedida por ultimo na construcao e so ficava
+elegivel com a pagina apresentada; e sem cache persistente
+hi-res cada abertura fria redecodificava o original cheio
+(2560 quase nunca amostra). Agora, na raiz: pre-carga no
+inicio do processo (inferior primeiro, capa, perfil, antes
+de montar pagina/fundo), exibicao grande na lane interativa
+fora da fila IO, cache persistente dimensionado a exibicao
+em WebP sem perda (bitmap exato da tela, sem teto de
+miniatura nem recompressao; gravado depois, na lane heavy),
+entrega direta sem lote/post e ambiente da inferior
+calculada no job (camadas juntas); limpeza profunda e
+pre-aquecimento de Livros adiados p/ depois da abertura.
+Quatro temas e retorno a inicial conferidos no codigo;
+qualidade hi-res, dissolucao real, fluidez 1.91,
+profundidade e Museu intactos. So o POCO confirma.
 
 ### Pastas — feito (1.91)
 Grade das pastas com mosaico das miniaturas contidas; + com Nova pasta

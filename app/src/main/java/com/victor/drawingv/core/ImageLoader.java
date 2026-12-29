@@ -8,6 +8,7 @@ import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.LruCache;
@@ -63,6 +64,23 @@ public final class ImageLoader{
  // inferior da inicial decodificam juntas na abertura. Com 2, a
  // inferior esperava uma vaga e chegava depois da tela pronta
  // (video dele 2026-12-28: inferior ~2 quadros atras do resto).
+ // 1.94 (relato dele na 1.93: inferior AINDA atrasava): a vaga
+ // nao era a raiz. No POCO a lane IO tem 2 threads
+ // (DeviceProfile.laneSizes), entao o 3o decode da 1.91 so
+ // enfileirava atras de limpeza profunda, fundo do tema e
+ // ondas na mesma lane FIFO; a inferior era pedida por ultimo
+ // na construcao e so ficava elegivel com a pagina apresentada;
+ // e sem cache persistente hi-res cada abertura fria
+ // redecodificava o arquivo original cheio (DISPLAY_MAX=2560
+ // quase nunca amostra: foto 4000px decodifica 4000px e reduz).
+ // Raiz 1.94: pre-carga no inicio do processo (inferior
+ // primeiro), imagem de exibicao grande na lane INTERATIVA
+ // (fora da fila IO da abertura), cache persistente
+ // dimensionado a exibicao em WebP SEM PERDA (bitmap exato que
+ // a tela mostra, sem teto de miniatura nem recompressao que
+ // degrade; escrito depois, na lane heavy, sem segurar a
+ // abertura), entrega direta sem lote por quadro e copia de
+ // ambiente calculada no proprio job (camadas juntas).
  private static final int MAX_ACTIVE=3;      // decodes simultaneos
  private static final int DELIVER_PER_FRAME=6;
  private static final long DISK_CAP_BYTES=64L*1024*1024;
@@ -72,10 +90,25 @@ public final class ImageLoader{
   new LruCache<String,Bitmap>((int)Math.max(8*1024*1024,
    ActionNet.bitmapBudgetBytes()/2)){
    protected int sizeOf(String k,Bitmap b){return b.getByteCount();}};
+ // 1.94: bitmaps de exibicao pre-carregados (inferior/capa/
+ // perfil) em referencia forte: retorno/reconstrucao da inicial
+ // nao redecodifica nem pisca; teto pequeno, trim completo solta.
+ private static final Map<String,Bitmap> PINNED=
+  Collections.synchronizedMap(new LinkedHashMap<>());
+ // Copia de ambiente (1/4) da inferior, calculada no job de
+ // decode: as tres camadas entram juntas, sem a ambiente
+ // chegar depois da nitida (atraso percebido na abertura).
+ private static final Map<String,Bitmap> SOFT=
+  Collections.synchronizedMap(new LinkedHashMap<>());
  static{ActionNet.registerCache("images",level->{
-  if(level>=android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
-   CACHE.evictAll();
+  if(level>=android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE){
+   CACHE.evictAll();PINNED.clear();SOFT.clear();}
   else CACHE.trimToSize(CACHE.maxSize()/2);});}
+ private static void pin(String k,Bitmap b){
+  if(b==null)return;
+  synchronized(PINNED){PINNED.put(k,b);
+   while(PINNED.size()>6)PINNED.remove(
+    PINNED.keySet().iterator().next());}}
  public static void init(Context c){
   if(c!=null)appCtx=c.getApplicationContext();}
  static class Waiter{
@@ -84,9 +117,12 @@ public final class ImageLoader{
   Waiter(Consumer<Bitmap> d,View t){
    done=d;target=t==null?null:new WeakReference<>(t);}}
  static class Request{
-  final String key,path;final int wanted;final long seq;final boolean hi;
+  final String key,path;final int wanted;final long seq;
+  final boolean hi,display,priority;
   final List<Waiter> waiters=new ArrayList<>();
-  Request(String k,String p,int w,long s,boolean h){key=k;path=p;wanted=w;seq=s;hi=h;}}
+  Request(String k,String p,int w,long s,boolean h,
+   boolean d,boolean pr){key=k;path=p;wanted=w;seq=s;hi=h;
+   display=d;priority=pr;}}
  private static final Map<String,Request> PENDING=new LinkedHashMap<>();
  private static int active=0;private static long nextSeq=0;
  private static final List<Runnable> DELIVERY=new ArrayList<>();
@@ -107,23 +143,46 @@ public final class ImageLoader{
   *  direto do original, so cache de memoria por bytes. */
  public static Bitmap cachedHiRes(String path,int max){
   if(path==null||path.isEmpty())return null;
-  return CACHE.get(key(path,hiWanted(max)));}
+  String k=key(path,hiWanted(max));
+  Bitmap pinned=PINNED.get(k);
+  return pinned!=null?pinned:CACHE.get(k);}
+ /** 1.94: copia de ambiente pronta (ver SOFT), ou null. */
+ public static Bitmap softFor(String path,int max){
+  if(path==null||path.isEmpty())return null;
+  return SOFT.get(key(path,hiWanted(max)));}
  static int hiWanted(int max){return Math.max(64,Math.min(4096,max));}
  public static void load(String path,int max,Consumer<Bitmap> done){
   loadFor(null,path,max,done);}
  /** Pedido amarrado a uma vista: a prioridade segue a vista na tela. */
  public static void loadFor(View target,String path,int max,
-   Consumer<Bitmap> done){loadInternal(target,path,max,done,false);}
+   Consumer<Bitmap> done){
+  loadInternal(target,path,max,done,false,false,false);}
  /** Como loadFor, mas em alta resolucao (ver cachedHiRes). */
  public static void loadHiResFor(View target,String path,int max,
-   Consumer<Bitmap> done){loadInternal(target,path,max,done,true);}
+   Consumer<Bitmap> done){
+  loadInternal(target,path,max,done,true,false,false);}
+ /** 1.94: imagem grande DE EXIBICAO (capa, inferior, perfil e
+  *  previas delas): hi-res + cache persistente sem perda
+  *  dimensionado a exibicao + lane prioritaria + entrega
+  *  direta. Prancheta continua em loadHiResFor (bucket de zoom
+  *  nao polui o cache de exibicao). */
+ public static void loadDisplayFor(View target,String path,int max,
+   Consumer<Bitmap> done){
+  loadInternal(target,path,max,done,true,true,false);}
+ /** 1.94: pre-carga de exibicao no inicio do processo, antes da
+  *  pagina existir: comeca ja, coalesce com o pedido da tela e
+  *  fica em referencia forte (PINNED). */
+ public static void preloadDisplay(String path,int max){
+  loadInternal(null,path,max,bmp->{},true,true,true);}
  private static void loadInternal(View target,String path,int max,
-   Consumer<Bitmap> done,boolean hi){
+   Consumer<Bitmap> done,boolean hi,boolean display,
+   boolean priority){
   if(path==null||path.isEmpty()||done==null)return;
   int wanted=hi?hiWanted(max):ActionNet.thumbMax(max);
   String k=key(path,wanted);
-  Bitmap hit=CACHE.get(k);
-  if(hit!=null){done.accept(hit);return;}
+  Bitmap hit=PINNED.get(k);
+  if(hit==null)hit=CACHE.get(k);
+  if(hit!=null){if(priority)pin(k,hit);done.accept(hit);return;}
   synchronized(PENDING){
    Request r=PENDING.get(k);
    if(r==null&&hi){
@@ -136,9 +195,18 @@ public final class ImageLoader{
      if(o.hi&&o.path.equals(path)){
       if(o.wanted>=wanted){r=o;break;}
       carried.addAll(o.waiters);it.remove();}}
-    if(r==null){r=new Request(k,path,wanted,nextSeq++,hi);
+    if(r==null){r=new Request(k,path,wanted,nextSeq++,hi,
+      display,priority);
      r.waiters.addAll(carried);PENDING.put(k,r);}}
-   if(r==null){r=new Request(k,path,wanted,nextSeq++,hi);PENDING.put(k,r);}
+   if(r==null){r=new Request(k,path,wanted,nextSeq++,hi,
+     display,priority);PENDING.put(k,r);}
+   // Pedido coalescido herda exibicao/prioridade de quem chegou
+   // depois (pre-carga juntando com a tela, e vice-versa): o
+   // job ja na fila nao pode perder a prioridade.
+   if(display&&!r.display||priority&&!r.priority){
+    Request up=new Request(r.key,r.path,r.wanted,r.seq,r.hi,
+     r.display||display,r.priority||priority);
+    up.waiters.addAll(r.waiters);PENDING.put(k,up);r=up;}
    r.waiters.add(new Waiter(done,target));}
   pump();}
  /** Vaga livre: entra o pedido mais visivel agora (recalculado a cada
@@ -158,12 +226,20 @@ public final class ImageLoader{
     if(next==null)return;
     PENDING.remove(next.key);active++;}
    final Request job=next;
-   // Lane IO da rede; chave unica por pedido ja coalescido aqui.
-   ActionNet.io(null,()->runJob(job));}}
+   // 1.94: exibicao grande fora da lane IO (2 threads no POCO,
+   // ocupadas na abertura por fundo/ondas/limpeza): lane
+   // interativa, capa e inferior em paralelo de verdade.
+   // Miniatura, prancheta e perfil (768) seguem na IO.
+   if(job.display&&job.wanted>=1024)
+    ActionNet.interactive(null,()->runJob(job));
+   else ActionNet.io(null,()->runJob(job));}}
  /** Elegivel: algum pedido sem vista ou com vista mostrada. Pedido
   *  so de tela escondida (pagina retida embaixo do menu) nao gasta
   *  decode/bateria ate ela voltar (wake na apresentacao). */
  private static boolean eligible(Request r){
+  // 1.94: exibicao e elegivel ja na construcao/pre-carga, sem
+  // esperar a pagina ser apresentada (era parte do atraso).
+  if(r.display)return true;
   for(Waiter w:r.waiters){
    if(w.target==null)return true;
    View v=w.target.get();
@@ -174,6 +250,9 @@ public final class ImageLoader{
  /** Menor = mais urgente: na tela perto do centro, depois perto da
   *  tela, depois fora da tela, por ultimo tela escondida/sem vista. */
  private static double score(Request r){
+  // 1.94: exibicao na frente de tudo, na ordem pedida (a
+  // pre-carga pede a inferior primeiro).
+  if(r.display)return -30000+r.seq;
   double best=900000+r.seq; // sem vista: ordem de chegada, atras
   Rect vis=new Rect();int[] loc=new int[2];
   for(Waiter w:r.waiters){
@@ -195,9 +274,24 @@ public final class ImageLoader{
  private static void runJob(Request job){
   Bitmap bmp=null;boolean fromDisk=false;
   try{
-   if(!job.hi){bmp=readDisk(job.key);if(bmp!=null)fromDisk=true;}
+   if(job.display){bmp=readDisplay(job.key);
+    if(bmp!=null)fromDisk=true;}
+   else if(!job.hi){bmp=readDisk(job.key);
+    if(bmp!=null)fromDisk=true;}
    if(bmp==null)bmp=Ui.load(job.path,job.wanted);
   }catch(Throwable ignored){}
+  // 1.94: ambiente da inferior no mesmo job (fora da UI): as
+  // camadas entram juntas na entrega.
+  if(bmp!=null&&job.display&&job.wanted>=1024
+    &&!SOFT.containsKey(job.key)){
+   try{int w=Math.max(24,bmp.getWidth()/4);
+    int h=Math.max(24,bmp.getHeight()/4);
+    Bitmap soft=Bitmap.createScaledBitmap(bmp,w,h,true);
+    synchronized(SOFT){SOFT.put(job.key,soft);
+     while(SOFT.size()>6)SOFT.remove(
+      SOFT.keySet().iterator().next());}
+   }catch(Throwable ignored){}}
+  if(job.priority)pin(job.key,bmp);
   // Bitmap gigante (prancheta) nao entra no LRU compartilhado:
   // expulsava todas as miniaturas/vizinhas (piscar da 1.73); quem
   // segura ele e a propria prancheta, com referencia forte.
@@ -212,9 +306,19 @@ public final class ImageLoader{
   final Bitmap out=bmp;
   MAIN.post(()->{
    synchronized(PENDING){active=Math.max(0,active-1);}
-   for(Waiter w:job.waiters)
-    enqueueDelivery(()->{try{w.done.accept(out);}catch(Throwable ignored){}});
+   for(Waiter w:job.waiters){
+    Runnable deliver=()->{try{w.done.accept(out);}
+     catch(Throwable ignored){}};
+    // 1.94: exibicao entrega direto neste quadro, sem esperar
+    // o lote por frame (um quadro a menos de atraso).
+    if(job.display)deliver.run();else enqueueDelivery(deliver);}
    pump();});
+  // 1.94: grava o cache persistente de exibicao DEPOIS de
+  // entregar, adiado e na lane heavy (encode sem perda e
+  // pesado; uma vez por imagem/tamanho, nunca na abertura).
+  if(out!=null&&job.display&&!fromDisk)
+   ActionNet.uiDelayed(null,1200,()->ActionNet.heavy(
+    "displaycache:"+job.key,()->writeDisplay(job.key,out)));
   // Grava a miniatura em disco DEPOIS de entregar e liberar a vaga:
   // a escrita nao segura a fila nem atrasa quem esta na tela.
   if(out!=null&&!fromDisk&&!job.hi&&job.wanted<=900)
@@ -334,11 +438,76 @@ public final class ImageLoader{
  public static void invalidate(String path){
   if(path==null)return;
   for(String k:new ArrayList<>(CACHE.snapshot().keySet()))
-   if(k.startsWith(path+"@"))CACHE.remove(k);}
+   if(k.startsWith(path+"@"))CACHE.remove(k);
+  // Cache de exibicao orfao (mtime novo = chave nova) sai na
+  // poda por tamanho; memoria/ambiente/pino saem ja.
+  for(String k:new ArrayList<>(PINNED.keySet()))
+   if(k.startsWith(path+"@"))PINNED.remove(k);
+  for(String k:new ArrayList<>(SOFT.keySet()))
+   if(k.startsWith(path+"@"))SOFT.remove(k);}
  public static void clear(){
-  CACHE.evictAll();
+  CACHE.evictAll();PINNED.clear();SOFT.clear();
   ActionNet.io("thumbcache:clear",()->{
-   File dir=diskDir();if(dir==null)return;
+   for(File dir:new File[]{diskDir(),displayDir()}){
+    if(dir==null)continue;
+    File[] files=dir.listFiles();
+    if(files!=null)for(File f:files)f.delete();}});}
+ // ---- cache persistente de exibicao (1.94, sem perda) ----
+ private static final long DISPLAY_DISK_CAP=64L*1024*1024;
+ private static final int DISPLAY_DISK_FILES=24;
+ private static File displayDir(){
+  Context c=appCtx;if(c==null)return null;
+  File d=new File(c.getFilesDir(),"display-cache");
+  d.mkdirs();return d;}
+ private static Bitmap readDisplay(String key){
+  File dir=displayDir();if(dir==null)return null;
+  String name=hash(key);
+  for(String ext:new String[]{".webp",".png"}){
+   File f=new File(dir,name+ext);
+   if(!f.exists()||f.length()==0)continue;
+   Bitmap b=BitmapFactory.decodeFile(f.getAbsolutePath());
+   if(b!=null){
+    if(System.currentTimeMillis()-f.lastModified()>86400000L)
+     f.setLastModified(System.currentTimeMillis()); // LRU grosseiro
+    return b;}
+   f.delete();} // corrompido: cai p/ decode do original
+  return null;}
+ private static void writeDisplay(String key,Bitmap bmp){
+  File dir=displayDir();
+  if(dir==null||bmp==null||bmp.isRecycled())return;
+  boolean webp=Build.VERSION.SDK_INT>=30;
+  File out=new File(dir,hash(key)+(webp?".webp":".png"));
+  if(out.exists())return;
+  File tmp=new File(dir,out.getName()+"."
+   +System.nanoTime()+".tmp");
+  try{
+   FileOutputStream os=new FileOutputStream(tmp);
+   // SEM PERDA: o bitmap exato dimensionado a exibicao, sem
+   // teto de miniatura nem recompressao que degrade (1.82).
+   boolean ok=webp
+    ?bmp.compress(Bitmap.CompressFormat.WEBP_LOSSLESS,20,os)
+    :bmp.compress(Bitmap.CompressFormat.PNG,100,os);
+   os.close();
+   if(!ok||!tmp.renameTo(out))tmp.delete();
+  }catch(Exception e){tmp.delete();}
+  pruneDisplay(dir);}
+ private static void pruneDisplay(File dir){
+  try{
    File[] files=dir.listFiles();
-   if(files!=null)for(File f:files)f.delete();});}
+   if(files==null)return;
+   long total=0;List<File> imgs=new ArrayList<>();
+   for(File f:files){
+    if(f.getName().endsWith(".tmp")){
+     if(System.currentTimeMillis()-f.lastModified()>3600000L)
+      f.delete();
+     continue;}
+    imgs.add(f);total+=f.length();}
+   if(imgs.size()<=DISPLAY_DISK_FILES
+     &&total<=DISPLAY_DISK_CAP)return;
+   imgs.sort(Comparator.comparingLong(File::lastModified));
+   int count=imgs.size();
+   for(File f:imgs){
+    if(count<=DISPLAY_DISK_FILES&&total<=DISPLAY_DISK_CAP)break;
+    total-=f.length();count--;f.delete();}
+  }catch(Exception ignored){}}
 }

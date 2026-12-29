@@ -102,7 +102,19 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
    usuário ativo idêntico, sem foto → tema atual; backup novo
    guarda tema+ajustes, antigo com foto = usuário. Cor/fundo
    fora do tema ativo reprova na trava.
-7. **Fluidez e reguladores (1.91)**: imagem grande de exibição
+7. **Abertura sem atraso (1.94)**: capa/inferior/perfil são
+   pré-carregados no início do processo (`HomeScreen.preload`
+   no onCreate, inferior primeiro, antes de fundo/página) e
+   imagem grande de exibição vai por `ImageLoader.
+   loadDisplayFor`/`preloadDisplay`: lane interativa (fora da
+   fila IO de 2 threads do POCO, onde fundo/ondas/limpeza
+   disputavam), elegível já na pré-carga, entrega direta e
+   cache persistente `files/display-cache` em WebP sem perda
+   dimensionado à exibição (gravado adiado na heavy). A
+   ambiente da inferior nasce no job (camadas juntas).
+   Limpeza profunda (2s) e pré-aquecimento de Livros (2,5s)
+   fora da abertura. Prancheta continua `loadHiResFor`.
+8. **Fluidez e reguladores (1.91)**: imagem grande de exibição
    decodifica com prioridade e em paralelo na abertura (3
    vagas, sem fade próprio na inicial); card de profundidade
    não desliga o recorte do pai, parallax só em pixel inteiro,
@@ -113,7 +125,7 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
    grava `Store.putIQuiet` + `Host.sliderSaved()` sem
    reconstruir a página nem perder a rolagem (geração sobe p/
    retidas). Vale TOTAL p/ todo regulador irmão.
-8. **Profundidade de campo (1.90)**: `core/Depth` é a fonte
+9. **Profundidade de campo (1.90)**: `core/Depth` é a fonte
    única dos três planos — fundo distante pré-calculado uma
    vez por troca (bitmap em cache fora da UI, vinheta suave,
    sem custo por quadro; identidade e foto própria), meio
@@ -125,9 +137,9 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
    margem do zoom. Regulador `depth` 0–100 padrão 55 em
    Temas (`DepthSettings`, prévia ao vivo, backup com clamp);
    0% delega ao visual anterior exato.
-9. **Correção de defeito**: ganha regra nova em `tools/verificar.sh`
+10. **Correção de defeito**: ganha regra nova em `tools/verificar.sh`
    impedindo o retorno, na seção da versão que a introduziu.
-10. **Versão**: sobe `tools/versao.txt`, título/entrada do `README.md`,
+11. **Versão**: sobe `tools/versao.txt`, título/entrada do `README.md`,
    snapshot do `LEIA-ME-PARA-OUTRA-IA.md` e o eco final da trava —
    os quatro juntos (a trava confere a consistência).
 

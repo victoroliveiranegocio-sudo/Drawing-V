@@ -1217,7 +1217,7 @@ grep -q "a.dimAmount=0f" "$GP"
 grep -q "a.flags&=~WindowManager.LayoutParams.FLAG_DIM_BEHIND" "$GP"
 ! grep -q "flags|=.*FLAG_DIM_BEHIND" "$GP" || { echo "veu/dim atras da janela voltou"; exit 1; }
 grep -q "GlassPopup.POPUP_RADIUS_DP" "$PB"
-grep -q "App inteiro — feito (1.91)" PEDIDOS.md
+grep -q "App inteiro — feito (1.94)" PEDIDOS.md
 echo "verificar: OK 1.80"
 
 # 1.81 CORRECAO TOTAL das janelas (relato dele: na 1.80 nenhuma
@@ -1274,7 +1274,7 @@ grep -q "Math.min(20\*1024\*1024,CACHE.maxSize()\*2/3)" "$IL" || { echo "hi-res 
 # TOTAL: cada lugar onde capa/inferior/foto aparece, hi-res.
 for f in "$PR" "$HS" app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java app/src/main/java/com/victor/drawingv/themes/LowerGradientSettings.java; do
  grep -q "ImageLoader.DISPLAY_MAX" "$f" || { echo "imagem grande fora do hi-res TOTAL: $f"; exit 1; }
- grep -q "loadHiResFor" "$f" || { echo "imagem grande sem loadHiResFor: $f"; exit 1; }
+ grep -q "loadDisplayFor" "$f" || { echo "imagem grande sem loadDisplayFor (hi-res de exibicao 1.94): $f"; exit 1; }
 done
 for f in "$PR" "$HS" app/src/main/java/com/victor/drawingv/themes/ProfilePhotoSettings.java; do
  grep -q "ImageLoader.PROFILE_MAX" "$f" || { echo "foto de perfil fora do hi-res TOTAL: $f"; exit 1; }
@@ -1287,7 +1287,7 @@ done
 ! grep -q "ImageLoader.load(path,1200" app/src/main/java/com/victor/drawingv/themes/LowerGradientSettings.java || { echo "previa do gradiente voltou p/ miniatura"; exit 1; }
 ! grep -q 'ImageLoader.load(st.s("profile",""),500' app/src/main/java/com/victor/drawingv/themes/ProfilePhotoSettings.java || { echo "previa da foto voltou p/ miniatura"; exit 1; }
 grep -q "Pedido executado na 1.82" PEDIDOS.md || { echo "PEDIDOS sem historico Perfil 1.82"; exit 1; }
-grep -q "Inicio — feito (1.91)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.82 (TOTAL)"; exit 1; }
+grep -q "Inicio — feito (1.94)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.82 (TOTAL)"; exit 1; }
 echo "verificar: OK 1.82"
 
 # 1.83 identidades claro/escuro das imagens dele, TOTAL:
@@ -1314,7 +1314,7 @@ if grep -rn --include='*.java' -E "0xFF2F7FC4|0xFF7FB6DE|0xFFF2F7FC|0xFF050607|0
 grep -q "Claro (rosa/azul pastel)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo claro pastel sumiu"; exit 1; }
 grep -q "Escuro (roxo profundo)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo escuro roxo sumiu"; exit 1; }
 grep -q "Temas — feito (1.93)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
-grep -q "App inteiro — feito (1.91)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito (TOTAL)"; exit 1; }
+grep -q "App inteiro — feito (1.94)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito (TOTAL)"; exit 1; }
 echo "verificar: OK 1.83"
 
 # 1.84 Estudando agora em Pranchetas ACIMA das miniaturas
@@ -1382,7 +1382,7 @@ grep -q "decor.getLocationOnScreen" "$PB" || { echo "reserva sem posicao real da
 if grep -rn --include='*.java' -E "new (Dialog|PopupWindow|BottomSheetDialog|DatePickerDialog|TimePickerDialog)\\(|PopupMenu|Snackbar" app/src/main/java | grep -q .; then echo "janela fora do caminho unico voltou (1.85)"; exit 1; fi
 if grep -rn --include='*.java' "\\.show()" app/src/main/java | grep -v "core/Motion.java" | grep -v "Toast" | grep -q .; then echo "janela aberta fora do Motion (1.85)"; exit 1; fi
 grep -q "era SIMULADO" README.md || { echo "README sem admitir o simulado (1.85)"; exit 1; }
-grep -q "App inteiro — feito (1.91)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
+grep -q "App inteiro — feito (1.94)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
 echo "verificar: OK 1.85"
 
 # 1.86 esporas pontudas nos cantos das janelas, TOTAL (print
@@ -1417,7 +1417,7 @@ if grep -rn --include='*.java' "setBackgroundDrawable" app/src/main/java | grep 
 if grep -rn --include='*.java' -E "new (Dialog|PopupWindow|BottomSheetDialog|DatePickerDialog|TimePickerDialog)\(|PopupMenu|Snackbar" app/src/main/java | grep -q .; then echo "janela fora do caminho unico voltou (1.86)"; exit 1; fi
 if grep -rn --include='*.java' "\.show()" app/src/main/java | grep -v "core/Motion.java" | grep -v "Toast" | grep -q .; then echo "janela aberta fora do Motion (1.86)"; exit 1; fi
 grep -q "esporas pontudas" README.md || { echo "README sem a correcao das esporas (1.86)"; exit 1; }
-grep -q "App inteiro — feito (1.91)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
+grep -q "App inteiro — feito (1.94)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
 echo "verificar: OK 1.86"
 
 # 1.87 paleta da imagem: mais 6 espacos, de 14 p/ ate 20 cores
@@ -1578,7 +1578,7 @@ done
 grep -q "public static View about(Host h)" "$ES" || { echo "1.89 pagina Sobre sumiu"; exit 1; }
 grep -q "O que mudou, versão por versão" "$ES" || { echo "1.89 Sobre sem registro de mudancas"; exit 1; }
 grep -q 'case "Sobre":return ExtraScreens.about(this)' app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.89 rota Sobre sumiu"; exit 1; }
-grep -q "App inteiro — feito (1.91)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.90"; exit 1; }
+grep -q "App inteiro — feito (1.94)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.90"; exit 1; }
 grep -q "Backup — feito (1.89)" PEDIDOS.md || { echo "PEDIDOS sem Backup feito 1.89"; exit 1; }
 echo "verificar: OK 1.89"
 
@@ -1751,3 +1751,44 @@ grep -q "restoredBg" app/src/main/java/com/victor/drawingv/backup/BackupUtil.jav
 grep -q "1.93" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.93 Ajuda/Sobre sem a versao"; exit 1; }
 grep -q "Temas — feito (1.93)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.93"; exit 1; }
 echo "verificar: OK 1.93"
+
+# 1.94 inferior pronta na abertura (relato dele na 1.93: ainda
+# atrasava apos a 1.91). Raiz: lane IO=2 no POCO (3o decode so
+# enfileirava), inferior pedida por ultimo/elegivel so apos
+# apresentar, sem cache persistente hi-res (original cheio a
+# cada abertura fria). Nao volte a "mais decodes simultaneos"
+# como correcao: pre-carga + lane prioritaria + cache sem perda.
+grep -q "preloadDisplay" "$IL" || { echo "1.94 sem pre-carga de exibicao"; exit 1; }
+grep -q "loadDisplayFor" "$IL" || { echo "1.94 sem caminho de exibicao"; exit 1; }
+grep -q "WEBP_LOSSLESS" "$IL" || { echo "1.94 cache de exibicao com perda voltou"; exit 1; }
+grep -q "display-cache" "$IL" || { echo "1.94 sem cache persistente de exibicao"; exit 1; }
+grep -q "job.display&&job.wanted>=1024" "$IL" || { echo "1.94 exibicao grande voltou p/ fila IO"; exit 1; }
+grep -q "if(r.display)return true" "$IL" || { echo "1.94 exibicao elegivel so apos apresentar voltou"; exit 1; }
+grep -q "softFor" "$IL" || { echo "1.94 ambiente da inferior fora do job"; exit 1; }
+grep -q "HomeScreen.preload(store)" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.94 sem pre-carga no inicio do processo"; exit 1; }
+# Pre-carga ANTES de montar fundo/pagina no onCreate.
+python3 - <<'PYEOF' || { echo "1.94 pre-carga depois do fundo/pagina"; exit 1; }
+s=open('app/src/main/java/com/victor/drawingv/MainActivity.java').read()
+assert s.index('HomeScreen.preload(store)') < s.index('applyBackground();root.addView')
+assert s.index('HomeScreen.preload(store)') < s.index('go("Início")')
+PYEOF
+grep -q "uiDelayed(this,2000" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.94 limpeza profunda competindo na abertura voltou"; exit 1; }
+grep -q "uiDelayed(this,2500,()->BooksScreen.prewarm" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.94 pre-aquecimento de Livros competindo voltou"; exit 1; }
+grep -q "preloadDisplay(st.s(\"homeLower\"" "$HS" || { echo "1.94 inferior nao e a primeira da pre-carga"; exit 1; }
+python3 - <<'PYEOF' || { echo "1.94 ordem da pre-carga trocou (inferior primeiro)"; exit 1; }
+s=open('app/src/main/java/com/victor/drawingv/home/HomeScreen.java').read()
+seg=s[s.index('public static void preload'):]
+assert seg.index('homeLower') < seg.index('"cover"') < seg.index('"profile"')
+PYEOF
+if grep -q "lowerView.post\|cover.post\|prof.post" "$HS"; then echo "1.94 post de um quadro voltou p/ inicial"; exit 1; fi
+grep -q "setImageBitmap(Bitmap bmp,Bitmap softReady)" app/src/main/java/com/victor/drawingv/home/LowerHomeImageView.java || { echo "1.94 camadas da inferior nao entram juntas"; exit 1; }
+# Exibicao TOTAL: capa/inferior/perfil/previas pelo caminho novo;
+# prancheta continua hi-res de zoom (nao polui cache de exibicao).
+for f in home/HomeScreen profile/ProfileScreen themes/HomeLowerImage themes/LowerGradientSettings themes/ProfilePhotoSettings themes/UserThemeSettings; do
+ grep -q "loadDisplayFor" "app/src/main/java/com/victor/drawingv/$f.java" || { echo "1.94 exibicao fora do caminho novo em $f"; exit 1; }
+ if grep -q "loadHiResFor" "app/src/main/java/com/victor/drawingv/$f.java"; then echo "1.94 exibicao voltou ao hi-res sem cache em $f"; exit 1; fi
+done
+grep -q "loadHiResFor" app/src/main/java/com/victor/drawingv/board/BoardView.java || { echo "1.94 prancheta saiu do hi-res de zoom"; exit 1; }
+grep -q "1.94" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.94 Ajuda/Sobre sem a versao"; exit 1; }
+grep -q "Inicio — feito (1.94)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.94"; exit 1; }
+echo "verificar: OK 1.94"

@@ -47,8 +47,21 @@ public class LowerHomeImageView extends FrameLayout{
  public LowerGradientConfig gradientConfig(){
   return new LowerGradientConfig(config);}
  public void setImageBitmap(Bitmap bmp){
+  setImageBitmap(bmp,null);}
+ /** 1.94: com a copia de ambiente ja pronta (job de decode/
+  *  pre-carga), as tres camadas entram no mesmo quadro — a
+  *  ambiente nao chega depois da nitida. Sem ela, o caminho
+  *  antigo fora da UI continua como reserva (previas). */
+ public void setImageBitmap(Bitmap bmp,Bitmap softReady){
   sharp.setImageBitmap(bmp);
   if(bmp==null){blurred.setImageBitmap(null);ambient.setImageBitmap(null);return;}
+  if(softReady!=null){
+   blurred.setImageBitmap(softReady);
+   ambient.setImageBitmap(softReady);
+   if(Build.VERSION.SDK_INT>=31){
+    WavesBlur31.apply(blurred,18f);
+    WavesBlur31.apply(ambient,28f);}
+   return;}
   // 1.91: copia desfocada fora da UI (reduzir o bitmap grande
   // na thread principal travava o quadro da abertura); a camada
   // nitida ja esta na tela e as de ambiente entram em seguida,

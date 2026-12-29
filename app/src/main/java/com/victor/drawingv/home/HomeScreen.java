@@ -24,8 +24,26 @@ public class HomeScreen{
    java.util.function.BiConsumer<Bitmap,Boolean> done){
   if(path==null||path.isEmpty())return;
   boolean cached=ImageLoader.cachedHiRes(path,max)!=null;
-  ImageLoader.loadHiResFor(target,path,max,
+  // 1.94: caminho de exibicao (pre-carga + cache persistente
+  // sem perda + lane prioritaria); em cache, entrega sincrona
+  // durante a construcao, antes do primeiro desenho.
+  ImageLoader.loadDisplayFor(target,path,max,
    bmp->{if(bmp!=null)done.accept(bmp,cached);});
+ }
+ /** 1.94: pre-carga da inicial no inicio do processo (chamada
+  *  do onCreate antes de montar qualquer pagina): inferior
+  *  PRIMEIRO (era a atrasada), capa junto, perfil em seguida.
+  *  Coalesce com os pedidos da construcao; sem imagem
+  *  escolhida, nada acontece. Vale nos quatro temas: capa,
+  *  inferior e perfil nao dependem do tema ativo. */
+ public static void preload(Store st){
+  if(st==null)return;
+  ImageLoader.preloadDisplay(st.s("homeLower",""),
+   ImageLoader.DISPLAY_MAX);
+  ImageLoader.preloadDisplay(st.s("cover",""),
+   ImageLoader.DISPLAY_MAX);
+  ImageLoader.preloadDisplay(st.s("profile",""),
+   ImageLoader.PROFILE_MAX);
  }
  public static View build(Host h){
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
@@ -47,8 +65,9 @@ public class HomeScreen{
   // 1.91: sem fade proprio — a entrada e da pagina (relogio
   // unico); fade depois do decode era atraso percebido na
   // abertura (inferior/capa chegando "depois" da tela).
+  // 1.94: sem post (entrega ja e na UI; post custava um quadro).
   loadHiAsync(cover,st.s("cover",""),ImageLoader.DISPLAY_MAX,
-   (bmp,cached)->cover.post(()->cover.setImageBitmap(bmp)));
+   (bmp,cached)->cover.setImageBitmap(bmp));
   ImageActions.attach(h,cover,st.s("cover",""),"cover");
   // Nome do app no canto superior esquerdo, sobre a capa, com veu em
   // gradiente transparente no topo para ler sobre qualquer foto.
@@ -85,7 +104,7 @@ public class HomeScreen{
   // Temas valem aqui e no perfil, sombra difusa 50% do tema.
   ProfilePhotoView prof=new ProfilePhotoView(c);prof.configure(t);
   loadHiAsync(prof,st.s("profile",""),ImageLoader.PROFILE_MAX,
-   (bmp,cached)->prof.post(()->prof.setImageBitmap(bmp)));
+   (bmp,cached)->prof.setImageBitmap(bmp));
   int profH=Math.round(260*t.profileSize/100f);
   int profW=ProfilePhotoView.widthFor(t.profileShape,profH);
   FrameLayout.LayoutParams pl=new FrameLayout.LayoutParams(profW,profH,Gravity.BOTTOM|Gravity.START);
@@ -152,9 +171,11 @@ public class HomeScreen{
    col.addOnLayoutChangeListener((v,left,top,right,bottom,oldLeft,oldTop,oldRight,oldBottom)->{
     int gap=col.getHeight()-lowerView.getBottom();
     if(gap>0){llp.height+=gap;lowerView.setLayoutParams(llp);}});
+   // 1.94: nitida + ambiente juntas (ambiente calculada no
+   // job de decode/pre-carga), sem post, sem camada atrasada.
    loadHiAsync(lowerView,lower,ImageLoader.DISPLAY_MAX,
-    (bmp,cached)->lowerView.post(
-     ()->lowerView.setImageBitmap(bmp)));
+    (bmp,cached)->lowerView.setImageBitmap(bmp,
+     ImageLoader.softFor(lower,ImageLoader.DISPLAY_MAX)));
    ImageActions.attach(h,lowerView,lower,"homeLower");
    // 1.59: tocar na imagem inferior NAO abre as configuracoes
    // dela (pedido dele) — a imagem e so ambientacao da inicial.

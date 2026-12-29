@@ -15,7 +15,7 @@ public class ProfilePhotoSettings{
   // Previa real, no tamanho escolhido.
   ProfilePhotoView preview=new ProfilePhotoView(c);preview.configure(t);
   // 1.82: previa hi-res, mesmo pedido da Inicial/Perfil.
-  ImageLoader.loadHiResFor(preview,st.s("profile",""),
+  ImageLoader.loadDisplayFor(preview,st.s("profile",""),
    ImageLoader.PROFILE_MAX,bmp->preview.post(()->
    preview.setImageBitmap(bmp)));
   int ph=Math.round(300*t.profileSize/100f);

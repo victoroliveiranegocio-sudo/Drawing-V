@@ -40,7 +40,7 @@ public class HomeLowerImage{
    // compartilhado, sem teto de miniatura/recompressao).
    boolean cached=ImageLoader.cachedHiRes(cur,
     ImageLoader.DISPLAY_MAX)!=null;
-   ImageLoader.loadHiResFor(preview,cur,ImageLoader.DISPLAY_MAX,
+   ImageLoader.loadDisplayFor(preview,cur,ImageLoader.DISPLAY_MAX,
     bmp->preview.post(()->{if(bmp==null)return;
      preview.setImageBitmap(bmp);
      if(!cached)Motion.fadeIn(preview);}));

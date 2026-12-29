@@ -40,7 +40,7 @@ public class ProfileScreen{
   ProfilePhotoView prof=new ProfilePhotoView(c);prof.configure(t);
   // 1.82: foto de perfil hi-res (sem teto de miniatura), mesmo
   // pedido da Inicial/previa em Temas p/ compartilhar cache.
-  ImageLoader.loadHiResFor(prof,st.s("profile",""),
+  ImageLoader.loadDisplayFor(prof,st.s("profile",""),
    ImageLoader.PROFILE_MAX,bmp->prof.post(()->
    prof.setImageBitmap(bmp)));
   int profH=Math.round(240*t.profileSize/100f);
@@ -108,7 +108,7 @@ public class ProfileScreen{
   if(path==null||path.isEmpty())return;
   boolean cached=ImageLoader.cachedHiRes(path,
    ImageLoader.DISPLAY_MAX)!=null;
-  ImageLoader.loadHiResFor(cover,path,ImageLoader.DISPLAY_MAX,
+  ImageLoader.loadDisplayFor(cover,path,ImageLoader.DISPLAY_MAX,
    bmp->{if(bmp==null)return;
     cover.post(()->{cover.setImageBitmap(bmp);
      if(!cached)Motion.fadeIn(cover);});});}

@@ -39,7 +39,7 @@ public class LowerGradientSettings{
    final String path=img;
    // 1.82: previa hi-res, mesmo pedido da Inicial/Perfil
    // (cache compartilhado, sem teto de miniatura).
-   ImageLoader.loadHiResFor(preview,path,ImageLoader.DISPLAY_MAX,
+   ImageLoader.loadDisplayFor(preview,path,ImageLoader.DISPLAY_MAX,
     bmp->preview.post(()->{
      if(bmp!=null)preview.setImageBitmap(bmp);}));
   }else preview.setImageBitmap(sampleBitmap());
