@@ -1313,7 +1313,7 @@ grep -q "if(path.isEmpty())return ThemeIdentity.palette(dark);" app/src/main/jav
 if grep -rn --include='*.java' -E "0xFF2F7FC4|0xFF7FB6DE|0xFFF2F7FC|0xFF050607|0xFFD6DADE|0xCC17191C|0xB317191C|azul gelo|preto/prata|preto/cinza" app/src/main/java | grep -q .; then echo "cor da identidade antiga voltou (tema nao foi TOTAL)"; exit 1; fi
 grep -q "Claro (rosa/azul pastel)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo claro pastel sumiu"; exit 1; }
 grep -q "Escuro (roxo profundo)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo escuro roxo sumiu"; exit 1; }
-grep -q "Temas — feito (1.91)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
+grep -q "Temas — feito (1.92)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
 grep -q "App inteiro — feito (1.91)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito (TOTAL)"; exit 1; }
 echo "verificar: OK 1.83"
 
@@ -1666,5 +1666,34 @@ grep -q "ActionNet.interactive(null,Depth::renderLoop)" "$DP" || { echo "1.91 pr
 grep -q "baseFor" "$DP" || { echo "1.91 base reduzida do fundo sumiu"; exit 1; }
 if grep -q "sharpBucket\|depthBucket" "$DP"; then echo "1.91 faixa de 5 voltou p/ previa"; exit 1; fi
 grep -q "1.91" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.91 Sobre sem a versao"; exit 1; }
-grep -q "Temas — feito (1.91)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.91"; exit 1; }
+grep -q "Temas — feito (1.92)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92 (historico)"; exit 1; }
 echo "verificar: OK 1.91"
+# 1.92 tema Renascimento + Museu de Bolso
+RN=app/src/main/java/com/victor/drawingv/core/Renaissance.java
+MS=app/src/main/java/com/victor/drawingv/extras/MuseumScreen.java
+MD=app/src/main/java/com/victor/drawingv/extras/MuseumData.java
+test -f "$RN" || { echo "1.92 sem core/Renaissance"; exit 1; }
+test -f "$MS" || { echo "1.92 sem Museu de Bolso"; exit 1; }
+test -f "$MD" || { echo "1.92 sem acervo do museu"; exit 1; }
+for a in inicio-criacao-de-adao perfil-homem-vitruviano pastas-escola-de-atenas pranchetas-estudo-anatomico-leonardo cores-capela-sistina livros-sao-jeronimo-durer sites-torre-de-babel aulas-nascimento-de-venus inspiracao-a-tempestade temas-a-primavera backup-o-diluvio ajuda-sobre-autorretrato-durer; do
+ test -f "app/src/main/assets/renascimento-$a.webp.b64" || { echo "1.92 falta fundo $a"; exit 1; }
+ grep -q "$a" "$RN" || { echo "1.92 mapa sem $a"; exit 1; }
+ grep -q "$a" "$MD" || { echo "1.92 museu sem imagem $a"; exit 1; }
+done
+grep -q "artFor" "$RN" || { echo "1.92 sem heranca de fundo"; exit 1; }
+grep -q "paletteFor" "$RN" || { echo "1.92 sem grading da obra"; exit 1; }
+grep -q "themeMode" app/src/main/java/com/victor/drawingv/core/Theme.java || { echo "1.92 Theme sem themeMode"; exit 1; }
+grep -q "themeMode" app/src/main/java/com/victor/drawingv/core/Store.java || { echo "1.92 Store sem topico themeMode"; exit 1; }
+grep -q 'root.put("themeMode"' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.92 backup sem themeMode"; exit 1; }
+grep -q 'r.has("themeMode")' app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.92 import sem themeMode"; exit 1; }
+grep -q "Renascimento" app/src/main/java/com/victor/drawingv/themes/ThemesScreen.java || { echo "1.92 Temas sem Renascimento"; exit 1; }
+grep -q "Museu de Bolso" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.92 sem rota/entrada do museu"; exit 1; }
+grep -q "MuseumScreen.build" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.92 rota do museu quebrada"; exit 1; }
+for sec in MOVIMENTO LINHA ARTISTAS OBRAS ESTUDAR; do
+ grep -q "String\[\]\[\] $sec" "$MD" || { echo "1.92 acervo sem $sec"; exit 1; }
+done
+grep -q "Buscar no acervo" "$MS" || { echo "1.92 museu sem busca"; exit 1; }
+if grep -q "http" "$MS"; then echo "1.92 museu dependente de internet"; exit 1; fi
+grep -q "1.92" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.92 Sobre sem a versao"; exit 1; }
+grep -q "Temas — feito (1.92)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92"; exit 1; }
+echo "verificar: OK 1.92"

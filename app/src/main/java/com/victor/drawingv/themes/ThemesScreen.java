@@ -7,14 +7,23 @@ public class ThemesScreen{
  public static View build(Host h){
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
   LinearLayout col=Ui.col(c);col.addView(Ui.text(c,t,"Temas",28,true));
-  col.addView(Ui.sub(c,t,t.dark
-   ?"Escuro roxo profundo, textos brancos. Claro é branco com rosa e azul pastel, textos pretos."
-   :"Claro branco com rosa e azul pastel, textos pretos. Escuro é roxo profundo, textos brancos."));
+  col.addView(Ui.sub(c,t,t.renaissance
+   ?"Renascimento: cada página com sua obra de fundo e as cores nascendo dela. Claro é pastel, escuro é roxo profundo."
+   :t.dark
+   ?"Escuro roxo profundo, textos brancos. Claro é branco com rosa e azul pastel, textos pretos. Renascimento traz uma obra por página."
+   :"Claro branco com rosa e azul pastel, textos pretos. Escuro é roxo profundo, textos brancos. Renascimento traz uma obra por página."));
   // Acesso rapido ao modo/fundo; o resto vive nas secoes por
   // pagina abaixo (loja organizada, sem duplicar funcao).
   java.util.List<View> aparencia=new ArrayList<>();
-  aparencia.add(Icons.menuTile(c,t,"☀","Claro",0,v->{st.putB("dark",false);h.rebuild();}));
-  aparencia.add(Icons.menuTile(c,t,"☾","Escuro",1,v->{st.putB("dark",true);h.rebuild();}));
+  aparencia.add(Icons.menuTile(c,t,"☀","Claro",0,v->{st.putS("themeMode","claro");st.putB("dark",false);h.rebuild();}));
+  aparencia.add(Icons.menuTile(c,t,"☾","Escuro",1,v->{st.putS("themeMode","escuro");st.putB("dark",true);h.rebuild();}));
+  // 1.92: tema Renascimento ao lado de claro/escuro, mesmas
+  // configuracoes (nitidez, profundidade, parallax, foto propria).
+  aparencia.add(Icons.menuTile(c,t,"🏛","Renascimento",3,v->{
+   st.putS("themeMode",Renaissance.MODE);st.putB("dark",true);
+   h.toast("Tema Renascimento: uma obra por página");h.rebuild();}));
+  aparencia.add(Icons.menuTile(c,t,"🏛","Museu de Bolso",4,
+   v->h.go("Museu de Bolso")));
   aparencia.add(Icons.menuTile(c,t,"▣","Foto de fundo",2,v->h.pickImage(33)));
   aparencia.add(Icons.menuTile(c,t,"◐","Paleta da foto",5,v->palette(h)));
   aparencia.add(Icons.menuTile(c,t,"◎","Profundidade de campo",6,
@@ -47,7 +56,7 @@ public class ThemesScreen{
     h.previewBackground(s.getProgress());
     h.sliderSaved();}});
   col.addView(sb);
-  col.addView(Ui.sub(c,t,"Esquerda: desfoque máximo • Direita: nítido. Sem foto própria, o fundo é a imagem do tema (claro pastel, escuro roxo); a nitidez vale para a foto de fundo escolhida."));
+  col.addView(Ui.sub(c,t,"Esquerda: desfoque máximo • Direita: nítido. Sem foto própria, o fundo é a imagem do tema (claro pastel, escuro roxo, Renascimento com a obra de cada página); a nitidez vale para a foto de fundo escolhida, que predomina sobre o tema sem se perder ao trocar."));
   h.setPlusOptions(
    PlusOption.page("App inteiro","✦",()->ThemeSections.open(h,"app")),
    PlusOption.page("Início","⌂",()->ThemeSections.open(h,"inicio")),

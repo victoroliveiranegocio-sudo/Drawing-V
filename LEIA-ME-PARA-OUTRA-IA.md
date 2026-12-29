@@ -1,12 +1,28 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **1.91 / versionCode 92** (28/12/2026).
+Snapshot completo do app em **1.92 / versionCode 93** (28/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 1.90:
+Mudanças desde o snapshot 1.91:
+- **1.92**: tema **Renascimento** (`core/Renaissance`, chave
+  `themeMode` no backup com validação; antigo sem a chave
+  restaura claro/escuro pelo `dark`) ao lado de claro/escuro:
+  cada página com sua obra aprovada de fundo (12 fundos
+  1080px em `assets/renascimento-*.webp.b64`, decode fora da
+  UI, cache de 3), subpágina herda a mais próxima, grading
+  nasce da obra da página, mesmas configurações (nitidez,
+  profundidade, parallax) e foto própria predomina sem se
+  perder. Página **Museu de Bolso** (`extras/MuseumScreen` +
+  `MuseumData`, entrada Funções/Inspiração/Temas): acervo
+  offline do Renascimento (movimento, linha do tempo, 14
+  artistas com ficha, obras com imagem reusando os fundos,
+  para estudar hoje, busca). **Não volte** fundo por página
+  fora de `Renaissance.artFor`, decode de fundo na UI nem
+  museu dependente de internet.
+Mudanças 1.91:
 - **1.91**: lote de fluidez (vídeos dele 2026-12-28, profundidade
   1.90 preservada). Abertura: inferior atrasava (2 decodes, fade
   próprio, cópia desfocada na UI) — agora 3 decodes com
@@ -286,7 +302,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 1.91, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 1.92, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -395,7 +411,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→1.91 (causas e correções)
+README.md                  histórico completo 1.0→1.92 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```

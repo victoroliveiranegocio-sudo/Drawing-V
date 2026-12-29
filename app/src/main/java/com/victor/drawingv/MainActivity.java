@@ -203,6 +203,7 @@ public class MainActivity extends Activity implements Host{
    case "Perfil":return ProfileScreen.build(this);
    case "Aulas":return ExtraScreens.lessons(this);
    case "Inspiração":return ExtraScreens.inspiration(this);
+   case "Museu de Bolso":return MuseumScreen.build(this); // 1.92
    case "Ajuda":return ExtraScreens.help(this);
    case "Sobre":return ExtraScreens.about(this); // 1.89
    case "Início":return HomeScreen.build(this);
@@ -245,6 +246,12 @@ public class MainActivity extends Activity implements Host{
   ActionNet.publish(ActionNet.T_NAV,e.title,nav.path());
   SitesScreen.onPagePresented(e.view);
   currentTitle=e.title;plusOptions=e.plusOptions;updateChrome(e);
+  // 1.92 Renascimento: fundo e grading nascem da obra da pagina
+  // (foto propria predomina; sem ela, cada pagina sua obra).
+  if(theme.renaissance&&store.s("bgphoto","").isEmpty()
+    &&ButtonColors.FUNDO.equals(theme.buttonColorMode)){
+   theme.buttonPalette=Renaissance.paletteFor(e.title);refreshChrome();}
+  applyBackground();
   if(fade)Motion.crossFade(content,e.view,forward);else swapInstant(e.view);
   Depth.syncTo(e.view); // 1.90: parallax acompanha a rolagem da pagina
   ImageLoader.wake(); // fila de imagens retoma pelo visivel
@@ -366,11 +373,17 @@ public class MainActivity extends Activity implements Host{
   // nitidez/desfoque regulavel). Trocar claro/escuro troca a
   // imagem; a foto propria guardada nao se perde.
   boolean identity=path.isEmpty();
-  String stamp=identity?("tema:"+(theme.dark?"escuro":"claro"))
+  // 1.92: Renascimento sem foto propria = obra da pagina atual
+  // (heranca coerente nas subpaginas, core/Renaissance).
+  boolean rena=identity&&theme.renaissance;
+  String stamp=rena?("renascimento:"+Renaissance.artFor(currentTitle))
+   :identity?("tema:"+(theme.dark?"escuro":"claro"))
    :path+"|"+new java.io.File(path).lastModified();
   if(!stamp.equals(bgPath)){bgPath=stamp;
    final String want=stamp; // decode fora da UI, fundo antigo fica
-   if(identity)ThemeIdentity.loadBackground(this,theme.dark,bmp->{
+   if(rena)Renaissance.loadBackground(this,currentTitle,bmp->{
+     if(bmp!=null&&want.equals(bgPath)){bgBitmap=bmp;applyBackground();}});
+   else if(identity)ThemeIdentity.loadBackground(this,theme.dark,bmp->{
      if(bmp!=null&&want.equals(bgPath)){bgBitmap=bmp;applyBackground();}});
    else ImageLoader.load(path,1200,bmp->{
      if(bmp!=null&&want.equals(bgPath)){bgBitmap=bmp;applyBackground();}});}
@@ -433,8 +446,8 @@ public class MainActivity extends Activity implements Host{
   // Layout Pinterest: secoes agrupadas como as configuracoes dele.
   if(home){
    PinterestMenu.section(this,theme,col,"Estudar",plusTiles(opts,0,6));
-   PinterestMenu.section(this,theme,col,"Descobrir",plusTiles(opts,6,8));
-   PinterestMenu.section(this,theme,col,"Conta e ajustes",plusTiles(opts,8,11));
+   PinterestMenu.section(this,theme,col,"Descobrir",plusTiles(opts,6,9));
+   PinterestMenu.section(this,theme,col,"Conta e ajustes",plusTiles(opts,9,12));
   }else{
    PinterestMenu.section(this,theme,col,"Nesta página",
     plusTiles(opts,0,opts.size()-1));
@@ -467,7 +480,7 @@ public class MainActivity extends Activity implements Host{
   // Ordem = secoes do menu Pinterest: Estudar, Descobrir, Conta e ajustes
   String[][] pages={{"▦","Pastas"},{"▣","Pranchetas"},{"◐","Cores"},
    {"▤","Livros"},{"▶","Aulas"},{"✦","Inspiração"},
-   {"◎","Sites"},{"?","Ajuda"},
+   {"◎","Sites"},{"🏛","Museu de Bolso"},{"?","Ajuda"},
    {"✎","Temas"},{"⬇","Backup"},{"◉","Perfil"}};
   List<PlusOption> opts=new ArrayList<>();
   for(String[] p:pages){final String name=p[1];

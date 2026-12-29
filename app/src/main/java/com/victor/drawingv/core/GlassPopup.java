@@ -268,7 +268,7 @@ public final class GlassPopup{
   // GradientDrawable declara getOutline com o corner radius:
   // blur/sombra arredondados igual ao veu/reserva (1.86).
   GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-   new int[]{t.dark?0xF21D0A38:0xF7FFFFFF,t.dark?0xED0D0218:0xF2EFE6FF}); // 1.83 identidade
+   new int[]{t.renaissance?0xF2241708:t.dark?0xF21D0A38:0xF7FFFFFF,t.renaissance?0xED140E08:t.dark?0xED0D0218:0xF2EFE6FF}); // 1.83 identidade
   g.setCornerRadius(radius);
   // 1.90: borda luminosa fina de proximidade (0 em depth=0),
   // dentro do mesmo canto arredondado, sem espora.

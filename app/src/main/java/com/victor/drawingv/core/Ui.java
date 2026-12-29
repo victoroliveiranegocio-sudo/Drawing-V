@@ -7,7 +7,7 @@ public class Ui{
  // icone/botao (1.70: sem tile/borda). 1.83: claro branco/rosa
  // pastel, escuro roxo profundo, sem contorno.
  public static GradientDrawable glass(Theme t,int r){GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-  new int[]{t.dark?0xD92A1450:0xE6FFFFFF,t.dark?0xB30D0218:0xB3EFE6FF});g.setCornerRadius(r);return g;}
+  new int[]{t.renaissance?0xD93A2812:t.dark?0xD92A1450:0xE6FFFFFF,t.renaissance?0xB3140E08:t.dark?0xB30D0218:0xB3EFE6FF});g.setCornerRadius(r);return g;}
  // Texto FIXO pela cor do modo (1.66, pedido dele): a adaptatividade
  // trocava preto/branco conforme o trecho do fundo e incomodava.
  // Legibilidade sobre qualquer fundo vem da sombra difusa abaixo do

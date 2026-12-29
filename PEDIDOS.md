@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-28, base 1.91/92.
+Ultima sincronizacao: 2026-12-28, base 1.92/93.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -256,7 +256,7 @@ Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
 lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
-### Temas — feito (1.91)
+### Temas — feito (1.92)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
 configuracoes dedicadas a cada pagina.
@@ -275,6 +275,24 @@ menus, botoes, janelas, cartoes, destaques); imagens embutidas
 como fundo predominante de cada tema; foto de fundo propria
 continua predominando e mandando no grading como antes, sem
 se perder ao trocar de tema.
+
+Pedido executado na 1.92 (aprovado 2026-12-28 22:07,
+WhatsApp, junto: tema + museu): tema RENASCIMENTO em Temas
+ao lado de claro/escuro, cada pagina com sua obra aprovada
+de fundo (Inicio Criacao de Adao, Perfil Homem Vitruviano,
+Pastas/Museu Escola de Atenas, Pranchetas estudo anatomico,
+Cores Capela Sistina, Livros Sao Jeronimo, Sites Torre de
+Babel, Aulas Nascimento de Venus, Inspiracao A Tempestade,
+Temas A Primavera, Backup O Diluvio, Ajuda/Sobre
+Autorretrato de Durer), subpagina herda a mais proxima,
+mesmas configuracoes (nitidez, profundidade, parallax,
+grading da obra), foto propria predomina sem se perder,
+backup com themeMode validado e antigo restaurando.
+Pagina nova MUSEU DE BOLSO (Funcoes/Inspiracao/Temas):
+acervo offline do Renascimento — movimento/virada de
+chave, linha do tempo, 14 artistas com ficha, obras com
+imagem reusando os 12 fundos + fichas, para estudar hoje
+ligando as paginas do app, busca no acervo.
 
 ### Backup — feito (1.89)
 Exportar total/parcial, importar backup do DRAWING V e do VICTOR CRIA,

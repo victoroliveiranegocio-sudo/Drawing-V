@@ -1,0 +1,141 @@
+package com.victor.drawingv.core;
+import android.content.Context;
+import android.graphics.*;
+import java.io.*;
+import java.util.*;
+
+/** Tema RENASCIMENTO (1.92, ideia dele 2026-12-28): cada pagina
+ *  com um fundo inspirado no que ela faz, obra consagrada tratada
+ *  com o Pipeline dele e aprovada uma a uma (12 fundos verticais
+ *  1080px, centro calmo p/ texto). Mesmas configuracoes dos temas
+ *  claro/escuro: nitidez do fundo, profundidade de campo,
+ *  parallax e grading nascendo da obra da pagina; foto propria
+ *  (bgphoto) continua predominando quando ativa e trocar de
+ *  volta nao perde nada. Pagina sem obra propria herda a mais
+ *  proxima coerente (mapa abaixo). Imagens viajam em base64 em
+ *  assets (repositorio so aceita texto, mesmo caminho das
+ *  identidades 1.83), decode fora da UI, cache pequeno (3 fundos
+ *  cheios) p/ nao atrasar abertura nem rolagem (1.91 intacta). */
+public final class Renaissance{
+ private Renaissance(){}
+ public static final String MODE="renascimento";
+ // Pagina -> fundo aprovado (arquivo em assets, sem prefixo).
+ static final String[][] PAGE_ART={
+  {"Início","inicio-criacao-de-adao"},
+  {"Funções","inicio-criacao-de-adao"},
+  {"Perfil","perfil-homem-vitruviano"},
+  {"Estatísticas de estudo","perfil-homem-vitruviano"},
+  {"Foto de perfil","perfil-homem-vitruviano"},
+  {"Pastas","pastas-escola-de-atenas"},
+  {"Pastas do app","pastas-escola-de-atenas"},
+  {"Pastas e miniaturas","pastas-escola-de-atenas"},
+  {"Selecionar imagens","pastas-escola-de-atenas"},
+  {"Pranchetas","pranchetas-estudo-anatomico-leonardo"},
+  {"Cores","cores-capela-sistina"},
+  {"Paleta da imagem","cores-capela-sistina"},
+  {"Paletas salvas","cores-capela-sistina"},
+  {"Paletas do usuário","cores-capela-sistina"},
+  {"Mesclar cores","cores-capela-sistina"},
+  {"Meu material","cores-capela-sistina"},
+  {"Paleta do app","cores-capela-sistina"},
+  {"Cores dos botões","cores-capela-sistina"},
+  {"Livros","livros-sao-jeronimo-durer"},
+  {"Sites","sites-torre-de-babel"},
+  {"Sites salvos","sites-torre-de-babel"},
+  {"Site","sites-torre-de-babel"},
+  {"Aulas","aulas-nascimento-de-venus"},
+  {"Aula","aulas-nascimento-de-venus"},
+  {"Inspiração","inspiracao-a-tempestade"},
+  {"Museu de Bolso","pastas-escola-de-atenas"},
+  {"Temas","temas-a-primavera"},
+  {"Backup","backup-o-diluvio"},
+  {"Ajuda","ajuda-sobre-autorretrato-durer"},
+  {"Sobre","ajuda-sobre-autorretrato-durer"}};
+ /** Fundo da pagina; subpagina herda a obra mais proxima pelo
+  *  prefixo do titulo (pasta aberta, prancheta, leitor, secao
+  *  de Temas...), nunca fica sem fundo no tema. */
+ public static String artFor(String title){
+  if(title!=null){
+   for(String[] p:PAGE_ART)if(p[0].equals(title))return p[1];
+   if(title.startsWith("Prancheta"))return "pranchetas-estudo-anatomico-leonardo";
+   if(title.startsWith("Leitor"))return "livros-sao-jeronimo-durer";
+   if(title.startsWith("Paletas"))return "cores-capela-sistina";
+   if(title.startsWith("Mesclar"))return "cores-capela-sistina";
+   if(title.startsWith("Estatísticas"))return "perfil-homem-vitruviano";
+   if(title.startsWith("Gradiente")||title.startsWith("Imagem inferior")
+     ||title.startsWith("Gerar com IA"))return "inicio-criacao-de-adao";
+   if(title.equals("Compartilhado"))return "sites-torre-de-babel";
+  }
+  // Pasta aberta/visualizador e secoes de Temas: herdam a obra
+  // da area (Pastas/Temas) pelo chamador via ultimo fundo; o
+  // padrao seguro e a Escola de Atenas (acervo).
+  return "pastas-escola-de-atenas";}
+ public static String asset(String art){
+  return "renascimento-"+art+".webp.b64";}
+ // Grading nascido de cada obra: ouro/terracota/lapis-lazuli e
+ // variacoes amostradas do clima de cada fundo aprovado.
+ public static int[] paletteFor(String title){
+  String a=artFor(title);
+  if(a.contains("criacao"))return new int[]{0xFFE8B04B,0xFFD96C4A,0xFF7FA8C9};
+  if(a.contains("vitruviano"))return new int[]{0xFFD9A441,0xFFB5651D,0xFF8A6D3B};
+  if(a.contains("atenas"))return new int[]{0xFFE0A458,0xFFC96F4A,0xFF6E8FB2};
+  if(a.contains("anatomico"))return new int[]{0xFFD9A441,0xFFA63D2A,0xFFC9B18C};
+  if(a.contains("sistina"))return new int[]{0xFFE8B04B,0xFFC94F6D,0xFF5B7FB9};
+  if(a.contains("jeronimo"))return new int[]{0xFFD9A441,0xFF8A5A2B,0xFF7A8B5A};
+  if(a.contains("babel"))return new int[]{0xFFE0A458,0xFFB5651D,0xFF6E8FB2};
+  if(a.contains("venus"))return new int[]{0xFFF0C987,0xFFE88CA0,0xFF7FB2A5};
+  if(a.contains("tempestade"))return new int[]{0xFFC9B458,0xFF5A7A6E,0xFF8A6D3B};
+  if(a.contains("primavera"))return new int[]{0xFFF0C987,0xFFE88CA0,0xFF8FAE6E};
+  if(a.contains("diluvio"))return new int[]{0xFFC9B18C,0xFF8A6D3B,0xFF6E7A8B};
+  return new int[]{0xFFD9A441,0xFFA63D2A,0xFF8A6D3B};} // Dürer
+ public static final int BG=0xFF140E08;      // marrom-noite de afresco
+ public static final int TEXT=0xFFFFFFFF;    // branco (centro escuro)
+ public static final int SUB=0xFFF0E2C8;     // pergaminho claro
+ public static final int CARD=0xCC241708;
+ public static final int GLASS=0xB3241708;
+
+ private static final LinkedHashMap<String,Bitmap> CACHE=
+  new LinkedHashMap<String,Bitmap>(4,0.75f,true){
+   protected boolean removeEldestEntry(Map.Entry<String,Bitmap> e){
+    return size()>3;}};
+ static{ActionNet.registerCache("renaissance-bg",level->{
+  synchronized(CACHE){CACHE.clear();}});}
+ /** Fundo cheio da pagina fora da UI (cache de 3); devolve ja
+  *  se estiver em memoria. Fundo antigo fica ate o novo chegar:
+  *  trocar de pagina nunca pisca nem trava (1.91). */
+ public static void loadBackground(Context c,String title,
+  java.util.function.Consumer<Bitmap> cb){
+  final String art=artFor(title);
+  synchronized(CACHE){Bitmap hit=CACHE.get(art);
+   if(hit!=null){cb.accept(hit);return;}}
+  final Context app=c.getApplicationContext();
+  ActionNet.io("renaissance:"+art,()->{
+   Bitmap b=decodeAsset(app,art,0);
+   if(b!=null)synchronized(CACHE){CACHE.put(art,b);}
+   final Bitmap out=b;
+   ActionNet.ui(null,()->cb.accept(out));});}
+ /** Miniatura da obra p/ os cards do Museu (decode amostrado,
+  *  fora da UI, sem guardar bitmap cheio). */
+ public static void loadThumb(Context c,String art,int maxPx,
+  java.util.function.Consumer<Bitmap> cb){
+  final Context app=c.getApplicationContext();
+  ActionNet.io("museum:"+art,()->{
+   Bitmap b=decodeAsset(app,art,maxPx);
+   final Bitmap out=b;
+   ActionNet.ui(null,()->cb.accept(out));});}
+ static Bitmap decodeAsset(Context app,String art,int maxPx){
+  try(InputStream in=app.getAssets().open(asset(art))){
+   ByteArrayOutputStream txt=new ByteArrayOutputStream();
+   byte[] buf=new byte[8192];int n;
+   while((n=in.read(buf))>0)txt.write(buf,0,n);
+   byte[] webp=android.util.Base64.decode(txt.toByteArray(),
+    android.util.Base64.DEFAULT);
+   if(maxPx<=0)return BitmapFactory.decodeByteArray(webp,0,webp.length);
+   BitmapFactory.Options o=new BitmapFactory.Options();
+   o.inJustDecodeBounds=true;
+   BitmapFactory.decodeByteArray(webp,0,webp.length,o);
+   int s=1;while(Math.max(o.outWidth,o.outHeight)/s>maxPx*2)s*=2;
+   o.inJustDecodeBounds=false;o.inSampleSize=s;
+   return BitmapFactory.decodeByteArray(webp,0,webp.length,o);
+  }catch(Exception ignored){return null;}}
+}

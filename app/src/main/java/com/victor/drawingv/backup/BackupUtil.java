@@ -16,7 +16,7 @@ public class BackupUtil{
   // zerava base/laterais ajustados (fromStore remigraria).
   root.put(com.victor.drawingv.home.LowerGradientConfig.K_FITTED,
    st.i(com.victor.drawingv.home.LowerGradientConfig.K_FITTED,0));
-  root.put("dark",st.b("dark",false));root.put("a11y",st.b("a11y",false));
+  root.put("dark",st.b("dark",false));root.put("themeMode",st.s("themeMode","")); // 1.92root.put("a11y",st.b("a11y",false));
   root.put("accent",st.i("accent",0));root.put("accent2",st.i("accent2",0));
   root.put("bgsharp",st.i("bgsharp",st.i("bgop",55)));
   root.put("popupBlur",Theme.clampPopupBlur(st.i("popupBlur",70))); // 1.75
@@ -324,6 +324,12 @@ public class BackupUtil{
    st.putI(com.victor.drawingv.home.LowerGradientConfig.K_FITTED,
     r.optInt(com.victor.drawingv.home.LowerGradientConfig.K_FITTED));
   if(r.has("dark"))st.putB("dark",r.optBoolean("dark"));
+  // 1.92: tema Renascimento no backup; antigo sem themeMode
+  // restaura claro/escuro pelo dark dele, sem quebrar nada.
+  if(r.has("themeMode")){String tm=r.optString("themeMode","");
+   st.putS("themeMode",Renaissance.MODE.equals(tm)?tm
+    :"claro".equals(tm)||"escuro".equals(tm)?tm:"");}
+  else if(r.has("dark"))st.putS("themeMode",r.optBoolean("dark")?"escuro":"claro");
   if(r.has("a11y"))st.putB("a11y",r.optBoolean("a11y"));
   if(r.optInt("accent",0)!=0)st.putI("accent",r.optInt("accent"));
   if(r.optInt("accent2",0)!=0)st.putI("accent2",r.optInt("accent2"));

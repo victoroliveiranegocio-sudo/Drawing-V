@@ -7,7 +7,7 @@ public class Theme{
  static{ActionNet.registerCache("theme-font",level->clearFontCache());}
  public static void clearFontCache(){synchronized(FONT_CACHE){FONT_CACHE.clear();}}
  Store store;
- public boolean dark; public String font="Padrão"; public boolean a11y; public int accent=ThemeIdentity.PALETTE_LIGHT[0], accent2=ThemeIdentity.PALETTE_LIGHT[1]; // identidade 1.83
+ public boolean dark; public boolean renaissance; /* 1.92 tema Renascimento (themeMode) */ public String font="Padrão"; public boolean a11y; public int accent=ThemeIdentity.PALETTE_LIGHT[0], accent2=ThemeIdentity.PALETTE_LIGHT[1]; // identidade 1.83
  public int bgSharpness=55; // 0 desfocado, 100 nitido
  public int popupBlur=70; // 1.75: intensidade do desfoque real das janelas flutuantes (0-100)
  public int depth=Depth.DEFAULT; // 1.90: profundidade de campo (0-100, 0=visual anterior exato)
@@ -21,13 +21,14 @@ public class Theme{
  public int profileBorderHue=-1,profileBorderWidth=0;
  public int buttonColor(int idx){return buttonPalette[Math.floorMod(idx,buttonPalette.length)];}
  public int buttonColor2(int idx){return buttonPalette[Math.floorMod(idx+1,buttonPalette.length)];} public int buttonScale=100,iconScale=100,textScale=100; // organizacao/tamanhos do menu (1.31)
- public Theme(Store st){store=st;dark=st.b("dark",false);font=st.s("font","Padrão");a11y=st.b("a11y",false);accent=st.i("accent",ThemeIdentity.palette(dark)[0]);accent2=st.i("accent2",ThemeIdentity.palette(dark)[1]);bgSharpness=Math.max(0,Math.min(100,st.i("bgsharp",st.i("bgop",55))));menuStyle=st.s("menuStyle","pinterest");
+ public Theme(Store st){store=st;renaissance=Renaissance.MODE.equals(st.s("themeMode",""));
+  dark=renaissance||st.b("dark",false);font=st.s("font","Padrão");a11y=st.b("a11y",false);accent=st.i("accent",renaissance?Renaissance.paletteFor(null)[0]:ThemeIdentity.palette(dark)[0]);accent2=st.i("accent2",renaissance?Renaissance.paletteFor(null)[1]:ThemeIdentity.palette(dark)[1]);bgSharpness=Math.max(0,Math.min(100,st.i("bgsharp",st.i("bgop",55))));menuStyle=st.s("menuStyle","pinterest");
   if(!st.b("menuStyleV135",false)){ // migra uma vez p/ o layout Pinterest,
    // preservando estilo diferente que ele ja tenha escolhido de proposito
    if("grade2".equals(menuStyle)){menuStyle="pinterest";st.putS("menuStyle",menuStyle);}
    st.putB("menuStyleV135",true);}buttonScale=clampScale(st.i("buttonScale",100));iconScale=clampScale(st.i("iconScale",100));textScale=clampScale(st.i("textScale",100));
   buttonColorMode=ButtonColors.valid(st.s(ButtonColors.KEY,ButtonColors.FUNDO));
-  buttonPalette=ButtonColors.palette(st,dark,accent,accent2);
+  if(renaissance&&st.s("bgphoto","").isEmpty()&&ButtonColors.FUNDO.equals(buttonColorMode))buttonPalette=Renaissance.paletteFor(null);else buttonPalette=ButtonColors.palette(st,dark,accent,accent2);
   profileShape=ProfilePhotoView.validShape(st.s("profileShape","quadrada"));
   profileSize=Math.max(70,Math.min(140,st.i("profileSize",100)));
   profileBorderHue=st.i("profileBorderHue",-1);
@@ -44,10 +45,10 @@ public class Theme{
  // textos BRANCOS. Texto fixo do modo, sem adaptativo; grading
  // geral nasce da imagem que esta de fundo (identidade do tema
  // sem foto propria; foto propria predomina, ButtonColors).
- public int bg(){return ThemeIdentity.bg(dark);}
- public int text(){return dark?ThemeIdentity.TEXT_DARK:ThemeIdentity.TEXT_LIGHT;}
- public int sub(){return dark?ThemeIdentity.SUB_DARK:ThemeIdentity.SUB_LIGHT;}
- public int card(){return dark?ThemeIdentity.CARD_DARK:ThemeIdentity.CARD_LIGHT;}
+ public int bg(){return renaissance?Renaissance.BG:ThemeIdentity.bg(dark);}
+ public int text(){return renaissance?Renaissance.TEXT:dark?ThemeIdentity.TEXT_DARK:ThemeIdentity.TEXT_LIGHT;}
+ public int sub(){return renaissance?Renaissance.SUB:dark?ThemeIdentity.SUB_DARK:ThemeIdentity.SUB_LIGHT;}
+ public int card(){return renaissance?Renaissance.CARD:dark?ThemeIdentity.CARD_DARK:ThemeIdentity.CARD_LIGHT;}
  public Typeface typeface(boolean bold){Typeface base=null;
   if(font!=null&&font.startsWith("ext:")&&store!=null){ // fonte externa instalada
    java.io.File ff=new java.io.File(store.dir("fonts"),font.substring(4));
@@ -62,5 +63,5 @@ public class Theme{
   else if("Arredondada".equals(font))base=Typeface.create("sans-serif-rounded",Typeface.NORMAL);
   else base=Typeface.DEFAULT;
   return bold?Typeface.create(base,Typeface.BOLD):base;}
- public int glass(){return dark?ThemeIdentity.GLASS_DARK:ThemeIdentity.GLASS_LIGHT;}
+ public int glass(){return renaissance?Renaissance.GLASS:dark?ThemeIdentity.GLASS_DARK:ThemeIdentity.GLASS_LIGHT;}
 }

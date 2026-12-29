@@ -22,7 +22,7 @@ precisam bater com ela (a trava confere).
 | Pacote | Responsabilidade |
 |---|---|
 | (raiz) `MainActivity` | Hospeda navegação/chrome, seletores de arquivo/imagem, intents e o botão +. Não contém tela. |
-| `core/` | Infraestrutura comum: `ActionNet` (eventos + lanes de trabalho + governador), `Store` (dados), `Nav`/`Host` (pilha de telas e contrato com as telas), `Motion` (relógio único de animação e janelas), `Theme`/`ThemeIdentity`/`Ui`/`Icons`/`ButtonColors` (visual: identidades claro pastel/escuro roxo 1.83, fundos embutidos em assets), `ImageLoader` (carregador único, incl. hi-res da prancheta), `GlassPopup`/`PopupBackdrop` (janelas flutuantes e blur), `Depth` (profundidade de campo 1.90: fundo distante pré-calculado+vinheta, sombra de elevação dos cards, borda luminosa da janela, parallax), `DeviceProfile` (POCO), `PhantomItems`, `VirtualGrid`, `CrashReport`, `Fullscreen`, arquivos/pastas do aparelho. |
+| `core/` | Infraestrutura comum: `ActionNet` (eventos + lanes de trabalho + governador), `Store` (dados), `Nav`/`Host` (pilha de telas e contrato com as telas), `Motion` (relógio único de animação e janelas), `Theme`/`ThemeIdentity`/`Ui`/`Icons`/`ButtonColors` (visual: identidades claro pastel/escuro roxo 1.83, fundos embutidos em assets), `ImageLoader` (carregador único, incl. hi-res da prancheta), `GlassPopup`/`PopupBackdrop` (janelas flutuantes e blur), `Renaissance` (tema Renascimento 1.92: obra por página, grading da obra, cache de fundos), `Depth` (profundidade de campo 1.90: fundo distante pré-calculado+vinheta, sombra de elevação dos cards, borda luminosa da janela, parallax), `DeviceProfile` (POCO), `PhantomItems`, `VirtualGrid`, `CrashReport`, `Fullscreen`, arquivos/pastas do aparelho. |
 | `home/` | Tela inicial limpa: capa (`CoverFadeView`, alfa real), ondas, foto de perfil, imagem inferior + gradiente regulável. A capa do Perfil reusa `CoverFadeView`. |
 | `folders/` | Pastas, pasta aberta, visualizador, mosaicos de capa e conexões. 1.89: proporções Pinterest em cache persistido com pré-aquecimento fora da UI e miniatura dimensionada à célula (pasta de 1000 medida). |
 | `board/` | Pranchetas: Estudando agora acima das miniaturas (`StudyingNow`, até 6, cor da prioridade, setas; saiu do Perfil na 1.84), canvas (`BoardView`, gestos e hi-res), tela e importação. |
@@ -32,7 +32,7 @@ precisam bater com ela (a trava confere).
 | `themes/` | Loja de Temas por página (`ThemeSections`): fontes, velocidades, cores de botões, foto de perfil, imagem inferior, blur das janelas (`PopupBlurSettings`), profundidade de campo (`DepthSettings`) etc. |
 | `profile/` | Perfil (capa estendida até ~62%, fim de Tempo de estudo, alfa 0 no limite), estatísticas e aviso de pausa. |
 | `backup/` | Exportar/importar (`BackupUtil`, streaming, senha AES-GCM, lê VICTOR CRIA) e a página. 1.89: entrada de mídia única por arquivo (`mediaEntries`, antigo pelo nome-base), lixeira/marcas de vazia/tempo de estudo/adblock/página de PDF restauram, reimportar não duplica (nome determinístico). |
-| `extras/` | Aulas (com `LessonLauncher`: app externo escolhido), Inspiração, Ajuda (uma seção por página atual, 1.89) e Sobre (versão + registro de mudanças por versão, 1.89). |
+| `extras/` | Aulas (com `LessonLauncher`: app externo escolhido), Inspiração, Museu de Bolso (1.92: acervo offline do Renascimento, `MuseumScreen`+`MuseumData`), Ajuda (uma seção por página atual, 1.89) e Sobre (versão + registro de mudanças por versão, 1.89). |
 
 Classes `*31` (`GlassPopup31`, `BackgroundBlur31`, `ThumbBlur31`,
 `WavesBlur31`) isolam APIs do Android 12+ para o minSdk 26 não quebrar:
@@ -82,7 +82,15 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
    recomprimido. Item repetido atualiza TOTAL em todas as
    páginas onde aparece; a trava reprova pedido grande fora
    do hi-res nesses lugares.
-6. **Tema/identidade (1.83)**: claro (branco/rosa e azul pastel,
+6. **Tema Renascimento e Museu (1.92)**: `core/Renaissance` é a
+   fonte única do tema (obra por página com herança coerente,
+   paleta/grading por obra, fundos em base64 com cache de 3 e
+   decode fora da UI); foto própria predomina, mesmas
+   configurações dos temas claro/escuro, chave `themeMode` no
+   backup. Museu de Bolso é acervo offline em
+   `extras/MuseumData` (movimento, linha do tempo, artistas,
+   obras reusando os fundos, estudo) com busca; sem internet.
+   **Tema/identidade (1.83)**: claro (branco/rosa e azul pastel,
    textos pretos) e escuro (roxo profundo, textos brancos) nascem
    das imagens dele em `assets/fundo-claro.jpg.b64`/`fundo-escuro.jpg.b64`
    via `core/ThemeIdentity` — fundo predominante nítido sem foto

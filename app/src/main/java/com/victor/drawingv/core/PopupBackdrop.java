@@ -51,12 +51,13 @@ final class PopupBackdrop{
  // sobre o blur real ele so da contraste de leitura.
  static final int BACKDROP_TINT_DARK=0x590D0218;  // veu escuro 35% (roxo 1.83)
  static final int BACKDROP_TINT_LIGHT=0x80FBF7FF; // veu claro 50% (pastel 1.83)
+ static final int BACKDROP_TINT_RENA=0x59140E08; // veu Renascimento 35% (marrom 1.92)
  private static final float FALLBACK_SCALE=0.5f;  // reserva a 1/2, sem esmagar
  private PopupBackdrop(){}
 
  /** Veu leve arredondado: fundo da janela sobre o blur real. */
  static Drawable veil(Theme t,float radiusPx){
-  return new VeilDrawable(t.dark?BACKDROP_TINT_DARK:BACKDROP_TINT_LIGHT,
+  return new VeilDrawable(t.renaissance?BACKDROP_TINT_RENA:t.dark?BACKDROP_TINT_DARK:BACKDROP_TINT_LIGHT,
    t.dark,radiusPx,Depth.windowEdgeColor(t.depth,t.dark));
  }
  /** Veu + brilho fosco dissolvendo do topo, cantos da janela. */
@@ -153,7 +154,7 @@ final class PopupBackdrop{
    Canvas sc=new Canvas(shot);
    // Base do tema onde a tela de tras for transparente: nunca
    // buraco mostrando o fundo nitido atraves da reserva.
-   sc.drawColor(t.dark?0xFF0D0218:0xFFFBF7FF);
+   sc.drawColor(t.bg());
    sc.scale(scale,scale);
    sc.translate(-rx,-ry);
    behind.draw(sc); // a janela e outra window, nao entra
@@ -178,7 +179,7 @@ final class PopupBackdrop{
    oc.drawBitmap(blurred,new Rect(cx,cy,cx+cw,cy+ch),
     new RectF(0,0,cw,ch),p);
    blurred.recycle();
-   oc.drawColor(t.dark?BACKDROP_TINT_DARK:BACKDROP_TINT_LIGHT);
+   oc.drawColor(t.renaissance?BACKDROP_TINT_RENA:t.dark?BACKDROP_TINT_DARK:BACKDROP_TINT_LIGHT);
    Paint sheen=new Paint();
    int fh=ch;
    sheen.setShader(new LinearGradient(0,0,0,fh,
