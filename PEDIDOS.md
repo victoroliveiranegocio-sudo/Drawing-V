@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-28, base 1.96/97.
+Ultima sincronizacao: 2026-12-29, base 1.97/98.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -42,7 +42,7 @@ Ultima sincronizacao: 2026-12-28, base 1.96/97.
 
 ## Paginas
 
-### App inteiro — feito (1.96)
+### App inteiro — feito (1.97)
 Vale para todas as paginas: navegacao e retorno, botao + flutuante,
 fade entre telas, tela toda no POCO M6 Pro, segurar imagem abre opcoes.
 Pedido executado na 1.70: animacoes sincronizadas sem atrasos/falhas,
@@ -138,7 +138,7 @@ rolagem, sem salto; total nos reguladores irmaos
 (profundidade, desfoque das janelas, tamanhos, foto de
 perfil, gradiente da inferior).
 
-### Inicio — feito (1.96)
+### Inicio — feito (1.97)
 Tela inicial: capa, foto de perfil, nome e foco, atalhos para as paginas.
 Correcao aplicada na 1.82 (atualizacao TOTAL do pedido do
 Perfil): capa, imagem inferior e foto de perfil em alta
@@ -209,6 +209,26 @@ trocar/remover/previa; inferior trocar/remover/gradiente;
 nitidez no Tema do usuario). Fluidez/janelas blur real/
 Museu/backup/temas/profundidade intactos. So o POCO
 confirma.
+Correcao executada na 1.97 (print dele na 1.96 + "Pode
+fazer a correcao" 2026-12-29 07:01: a 1.96 funciona
+muito bem, restava um vazamento na composta — pedaco da
+imagem inferior, braco/orelha, na lateral esquerda por
+cima da capa, da altura do perfil ate a orelha, fora da
+faixa de dissolucao): causa — o clipRect antes do
+saveLayer nao recorta o conteudo da camada no aparelho,
+e o excesso do encaixe ancorado na base ficava fora da
+mascara e vazava onde a foto tem conteudo. Agora
+nenhuma camada desenha fora do retangulo dela: origem
+recortada e destino exatamente o retangulo da camada
+(capa, inferior nitida/blur/ambiente e fundo), clip
+depois do saveLayer como segunda barreira, dissolucao
+real so na faixa, bordas esquerda/direita/topo/base
+conferidas em simulacao (retrato/quadrada/paisagem/
+vertical x quatro temas), cache vazado da 1.96
+invalidado. Resto da 1.96 exatamente igual: nascimento
+pronto, quatro temas, Temas > Inicio, segurar sem menu
+de arquivo, fluidez, janelas blur real, Museu, backup,
+profundidade/parallax. So o POCO confirma.
 
 ### Pastas — feito (1.91)
 Grade das pastas com mosaico das miniaturas contidas; + com Nova pasta
@@ -320,7 +340,7 @@ Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
 lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
-### Temas — feito (1.96)
+### Temas — feito (1.97)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
 configuracoes dedicadas a cada pagina.

@@ -62,10 +62,27 @@ import java.security.MessageDigest;import java.util.*;
  *  (c) sem cache a cena entrava depois sobre o neutro
  *  (inferior atrasada): agora ensureSync SEGURA o primeiro
  *  quadro e monta a cena antes de apresentar; cache antigo
- *  vazado invalidado (RENDERER_V=2). */
+ *  vazado invalidado (RENDERER_V=2).
+ *
+ *  1.97 (print dele na 1.96: pedaco da inferior — braco/
+ *  orelha — vazando na lateral esquerda por cima da capa,
+ *  da altura do perfil ate a orelha, fora da faixa de
+ *  dissolucao): o clipRect ANTES do saveLayer nao recorta
+ *  o conteudo da camada no aparelho (a camada nasce com
+ *  clip proprio = bounds, e a composicao ignora o clip
+ *  anterior), entao o excesso do encaixe ancorado na base
+ *  continuava fora da mascara DST_IN e vazava. Agora
+ *  nenhuma camada desenha fora do retangulo dela: origem
+ *  recortada (srcRect) e destino EXATAMENTE o retangulo
+ *  da camada (drawExact), com clipRect DEPOIS do
+ *  saveLayer como segunda barreira — capa, inferior
+ *  nitida/blur/ambiente e fundo. Cache vazado da 1.96
+ *  invalidado (RENDERER_V=3). Nao volte a desenhar foto
+ *  com destino maior que o retangulo da camada contando
+ *  com clip/mascara p/ apagar o excesso. */
 public final class HomeComposite{
  private HomeComposite(){}
- static final int RENDERER_V=2; // 1.96: invalida cache vazado da 1.95
+ static final int RENDERER_V=3; // 1.97: invalida cache vazado da 1.96
  private static final long DISK_CAP=32L*1024*1024;
  private static final int DISK_FILES=4;
 
@@ -413,8 +430,10 @@ public final class HomeComposite{
   // era recortada pelo tamanho dela): o excesso do encaixe
   // nao vaza por baixo sobre fundo/inferior.
   int save=cv.save();
-  cv.clipRect(0,0,s.width,s.heroH);
   int layer=cv.saveLayer(0,0,s.width,s.heroH,null);
+  // 1.97: clip DEPOIS do saveLayer (antes ele nao recorta
+  // o conteudo da camada no aparelho — print da 1.96).
+  cv.clipRect(0,0,s.width,s.heroH);
   if(coverSrc!=null)
    drawCrop(cv,coverSrc,0,0,s.width,s.heroH,1f,paint);
   else{Paint fill=new Paint();fill.setColor(s.accent);
@@ -467,8 +486,10 @@ public final class HomeComposite{
   // ambiente que sobram do encaixe ancorado na base nao
   // vazam por cima da capa nem pelas bordas (video 1.95).
   int save=cv.save();
-  cv.clipRect(0,top,s.width,top+h);
   int layer=cv.saveLayer(0,top,s.width,top+h,null);
+  // 1.97: clip DEPOIS do saveLayer (antes ele nao recorta
+  // o conteudo da camada no aparelho — print da 1.96).
+  cv.clipRect(0,top,s.width,top+h);
   // Encaixe 1.53: preenche largura/altura ancorada na base —
   // base e laterais coincidem com as bordas, so o topo (e o
   // lado regulado) dissolve.
@@ -476,7 +497,9 @@ public final class HomeComposite{
    h/(float)bmp.getHeight());
   float dw=bmp.getWidth()*scale,dh=bmp.getHeight()*scale;
   float dl=(s.width-dw)/2f,dt=top+h-dh;
-  cv.drawBitmap(bmp,null,new RectF(dl,dt,dl+dw,dt+dh),paint);
+  // 1.97: destino exato do retangulo da inferior, origem
+  // recortada — o excesso ancorado na base nem e desenhado.
+  drawExact(cv,bmp,0,top,s.width,h,scale,dl,dt,paint);
   // Mascara de alfa real igual a da vista antiga.
   boolean sides=s.gradient.leftExtent()>0.001f
    ||s.gradient.rightExtent()>0.001f;
@@ -497,7 +520,11 @@ public final class HomeComposite{
    new RectF(0,top,s.width,top+h),mask);
   maskBmp.recycle();
   cv.restoreToCount(save);}
- /** CENTER_CROP com zoom, como as vistas antigas desenhavam. */
+ /** CENTER_CROP com zoom, como as vistas antigas desenhavam,
+  *  mas 1.97: destino EXATAMENTE o retangulo pedido e
+  *  origem recortada (drawExact) — o excesso do encaixe
+  *  nao e desenhado, entao nao depende de clip/mascara
+  *  p/ sumir fora do retangulo (vazamento da 1.96). */
  private static void drawCrop(Canvas cv,Bitmap bmp,
    float left,float top,float w,float h,float zoom,
    Paint paint){
@@ -505,7 +532,26 @@ public final class HomeComposite{
    *zoom;
   float dw=bmp.getWidth()*scale,dh=bmp.getHeight()*scale;
   float dl=left+(w-dw)/2f,dt=top+(h-dh)/2f;
-  cv.drawBitmap(bmp,null,new RectF(dl,dt,dl+dw,dt+dh),paint);}
+  drawExact(cv,bmp,left,top,w,h,scale,dl,dt,paint);}
+ /** Desenha so a parte da foto que cai dentro do retangulo
+  *  (left,top,w,h), dado o encaixe (scale,dl,dt) dela:
+  *  srcRect e o recorte correspondente na foto e o destino
+  *  e o retangulo exato — nada fora dele, em nenhuma
+  *  borda (esquerda/direita/topo/base). */
+ private static void drawExact(Canvas cv,Bitmap bmp,
+   float left,float top,float w,float h,float scale,
+   float dl,float dt,Paint paint){
+  int bw=bmp.getWidth(),bh=bmp.getHeight();
+  int sx0=Math.max(0,Math.min(bw-1,
+   (int)Math.floor((left-dl)/scale)));
+  int sy0=Math.max(0,Math.min(bh-1,
+   (int)Math.floor((top-dt)/scale)));
+  int sx1=Math.max(sx0+1,Math.min(bw,
+   (int)Math.ceil((left+w-dl)/scale)));
+  int sy1=Math.max(sy0+1,Math.min(bh,
+   (int)Math.ceil((top+h-dt)/scale)));
+  cv.drawBitmap(bmp,new Rect(sx0,sy0,sx1,sy1),
+   new RectF(left,top,left+w,top+h),paint);}
  /** Decode amostrado p/ o recorte exibido: nunca abaixo do
   *  tamanho da tela no recorte (sem teto de miniatura, sem
   *  degradar), sem decodificar o original cheio a toa. */

@@ -1213,7 +1213,7 @@ grep -q "a.dimAmount=0f" "$GP"
 grep -q "a.flags&=~WindowManager.LayoutParams.FLAG_DIM_BEHIND" "$GP"
 ! grep -q "flags|=.*FLAG_DIM_BEHIND" "$GP" || { echo "veu/dim atras da janela voltou"; exit 1; }
 grep -q "GlassPopup.POPUP_RADIUS_DP" "$PB"
-grep -q "App inteiro — feito (1.96)" PEDIDOS.md
+grep -q "App inteiro — feito (1.97)" PEDIDOS.md
 echo "verificar: OK 1.80"
 
 # 1.81 CORRECAO TOTAL das janelas (relato dele: na 1.80 nenhuma
@@ -1283,7 +1283,7 @@ done
 ! grep -q "ImageLoader.load(path,1200" app/src/main/java/com/victor/drawingv/themes/LowerGradientSettings.java || { echo "previa do gradiente voltou p/ miniatura"; exit 1; }
 ! grep -q 'ImageLoader.load(st.s("profile",""),500' app/src/main/java/com/victor/drawingv/themes/ProfilePhotoSettings.java || { echo "previa da foto voltou p/ miniatura"; exit 1; }
 grep -q "Pedido executado na 1.82" PEDIDOS.md || { echo "PEDIDOS sem historico Perfil 1.82"; exit 1; }
-grep -q "Inicio — feito (1.96)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.82 (TOTAL)"; exit 1; }
+grep -q "Inicio — feito (1.97)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.82 (TOTAL)"; exit 1; }
 echo "verificar: OK 1.82"
 
 # 1.83 identidades claro/escuro das imagens dele, TOTAL:
@@ -1309,8 +1309,8 @@ grep -q "if(path.isEmpty())return ThemeIdentity.palette(dark);" app/src/main/jav
 if grep -rn --include='*.java' -E "0xFF2F7FC4|0xFF7FB6DE|0xFFF2F7FC|0xFF050607|0xFFD6DADE|0xCC17191C|0xB317191C|azul gelo|preto/prata|preto/cinza" app/src/main/java | grep -q .; then echo "cor da identidade antiga voltou (tema nao foi TOTAL)"; exit 1; fi
 grep -q "Claro (rosa/azul pastel)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo claro pastel sumiu"; exit 1; }
 grep -q "Escuro (roxo profundo)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo escuro roxo sumiu"; exit 1; }
-grep -q "Temas — feito (1.96)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
-grep -q "App inteiro — feito (1.96)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito (TOTAL)"; exit 1; }
+grep -q "Temas — feito (1.97)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
+grep -q "App inteiro — feito (1.97)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito (TOTAL)"; exit 1; }
 echo "verificar: OK 1.83"
 
 # 1.84 Estudando agora em Pranchetas ACIMA das miniaturas
@@ -1378,7 +1378,7 @@ grep -q "decor.getLocationOnScreen" "$PB" || { echo "reserva sem posicao real da
 if grep -rn --include='*.java' -E "new (Dialog|PopupWindow|BottomSheetDialog|DatePickerDialog|TimePickerDialog)\\(|PopupMenu|Snackbar" app/src/main/java | grep -q .; then echo "janela fora do caminho unico voltou (1.85)"; exit 1; fi
 if grep -rn --include='*.java' "\\.show()" app/src/main/java | grep -v "core/Motion.java" | grep -v "Toast" | grep -q .; then echo "janela aberta fora do Motion (1.85)"; exit 1; fi
 grep -q "era SIMULADO" README.md || { echo "README sem admitir o simulado (1.85)"; exit 1; }
-grep -q "App inteiro — feito (1.96)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
+grep -q "App inteiro — feito (1.97)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
 echo "verificar: OK 1.85"
 
 # 1.86 esporas pontudas nos cantos das janelas, TOTAL (print
@@ -1413,7 +1413,7 @@ if grep -rn --include='*.java' "setBackgroundDrawable" app/src/main/java | grep 
 if grep -rn --include='*.java' -E "new (Dialog|PopupWindow|BottomSheetDialog|DatePickerDialog|TimePickerDialog)\(|PopupMenu|Snackbar" app/src/main/java | grep -q .; then echo "janela fora do caminho unico voltou (1.86)"; exit 1; fi
 if grep -rn --include='*.java' "\.show()" app/src/main/java | grep -v "core/Motion.java" | grep -v "Toast" | grep -q .; then echo "janela aberta fora do Motion (1.86)"; exit 1; fi
 grep -q "esporas pontudas" README.md || { echo "README sem a correcao das esporas (1.86)"; exit 1; }
-grep -q "App inteiro — feito (1.96)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
+grep -q "App inteiro — feito (1.97)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
 echo "verificar: OK 1.86"
 
 # 1.87 paleta da imagem: mais 6 espacos, de 14 p/ ate 20 cores
@@ -1574,7 +1574,7 @@ done
 grep -q "public static View about(Host h)" "$ES" || { echo "1.89 pagina Sobre sumiu"; exit 1; }
 grep -q "O que mudou, versão por versão" "$ES" || { echo "1.89 Sobre sem registro de mudancas"; exit 1; }
 grep -q 'case "Sobre":return ExtraScreens.about(this)' app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.89 rota Sobre sumiu"; exit 1; }
-grep -q "App inteiro — feito (1.96)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.90"; exit 1; }
+grep -q "App inteiro — feito (1.97)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.90"; exit 1; }
 grep -q "Backup — feito (1.89)" PEDIDOS.md || { echo "PEDIDOS sem Backup feito 1.89"; exit 1; }
 echo "verificar: OK 1.89"
 
@@ -1662,7 +1662,7 @@ grep -q "ActionNet.interactive(null,Depth::renderLoop)" "$DP" || { echo "1.91 pr
 grep -q "baseFor" "$DP" || { echo "1.91 base reduzida do fundo sumiu"; exit 1; }
 if grep -q "sharpBucket\|depthBucket" "$DP"; then echo "1.91 faixa de 5 voltou p/ previa"; exit 1; fi
 grep -q "1.91" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.91 Sobre sem a versao"; exit 1; }
-grep -q "Temas — feito (1.96)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92 (historico)"; exit 1; }
+grep -q "Temas — feito (1.97)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92 (historico)"; exit 1; }
 echo "verificar: OK 1.91"
 # 1.92 tema Renascimento + Museu de Bolso
 RN=app/src/main/java/com/victor/drawingv/core/Renaissance.java
@@ -1691,7 +1691,7 @@ done
 grep -q "Buscar no acervo" "$MS" || { echo "1.92 museu sem busca"; exit 1; }
 if grep -q "http" "$MS"; then echo "1.92 museu dependente de internet"; exit 1; fi
 grep -q "1.92" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.92 Sobre sem a versao"; exit 1; }
-grep -q "Temas — feito (1.96)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92"; exit 1; }
+grep -q "Temas — feito (1.97)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92"; exit 1; }
 echo "verificar: OK 1.92"
 
 # 1.93 Tema do usuario: quatro temas exclusivos, um caminho so.
@@ -1745,7 +1745,7 @@ grep -q "K_USER_SHARP" app/src/main/java/com/victor/drawingv/backup/BackupUtil.j
 grep -q "backupPhoto" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.93 backup antigo com foto sem migracao"; exit 1; }
 grep -q "restoredBg" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.93 foto restaurada nao conferida"; exit 1; }
 grep -q "1.93" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.93 Ajuda/Sobre sem a versao"; exit 1; }
-grep -q "Temas — feito (1.96)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.93"; exit 1; }
+grep -q "Temas — feito (1.97)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.93"; exit 1; }
 echo "verificar: OK 1.93"
 
 # 1.94 inferior pronta na abertura (relato dele na 1.93: ainda
@@ -1786,7 +1786,7 @@ for f in profile/ProfileScreen themes/HomeLowerImage themes/LowerGradientSetting
 done
 grep -q "loadHiResFor" app/src/main/java/com/victor/drawingv/board/BoardView.java || { echo "1.94 prancheta saiu do hi-res de zoom"; exit 1; }
 grep -q "1.94" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.94 Ajuda/Sobre sem a versao"; exit 1; }
-grep -q "Inicio — feito (1.96)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.94"; exit 1; }
+grep -q "Inicio — feito (1.97)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.94"; exit 1; }
 echo "verificar: OK 1.94"
 
 # 1.95 composta unica da inicial + ordem de surgimento (ideia
@@ -1838,13 +1838,13 @@ if grep -q 'loadDisplayFor(cover\|loadDisplayFor(lower\|loadHiAsync(cover\|loadH
 # Backup nao guarda a composta (derivado; restaurar remonta).
 if grep -q "home-composite" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java; then echo "1.95 composta entrou no backup"; exit 1; fi
 grep -q "1.95" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.95 Ajuda/Sobre sem a versao"; exit 1; }
-grep -q "Inicio — feito (1.96)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.95"; exit 1; }
-grep -q "App inteiro — feito (1.96)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.95"; exit 1; }
+grep -q "Inicio — feito (1.97)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.95"; exit 1; }
+grep -q "App inteiro — feito (1.97)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.95"; exit 1; }
 # 1.96 correcao completa da composta (video dele na 1.95):
 # sem vazamento (recorte exato por camada), geometria da
 # janela real, nascimento pronto sem cache, sem menu de
 # arquivo no segurar da inicial, capa completa em Temas.
-grep -q "RENDERER_V=2" "$HC" || { echo "1.96 cache vazado da 1.95 nao invalidado"; exit 1; }
+grep -q "RENDERER_V=3" "$HC" || { echo "1.97 cache vazado da 1.96 nao invalidado"; exit 1; }
 grep -q "cv.clipRect(0,0,s.width,s.heroH)" "$HC" || { echo "1.96 capa sem recorte exato (vaza por baixo)"; exit 1; }
 grep -q "cv.clipRect(0,top,s.width,top+h)" "$HC" || { echo "1.96 inferior sem recorte exato (vaza por cima da capa)"; exit 1; }
 grep -q "getCurrentWindowMetrics" "$HC" || { echo "1.96 geometria sem a janela real"; exit 1; }
@@ -1863,6 +1863,22 @@ grep -q "Regular gradiente" app/src/main/java/com/victor/drawingv/themes/HomeLow
 grep -q "Nitidez do fundo" app/src/main/java/com/victor/drawingv/themes/UserThemeSettings.java || { echo "1.96 nitidez fora de Temas"; exit 1; }
 if grep -q "segure na imagem da inicial" app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java; then echo "1.96 texto mandando segurar na inicial voltou"; exit 1; fi
 grep -q "1.96" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.96 Ajuda/Sobre sem a versao"; exit 1; }
-grep -q "Inicio — feito (1.96)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.96"; exit 1; }
-grep -q "Temas — feito (1.96)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.96"; exit 1; }
-echo "verificar: OK 1.96"
+grep -q "Inicio — feito (1.97)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.96"; exit 1; }
+grep -q "Temas — feito (1.97)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.96"; exit 1; }
+# 1.97 vazamento lateral da composta (print dele na 1.96):
+# clip antes do saveLayer nao recorta a camada no aparelho;
+# nenhuma camada desenha fora do retangulo dela.
+grep -q "drawExact(cv,bmp,0,top,s.width,h,scale,dl,dt,paint)" "$HC" || { echo "1.97 inferior sem destino exato (vaza na lateral)"; exit 1; }
+grep -q "drawExact(cv,bmp,left,top,w,h,scale,dl,dt,paint)" "$HC" || { echo "1.97 capa/fundo sem destino exato"; exit 1; }
+if grep -q "drawBitmap(bmp,null,new RectF(dl,dt" "$HC"; then echo "1.97 foto desenhada maior que o retangulo da camada voltou"; exit 1; fi
+python3 - "$HC" <<'PYEOF'
+import sys
+s=open(sys.argv[1]).read()
+# clip tem que vir DEPOIS do saveLayer nas duas camadas
+for layer,clip in [("saveLayer(0,0,s.width,s.heroH","clipRect(0,0,s.width,s.heroH)"),
+                   ("saveLayer(0,top,s.width,top+h","clipRect(0,top,s.width,top+h)")]:
+    assert layer in s and clip in s and s.index(layer) < s.index(clip), (layer,clip)
+PYEOF
+grep -q "1.97" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.97 Ajuda/Sobre sem a versao"; exit 1; }
+grep -q "Inicio — feito (1.97)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.97"; exit 1; }
+echo "verificar: OK 1.97"
