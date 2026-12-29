@@ -51,7 +51,11 @@ public class LowerGradientSettings{
   // Aplicar: grava, atualiza previa e grafico sem reconstruir a
   // pagina (arrastar nao perde o dedo nem a rolagem).
   Runnable apply=()->{cfg.save(st);preview.setGradientConfig(cfg);
-   graph.setConfig(cfg);};
+   graph.setConfig(cfg);
+   // 1.95: gradiente novo remonta a composta da inicial fora
+   // da UI (ultimo valor vence ao arrastar); voltar ja mostra
+   // a cena pronta, sem camada chegando depois.
+   HomeComposite.refreshAsync(c,st,t);};
   // Formato da curva
   col.addView(Ui.text(c,t,"Formato do gradiente",19,true));
   col.addView(Ui.sub(c,t,"Suave dissolve sem quina; linear é rampa reta; "

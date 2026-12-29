@@ -13,11 +13,15 @@ public class MainActivity extends Activity implements Host{
  List<PlusOption> pendingPlus;java.util.function.BooleanSupplier pendingBack;
  View plusFab;float edgeDownX=-1,edgeDownY;
  long lastRebuildAt=0;boolean netRebuildQueued=false;
+ boolean coldStart=true; // 1.95: primeira tela sem fade sobre fundo
  void onNetEvent(ActionNet.Event e){
   if("gen".equals(e.key))return; // aviso real vem junto, com a chave
   if(ActionNet.T_THEME.equals(e.topic)||ActionNet.T_PROFILE.equals(e.topic)
    ||ActionNet.T_BACKUP.equals(e.topic)){
-   theme=new Theme(store);Motion.configure(store);applyBackground();refreshChrome();}
+   theme=new Theme(store);Motion.configure(store);applyBackground();refreshChrome();
+   // 1.95: tema/perfil/backup mudaram a cena da inicial —
+   // remonta a composta fora da UI (antiga fica ate a nova).
+   HomeComposite.refreshAsync(this,store,theme);}
   Nav.Entry top=nav.top();
   if(top==null||top.factory==null||netRebuildQueued)return;
   if(!relevant(top.title,e.topic))return;
@@ -119,13 +123,17 @@ public class MainActivity extends Activity implements Host{
   // Economia/calor mudando: taxa da tela se reajusta (120<->60Hz)
   ActionNet.subscribe(ActionNet.T_POWER,this,e->Fullscreen.apply(this));
   store=new Store(this);
-  // 1.94: pre-carga da inicial (inferior primeiro, capa, perfil)
-  // no inicio do processo, ANTES de montar pagina/fundo: o
-  // decode comeca ja e a primeira tela nasce com as imagens
-  // prontas ou a caminho na lane prioritaria, sem competir com
-  // limpeza/fundo/ondas na lane IO (raiz do atraso na 1.93).
+  PhantomItems.cleanAll(store,false);
+  theme=new Theme(store);Motion.configure(store);
+  // 1.95: ordem de surgimento — janela no neutro do tema
+  // ATIVO e composta unica pronta (um decode) ANTES de montar
+  // fundo/pagina e do primeiro quadro. A primeira tela nunca
+  // mostra fundo de tema nao ativo nem camada intermediaria
+  // (videos 1.93/1.94: fundo dourado + perfil roxo, depois a
+  // cena se arrumava). Sem cache, a montagem comeca ja fora
+  // da UI e a inicial segura nesse neutro ate ficar pronta.
+  getWindow().getDecorView().setBackgroundColor(theme.bg());
   HomeScreen.preload(store);
-  PhantomItems.cleanAll(store,false);theme=new Theme(store);Motion.configure(store);
   // Conferencia profunda (cabecalho) fora da UI e ADIADA (1.94):
   // e limpeza de fundo, nao pode ocupar a lane IO na abertura.
   ActionNet.uiDelayed(this,2000,
@@ -263,7 +271,12 @@ public class MainActivity extends Activity implements Host{
     &&ButtonColors.FUNDO.equals(theme.buttonColorMode)){
    theme.buttonPalette=Renaissance.paletteFor(e.title);refreshChrome();}
   applyBackground();
-  if(fade)Motion.crossFade(content,e.view,forward);else swapInstant(e.view);
+  // 1.95: abertura fria sem crossfade sobre o fundo — a cena
+  // final ja esta pronta na vista; fade aqui mostraria o
+  // fundo sozinho nos primeiros quadros (flash dos videos).
+  if(coldStart){coldStart=false;swapInstant(e.view);}
+  else if(fade)Motion.crossFade(content,e.view,forward);
+  else swapInstant(e.view);
   Depth.syncTo(e.view); // 1.90: parallax acompanha a rolagem da pagina
   ImageLoader.wake(); // fila de imagens retoma pelo visivel
  }
@@ -297,6 +310,9 @@ public class MainActivity extends Activity implements Host{
   if(Looper.myLooper()!=Looper.getMainLooper()){
    ActionNet.ui(this,this::sliderSaved);return;}
   theme=new Theme(store);Motion.configure(store);
+  // 1.95: regulador solto (profundidade/nitidez/gradiente)
+  // remonta a composta fora da UI; antiga fica ate a nova.
+  HomeComposite.refreshAsync(this,store,theme);
   Nav.Entry e=nav.top();
   if(e!=null){e.themeGen=themeGen;snapshotGens(e);}
   lastRebuildAt=System.currentTimeMillis();
@@ -372,6 +388,7 @@ public class MainActivity extends Activity implements Host{
    ActionNet.ui(this,this::rebuild);return;}
   lastRebuildAt=System.currentTimeMillis();
   theme=new Theme(store);Motion.configure(store);themeGen++;applyBackground();refreshChrome();
+  HomeComposite.refreshAsync(this,store,theme); // 1.95
   Nav.Entry e=nav.top();if(e==null)return;
   if(e.factory!=null){rebuildEntry(e);swapInstant(e.view);plusOptions=e.plusOptions;currentTitle=e.title;updateChrome(e);ImageLoader.wake();}
  }

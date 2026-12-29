@@ -124,6 +124,15 @@ public final class Renaissance{
    Bitmap b=decodeAsset(app,art,maxPx);
    final Bitmap out=b;
    ActionNet.ui(null,()->cb.accept(out));});}
+ /** 1.95: obra do Inicio sincrona p/ a montagem da composta
+  *  unica (ja fora da UI); mesmo cache de fundos. */
+ public static Bitmap decodeHomeBackground(Context c){
+  String art=artFor("Início");
+  synchronized(CACHE){Bitmap hit=CACHE.get(art);
+   if(hit!=null)return hit;}
+  Bitmap b=decodeAsset(c.getApplicationContext(),art,0);
+  if(b!=null)synchronized(CACHE){CACHE.put(art,b);}
+  return b;}
  static Bitmap decodeAsset(Context app,String art,int maxPx){
   try(InputStream in=app.getAssets().open(asset(art))){
    ByteArrayOutputStream txt=new ByteArrayOutputStream();

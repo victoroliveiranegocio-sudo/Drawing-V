@@ -174,6 +174,22 @@ public final class ImageLoader{
   *  fica em referencia forte (PINNED). */
  public static void preloadDisplay(String path,int max){
   loadInternal(null,path,max,bmp->{},true,true,true);}
+ /** 1.95: foto de perfil pronta ANTES do primeiro quadro —
+  *  le o cache persistente de exibicao de forma sincrona na
+  *  abertura (um decode pequeno) e fixa em memoria; sem
+  *  cache, devolve null e quem chama pre-carrega fora da UI
+  *  (a inicial segura o perfil invisivel ate chegar, nunca
+  *  mostra o glifo roxo intermediario). */
+ public static Bitmap preloadDisplaySync(String path,int max){
+  if(path==null||path.isEmpty())return null;
+  String k=key(path,hiWanted(max));
+  Bitmap hit=PINNED.get(k);
+  if(hit==null)hit=CACHE.get(k);
+  if(hit==null){
+   try{hit=readDisplay(k);}catch(Throwable ignored){}
+   if(hit!=null)CACHE.put(k,hit);}
+  if(hit!=null)pin(k,hit);
+  return hit;}
  private static void loadInternal(View target,String path,int max,
    Consumer<Bitmap> done,boolean hi,boolean display,
    boolean priority){

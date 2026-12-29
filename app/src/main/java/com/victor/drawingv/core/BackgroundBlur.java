@@ -50,7 +50,11 @@ public class BackgroundBlur{
  }
  /** Android antigo: reduz, aplica box blur separavel e devolve para
   *  a ImageView ampliar com filtragem. Cache por foto+nitidez. */
- static Bitmap fallback(Bitmap src,int sharpness,float radius){
+ /** 1.95: blur assado p/ a composta unica (depth=0, nitidez
+  *  do Tema do usuario) — mesmo caminho da reserva antiga. */
+ public static Bitmap bake(Bitmap src,int sharpness,float radius){
+  return fallback(src,sharpness,radius);}
+ static synchronized Bitmap fallback(Bitmap src,int sharpness,float radius){
   int q=Math.round(sharpness/5f)*5;
   if(src==lastSource&&q==lastSharpness&&lastBlurred!=null)return lastBlurred;
   float scale=1f/(1f+radius/10f);
@@ -63,7 +67,7 @@ public class BackgroundBlur{
   lastSource=src;lastSharpness=q;lastBlurred=out;
   return out;
  }
- static Bitmap boxBlur(Bitmap src,int r){
+ public static Bitmap boxBlur(Bitmap src,int r){
   int w=src.getWidth(),h=src.getHeight();
   int[] in=new int[w*h],tmp=new int[w*h],out=new int[w*h];
   src.getPixels(in,0,w,0,0,w,h);

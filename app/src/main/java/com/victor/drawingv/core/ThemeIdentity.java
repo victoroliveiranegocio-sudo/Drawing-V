@@ -58,20 +58,30 @@ public final class ThemeIdentity{
   if(hit!=null){cb.accept(hit);return;}
   final Context app=c.getApplicationContext();
   ActionNet.io(null,()->{
-   Bitmap b=null;
-   // Imagens viajam em base64 (repositorio/push so aceita texto,
-   // mesmo caminho dos icones launcher); decode fora da UI.
-   try(InputStream in=app.getAssets().open(asset(dark))){
-    java.io.ByteArrayOutputStream txt=new java.io.ByteArrayOutputStream();
-    byte[] buf=new byte[8192];int n;
-    while((n=in.read(buf))>0)txt.write(buf,0,n);
-    byte[] jpg=android.util.Base64.decode(txt.toByteArray(),
-     android.util.Base64.DEFAULT);
-    b=BitmapFactory.decodeByteArray(jpg,0,jpg.length);
-   }catch(Exception ignored){}
-   if(b!=null){if(dark)cachedDark=b;else cachedLight=b;}
-   final Bitmap out=b;
+   Bitmap out=decodeBackgroundSync(app,dark);
    ActionNet.ui(null,()->cb.accept(out));
   });
+ }
+ /** 1.95: decode sincrono p/ a montagem da composta unica
+  *  (ja fora da UI); mesmo cache por modo. */
+ public static Bitmap decodeBackgroundSync(Context c,
+   boolean dark){
+  Bitmap hit=dark?cachedDark:cachedLight;
+  if(hit!=null)return hit;
+  Bitmap b=null;
+  // Imagens viajam em base64 (repositorio/push so aceita texto,
+  // mesmo caminho dos icones launcher).
+  try(InputStream in=c.getApplicationContext().getAssets()
+      .open(asset(dark))){
+   java.io.ByteArrayOutputStream txt=
+    new java.io.ByteArrayOutputStream();
+   byte[] buf=new byte[8192];int n;
+   while((n=in.read(buf))>0)txt.write(buf,0,n);
+   byte[] jpg=android.util.Base64.decode(txt.toByteArray(),
+    android.util.Base64.DEFAULT);
+   b=BitmapFactory.decodeByteArray(jpg,0,jpg.length);
+  }catch(Exception ignored){}
+  if(b!=null){if(dark)cachedDark=b;else cachedLight=b;}
+  return b;
  }
 }

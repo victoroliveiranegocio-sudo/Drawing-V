@@ -172,7 +172,7 @@ grep -q "ImageActions.attach(h,iv,imgs.get(idx)" app/src/main/java/com/victor/dr
 grep -q "CoverMosaic.build" app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java
 grep -q "ImageActions.show(host,imgs.get(idx)" app/src/main/java/com/victor/drawingv/folders/ViewerScreen.java
 grep -q "ImageActions.show(h,path,\"board:\"+name" app/src/main/java/com/victor/drawingv/board/BoardScreen.java
-grep -q 'ImageActions.attach(h,cover' app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q 'ImageActions.attach(h,coverZone' app/src/main/java/com/victor/drawingv/home/HomeScreen.java # 1.95 zona da capa sobre a composta
 grep -q 'ImageActions.attach(h,prof' app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
 grep -q '"paletteImage"' app/src/main/java/com/victor/drawingv/colors/ImagePaletteScreen.java
 grep -q "ImageActions.showTrash(h)" app/src/main/java/com/victor/drawingv/profile/ProfileScreen.java
@@ -264,7 +264,7 @@ grep -q "st.putScrollState(rootUrl,curUrl\[0\],lastY\[0\])" app/src/main/java/co
 test -f app/src/main/java/com/victor/drawingv/home/CoverFadeView.java
 grep -q 'Ui.text(c,t,"DRAWING V",17,true)' app/src/main/java/com/victor/drawingv/home/HomeScreen.java
 grep -q "Gravity.TOP|Gravity.START" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
-grep -q "new CoverFadeView(c)" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "CoverFadeView.FADE_START" app/src/main/java/com/victor/drawingv/home/HomeComposite.java # 1.95 capa dissolvendo assada na composta
 grep -q "PorterDuff.Mode.DST_IN" app/src/main/java/com/victor/drawingv/home/CoverFadeView.java
 grep -q "FADE_START=0.34f" app/src/main/java/com/victor/drawingv/home/CoverFadeView.java
 ! grep -q "t.bg()}" app/src/main/java/com/victor/drawingv/home/HomeScreen.java || { echo "faixa opaca da capa voltou (corte seco)"; exit 1; }
@@ -285,8 +285,8 @@ grep -q "ThemeIdentity.SUB_DARK:ThemeIdentity.SUB_LIGHT" app/src/main/java/com/v
 
 # 1.26: ondas com cores do papel de fundo (bgphoto), nao acentos fixos
 test -f app/src/main/java/com/victor/drawingv/home/WallpaperPalette.java
-grep -q "WallpaperPalette.waveColors(bmp,t)" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
-grep -q 'st.s("bgphoto","")' app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "WallpaperPalette.waveColors(waveSrc" app/src/main/java/com/victor/drawingv/home/HomeComposite.java # 1.95 cores das ondas na montagem
+grep -q 'st.s("bgphoto","")' app/src/main/java/com/victor/drawingv/home/HomeComposite.java # 1.95 foto do usuario na spec da composta
 grep -q "WAVE_COLOR_COUNT=3" app/src/main/java/com/victor/drawingv/home/WallpaperPalette.java
 grep -q "MIN_WAVE_DISTANCE=56" app/src/main/java/com/victor/drawingv/home/WallpaperPalette.java
 grep -q "int\[\] cols=waveColors" app/src/main/java/com/victor/drawingv/home/CoverWaves.java
@@ -522,7 +522,7 @@ test -f app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java
 grep -q "SHARP_TOP_FULL" app/src/main/java/com/victor/drawingv/home/LowerHomeImageView.java
 grep -q "WavesBlur31.apply(blurred," app/src/main/java/com/victor/drawingv/home/LowerHomeImageView.java
 grep -q "WavesBlur31.apply(ambient," app/src/main/java/com/victor/drawingv/home/LowerHomeImageView.java
-grep -q 'st.s("homeLower","")' app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q 'st.s("homeLower","")' app/src/main/java/com/victor/drawingv/home/HomeComposite.java # 1.95 inferior na spec da composta
 grep -q '"Imagem inferior de início"' app/src/main/java/com/victor/drawingv/themes/*.java
 for o in "Galeria do aparelho" "Pastas do app" "Buscar nos sites salvos" "Gerar com IA no Muse" "Enviar pedido ao Muse"; do
  grep -q "$o" app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java || { echo "falta fonte inferior: $o"; exit 1; }
@@ -572,7 +572,7 @@ echo "verificar: OK"
 LH=app/src/main/java/com/victor/drawingv/home/LowerHomeImageView.java
 grep -q "PADRAO DE AMBIENTACAO" "$LH"
 grep -q "alphaFor" "$LH"
-grep -q "llp.setMargins(0,-220,0,0)" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "heroH+infoH-220" app/src/main/java/com/victor/drawingv/home/HomeComposite.java # 1.95 sobreposicao da inferior na geometria
 grep -q "ambientação padrão" app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java
 ! grep -q "0.92f\*(1f-s)" "$LH" || { echo "topo opaco da inferior voltou"; exit 1; }
 echo "verificar: OK 1.45"
@@ -647,7 +647,7 @@ for f in suave linear expansivo concentrado; do
 done
 grep -q "setGradientConfig" "$LH"
 grep -q "config.alpha(layer,x,y)" "$LH"
-grep -q "LowerGradientConfig.fromStore(st)" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "LowerGradientConfig.fromStore(st)" app/src/main/java/com/victor/drawingv/home/HomeComposite.java # 1.95 gradiente na chave/montagem
 grep -q "Regular gradiente" app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java
 grep -q "GradientGraphView" "$LGS"
 grep -q "Intensidade geral" "$LGS"
@@ -683,8 +683,8 @@ grep -q "fitMatrix" "$LH"
 grep -q "h-bh\*scale" "$LH"
 grep -q "ScaleType.MATRIX" "$LH"
 ! grep -q "setScaleY" "$LH" || { echo "ampliacao blur/ambiente deslocando inferior das bordas voltou"; exit 1; }
-grep -q "screenH\*0.50f" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
-grep -q "hasLower?0:160" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "screenH\*0.50f" app/src/main/java/com/victor/drawingv/home/HomeComposite.java # 1.95 altura da inferior na geometria
+grep -q "heroH+infoH+160" app/src/main/java/com/victor/drawingv/home/HomeComposite.java # 1.95 respiro sem inferior na geometria
 echo "verificar: OK 1.53"
 
 # 1.54: roda de cores sem auto-reset (Cores nao se reconstroi pela
@@ -714,9 +714,7 @@ echo "verificar: OK 1.54"
 
 # 1.55: inferior desce ate cobrir o rodape da tela (folga medida
 # no layout real vira altura da vista; laterais/gradiente intactos)
-grep -q "col.getHeight()-lowerView.getBottom()" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
-grep -q "llp.height+=gap" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
-grep -q "addOnLayoutChangeListener" app/src/main/java/com/victor/drawingv/home/HomeScreen.java
+grep -q "totalH=Math.max(screenH,lowerTop+baseH)" app/src/main/java/com/victor/drawingv/home/HomeComposite.java # 1.95 inferior ate a base na geometria, sem crescer no layout
 echo "verificar: OK 1.55"
 
 # 1.56: crash em Sites/qualquer pagina salva — interceptador do
@@ -767,10 +765,10 @@ echo "verificar: OK 1.58"
 # configuracoes dela — acesso so pelo + > Temas (tile e opcao
 # do + de Temas); segurar segue o menu geral da imagem
 HS=app/src/main/java/com/victor/drawingv/home/HomeScreen.java
-! grep -q "lowerView.setOnClickListener" "$HS" || { echo "clique na imagem inferior abrindo configuracoes voltou"; exit 1; }
+! grep -q "lowerZone.setOnClickListener" "$HS" || { echo "clique na imagem inferior abrindo configuracoes voltou"; exit 1; }
 ! grep -q "HomeLowerImage.build" "$HS" || { echo "inicial abrindo configuracoes da inferior voltou"; exit 1; }
-grep -q "lowerView.setClickable(false)" "$HS"
-grep -q 'ImageActions.attach(h,lowerView,lower,"homeLower")' "$HS"
+grep -q "lowerZone.setClickable(false)" "$HS" # 1.95
+grep -q 'ImageActions.attach(h,lowerZone,spec.lowerPath' "$HS" # 1.95
 grep -q '"Imagem inferior de início",0' app/src/main/java/com/victor/drawingv/themes/*.java
 grep -q '"Imagem inferior de início",0' app/src/main/java/com/victor/drawingv/themes/*.java
 echo "verificar: OK 1.59"
@@ -1217,7 +1215,7 @@ grep -q "a.dimAmount=0f" "$GP"
 grep -q "a.flags&=~WindowManager.LayoutParams.FLAG_DIM_BEHIND" "$GP"
 ! grep -q "flags|=.*FLAG_DIM_BEHIND" "$GP" || { echo "veu/dim atras da janela voltou"; exit 1; }
 grep -q "GlassPopup.POPUP_RADIUS_DP" "$PB"
-grep -q "App inteiro — feito (1.94)" PEDIDOS.md
+grep -q "App inteiro — feito (1.95)" PEDIDOS.md
 echo "verificar: OK 1.80"
 
 # 1.81 CORRECAO TOTAL das janelas (relato dele: na 1.80 nenhuma
@@ -1272,7 +1270,7 @@ grep -q "public static final int DISPLAY_MAX=2560" "$IL" || { echo "DISPLAY_MAX 
 grep -q "public static final int PROFILE_MAX=768" "$IL" || { echo "PROFILE_MAX hi-res sumiu/mudou"; exit 1; }
 grep -q "Math.min(20\*1024\*1024,CACHE.maxSize()\*2/3)" "$IL" || { echo "hi-res de exibicao fora do cache (pisca/redecodifica)"; exit 1; }
 # TOTAL: cada lugar onde capa/inferior/foto aparece, hi-res.
-for f in "$PR" "$HS" app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java app/src/main/java/com/victor/drawingv/themes/LowerGradientSettings.java; do
+for f in "$PR" app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java app/src/main/java/com/victor/drawingv/themes/LowerGradientSettings.java; do # 1.95: capa/inferior da inicial na composta, nao em camada
  grep -q "ImageLoader.DISPLAY_MAX" "$f" || { echo "imagem grande fora do hi-res TOTAL: $f"; exit 1; }
  grep -q "loadDisplayFor" "$f" || { echo "imagem grande sem loadDisplayFor (hi-res de exibicao 1.94): $f"; exit 1; }
 done
@@ -1287,7 +1285,7 @@ done
 ! grep -q "ImageLoader.load(path,1200" app/src/main/java/com/victor/drawingv/themes/LowerGradientSettings.java || { echo "previa do gradiente voltou p/ miniatura"; exit 1; }
 ! grep -q 'ImageLoader.load(st.s("profile",""),500' app/src/main/java/com/victor/drawingv/themes/ProfilePhotoSettings.java || { echo "previa da foto voltou p/ miniatura"; exit 1; }
 grep -q "Pedido executado na 1.82" PEDIDOS.md || { echo "PEDIDOS sem historico Perfil 1.82"; exit 1; }
-grep -q "Inicio — feito (1.94)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.82 (TOTAL)"; exit 1; }
+grep -q "Inicio — feito (1.95)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.82 (TOTAL)"; exit 1; }
 echo "verificar: OK 1.82"
 
 # 1.83 identidades claro/escuro das imagens dele, TOTAL:
@@ -1314,7 +1312,7 @@ if grep -rn --include='*.java' -E "0xFF2F7FC4|0xFF7FB6DE|0xFFF2F7FC|0xFF050607|0
 grep -q "Claro (rosa/azul pastel)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo claro pastel sumiu"; exit 1; }
 grep -q "Escuro (roxo profundo)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo escuro roxo sumiu"; exit 1; }
 grep -q "Temas — feito (1.93)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
-grep -q "App inteiro — feito (1.94)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito (TOTAL)"; exit 1; }
+grep -q "App inteiro — feito (1.95)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito (TOTAL)"; exit 1; }
 echo "verificar: OK 1.83"
 
 # 1.84 Estudando agora em Pranchetas ACIMA das miniaturas
@@ -1382,7 +1380,7 @@ grep -q "decor.getLocationOnScreen" "$PB" || { echo "reserva sem posicao real da
 if grep -rn --include='*.java' -E "new (Dialog|PopupWindow|BottomSheetDialog|DatePickerDialog|TimePickerDialog)\\(|PopupMenu|Snackbar" app/src/main/java | grep -q .; then echo "janela fora do caminho unico voltou (1.85)"; exit 1; fi
 if grep -rn --include='*.java' "\\.show()" app/src/main/java | grep -v "core/Motion.java" | grep -v "Toast" | grep -q .; then echo "janela aberta fora do Motion (1.85)"; exit 1; fi
 grep -q "era SIMULADO" README.md || { echo "README sem admitir o simulado (1.85)"; exit 1; }
-grep -q "App inteiro — feito (1.94)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
+grep -q "App inteiro — feito (1.95)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
 echo "verificar: OK 1.85"
 
 # 1.86 esporas pontudas nos cantos das janelas, TOTAL (print
@@ -1417,7 +1415,7 @@ if grep -rn --include='*.java' "setBackgroundDrawable" app/src/main/java | grep 
 if grep -rn --include='*.java' -E "new (Dialog|PopupWindow|BottomSheetDialog|DatePickerDialog|TimePickerDialog)\(|PopupMenu|Snackbar" app/src/main/java | grep -q .; then echo "janela fora do caminho unico voltou (1.86)"; exit 1; fi
 if grep -rn --include='*.java' "\.show()" app/src/main/java | grep -v "core/Motion.java" | grep -v "Toast" | grep -q .; then echo "janela aberta fora do Motion (1.86)"; exit 1; fi
 grep -q "esporas pontudas" README.md || { echo "README sem a correcao das esporas (1.86)"; exit 1; }
-grep -q "App inteiro — feito (1.94)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
+grep -q "App inteiro — feito (1.95)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
 echo "verificar: OK 1.86"
 
 # 1.87 paleta da imagem: mais 6 espacos, de 14 p/ ate 20 cores
@@ -1578,7 +1576,7 @@ done
 grep -q "public static View about(Host h)" "$ES" || { echo "1.89 pagina Sobre sumiu"; exit 1; }
 grep -q "O que mudou, versão por versão" "$ES" || { echo "1.89 Sobre sem registro de mudancas"; exit 1; }
 grep -q 'case "Sobre":return ExtraScreens.about(this)' app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.89 rota Sobre sumiu"; exit 1; }
-grep -q "App inteiro — feito (1.94)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.90"; exit 1; }
+grep -q "App inteiro — feito (1.95)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.90"; exit 1; }
 grep -q "Backup — feito (1.89)" PEDIDOS.md || { echo "PEDIDOS sem Backup feito 1.89"; exit 1; }
 echo "verificar: OK 1.89"
 
@@ -1721,7 +1719,7 @@ if grep -q 'renaissance&&store.s("bgphoto"' app/src/main/java/com/victor/drawing
 # Grading so do tema ativo.
 grep -q "if(!ThemeModes.isUser(st))return ThemeIdentity.palette" app/src/main/java/com/victor/drawingv/core/ButtonColors.java || { echo "1.93 grading da foto vazando p/ outro tema"; exit 1; }
 grep -q "userPalette" app/src/main/java/com/victor/drawingv/core/ButtonColors.java || { echo "1.93 previa de cores do usuario sumiu"; exit 1; }
-grep -q 't.userTheme?st.s("bgphoto"' app/src/main/java/com/victor/drawingv/home/HomeScreen.java || { echo "1.93 ondas da foto fora do tema do usuario"; exit 1; }
+grep -q 'boolean userPhoto=t.userTheme' app/src/main/java/com/victor/drawingv/home/HomeComposite.java # 1.95 || { echo "1.93 ondas da foto fora do tema do usuario"; exit 1; }
 # Quatro temas em Temas - Aparencia, configuracao num lugar so.
 for lbl in Claro Escuro Renascimento "Tema do usuário" "Configurar Tema do usuário"; do
  grep -q "$lbl" app/src/main/java/com/victor/drawingv/themes/ThemesScreen.java || { echo "1.93 Temas sem $lbl"; exit 1; }
@@ -1774,21 +1772,74 @@ assert s.index('HomeScreen.preload(store)') < s.index('go("Início")')
 PYEOF
 grep -q "uiDelayed(this,2000" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.94 limpeza profunda competindo na abertura voltou"; exit 1; }
 grep -q "uiDelayed(this,2500,()->BooksScreen.prewarm" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.94 pre-aquecimento de Livros competindo voltou"; exit 1; }
-grep -q "preloadDisplay(st.s(\"homeLower\"" "$HS" || { echo "1.94 inferior nao e a primeira da pre-carga"; exit 1; }
-python3 - <<'PYEOF' || { echo "1.94 ordem da pre-carga trocou (inferior primeiro)"; exit 1; }
+grep -q "HomeComposite.preload" "$HS" || { echo "1.95 composta fora da pre-carga"; exit 1; }
+python3 - <<'PYEOF' || { echo "1.95 ordem de surgimento trocou (composta antes do perfil)"; exit 1; }
 s=open('app/src/main/java/com/victor/drawingv/home/HomeScreen.java').read()
 seg=s[s.index('public static void preload'):]
-assert seg.index('homeLower') < seg.index('"cover"') < seg.index('"profile"')
+assert seg.index('HomeComposite.preload') < seg.index('preloadDisplaySync')
 PYEOF
-if grep -q "lowerView.post\|cover.post\|prof.post" "$HS"; then echo "1.94 post de um quadro voltou p/ inicial"; exit 1; fi
+if grep -q "composite.post\|prof.post" "$HS"; then echo "1.94 post de um quadro voltou p/ inicial"; exit 1; fi
 grep -q "setImageBitmap(Bitmap bmp,Bitmap softReady)" app/src/main/java/com/victor/drawingv/home/LowerHomeImageView.java || { echo "1.94 camadas da inferior nao entram juntas"; exit 1; }
 # Exibicao TOTAL: capa/inferior/perfil/previas pelo caminho novo;
 # prancheta continua hi-res de zoom (nao polui cache de exibicao).
-for f in home/HomeScreen profile/ProfileScreen themes/HomeLowerImage themes/LowerGradientSettings themes/ProfilePhotoSettings themes/UserThemeSettings; do
+for f in profile/ProfileScreen themes/HomeLowerImage themes/LowerGradientSettings themes/ProfilePhotoSettings themes/UserThemeSettings; do
  grep -q "loadDisplayFor" "app/src/main/java/com/victor/drawingv/$f.java" || { echo "1.94 exibicao fora do caminho novo em $f"; exit 1; }
  if grep -q "loadHiResFor" "app/src/main/java/com/victor/drawingv/$f.java"; then echo "1.94 exibicao voltou ao hi-res sem cache em $f"; exit 1; fi
 done
 grep -q "loadHiResFor" app/src/main/java/com/victor/drawingv/board/BoardView.java || { echo "1.94 prancheta saiu do hi-res de zoom"; exit 1; }
 grep -q "1.94" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.94 Ajuda/Sobre sem a versao"; exit 1; }
-grep -q "Inicio — feito (1.94)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.94"; exit 1; }
+grep -q "Inicio — feito (1.95)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.94"; exit 1; }
 echo "verificar: OK 1.94"
+
+# 1.95 composta unica da inicial + ordem de surgimento (ideia
+# dele: capa/inferior mesma cena partida em dois; videos
+# 1.93/1.94: fundo dourado + perfil roxo, depois se arruma).
+# Nao volte a capa/inferior como camadas que chegam depois,
+# fundo intermediario/de tema nao ativo na primeira tela,
+# crossfade frio sobre o fundo nem perfil placeholder.
+HC=app/src/main/java/com/victor/drawingv/home/HomeComposite.java
+MA=app/src/main/java/com/victor/drawingv/MainActivity.java
+test -f "$HC" || { echo "1.95 HomeComposite sumiu"; exit 1; }
+grep -q "home-composite" "$HC" || { echo "1.95 sem cache persistente da composta"; exit 1; }
+grep -q "WEBP_LOSSLESS" "$HC" || { echo "1.95 composta com perda voltou"; exit 1; }
+grep -q "ensureSync" "$HC" || { echo "1.95 composta pronta antes do primeiro quadro sumiu"; exit 1; }
+grep -q "HomeComposite.ensureSync(c,spec)" "$HS" || { echo "1.95 inicial sem composta pronta na construcao"; exit 1; }
+grep -q "stage.setBackgroundColor(t.bg())" "$HS" || { echo "1.95 espera neutra do tema ativo sumiu"; exit 1; }
+grep -q "prof.setVisibility(View.INVISIBLE)" "$HS" || { echo "1.95 perfil placeholder roxo voltou"; exit 1; }
+grep -q "preloadDisplaySync" "$HS" || { echo "1.95 perfil pronto antes do primeiro quadro sumiu"; exit 1; }
+grep -q "coldStart" "$MA" || { echo "1.95 crossfade frio sobre o fundo voltou"; exit 1; }
+grep -q "getDecorView().setBackgroundColor(theme.bg())" "$MA" || { echo "1.95 janela fora do neutro do tema ativo"; exit 1; }
+grep -q "android:windowBackground" app/src/main/res/values/styles.xml || { echo "1.95 splash sem neutro coerente"; exit 1; }
+python3 - <<'PYEOF' || { echo "1.95 ordem de surgimento trocou no onCreate"; exit 1; }
+s=open('app/src/main/java/com/victor/drawingv/MainActivity.java').read()
+assert s.index('setBackgroundColor(theme.bg())') < s.index('HomeScreen.preload(store)')
+assert s.index('HomeScreen.preload(store)') < s.index('applyBackground();root.addView')
+assert s.index('HomeScreen.preload(store)') < s.index('go("Início")')
+PYEOF
+# Cena fundida de verdade: fundo do tema ativo + capa
+# dissolvendo + inferior ambiente/blur/nitida na montagem.
+grep -q "Renaissance.decodeHomeBackground" "$HC" || { echo "1.95 fundo Renascimento fora da composta"; exit 1; }
+grep -q "ThemeIdentity.decodeBackgroundSync" "$HC" || { echo "1.95 fundo claro/escuro fora da composta"; exit 1; }
+grep -q "Depth.renderDistant" "$HC" || { echo "1.95 profundidade fora da composta"; exit 1; }
+grep -q "drawCover" "$HC" || { echo "1.95 capa fora da composta"; exit 1; }
+grep -q "drawLowerLayer(cv,s,ambient,2" "$HC" || { echo "1.95 ambiente da inferior fora da composta"; exit 1; }
+grep -q "drawLowerLayer(cv,s,lowerSrc,0" "$HC" || { echo "1.95 inferior nitida fora da composta"; exit 1; }
+grep -q "gradient.alpha(layerKind" "$HC" || { echo "1.95 gradiente regulavel fora da composta"; exit 1; }
+grep -q "decodeForCrop" "$HC" || { echo "1.95 decode p/ recorte da tela sumiu"; exit 1; }
+# Chave por conteudo/ajustes + remontagem invisivel total:
+# tema/capa/inferior/foto/gradiente/nitidez/profundidade.
+for k in '"|mode="' '"|cover="' '"|inferior="' '"|foto="' '"|grad="' '"|depth="' '"|sharp="'; do
+ grep -q "$k" "$HC" || { echo "1.95 chave da composta sem $k"; exit 1; }
+done
+grep -q "HomeComposite.refreshAsync(this,store,theme)" "$MA" || { echo "1.95 remontagem por tema/perfil/backup sumiu"; exit 1; }
+grep -q "HomeComposite.refreshAsync(c,st,t)" app/src/main/java/com/victor/drawingv/themes/LowerGradientSettings.java || { echo "1.95 remontagem pelo gradiente sumiu"; exit 1; }
+grep -q "ultimo valor vence" "$HC" || { echo "1.95 remontagem sem ultimo-vence"; exit 1; }
+# Anti-retorno: inicial nao carrega capa/inferior em camada.
+if grep -q "new CoverFadeView(c)\|new LowerHomeImageView(c)" "$HS"; then echo "1.95 camada capa/inferior voltou a inicial"; exit 1; fi
+if grep -q 'loadDisplayFor(cover\|loadDisplayFor(lower\|loadHiAsync(cover\|loadHiAsync(lower' "$HS"; then echo "1.95 decode de capa/inferior voltou a inicial"; exit 1; fi
+# Backup nao guarda a composta (derivado; restaurar remonta).
+if grep -q "home-composite" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java; then echo "1.95 composta entrou no backup"; exit 1; fi
+grep -q "1.95" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.95 Ajuda/Sobre sem a versao"; exit 1; }
+grep -q "Inicio — feito (1.95)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.95"; exit 1; }
+grep -q "App inteiro — feito (1.95)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.95"; exit 1; }
+echo "verificar: OK 1.95"

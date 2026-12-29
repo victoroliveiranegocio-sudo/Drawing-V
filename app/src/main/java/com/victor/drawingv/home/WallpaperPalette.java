@@ -15,7 +15,12 @@ public class WallpaperPalette{
  static final double MIN_WAVE_DISTANCE=56;
 
  public static int[] waveColors(Bitmap bmp,Theme t){
-  int[] fallback={t.accent,t.accent2,t.bg()};
+  return waveColors(bmp,t.accent,t.accent2,t.bg(),t.dark);}
+ /** 1.95: mesma coleta p/ a composta unica (montagem fora da
+  *  UI, sem Theme): reserva = acentos/fundo da spec. */
+ public static int[] waveColors(Bitmap bmp,int accent,
+   int accent2,int bg,boolean dark){
+  int[] fallback={accent,accent2,bg};
   if(bmp==null||bmp.getWidth()==0||bmp.getHeight()==0)return fallback;
 
   // Amostra espacada: rapido mesmo com foto grande, sem decode extra.
@@ -51,7 +56,7 @@ public class WallpaperPalette{
   List<Integer> picked=new ArrayList<>();
   for(int i:order){
    if(picked.size()>=WAVE_COLOR_COUNT)break;
-   int col=vivid(candidates.get(i),t.dark);
+   int col=vivid(candidates.get(i),dark);
    boolean far=true;
    for(int o:picked)if(distance(col,o)<MIN_WAVE_DISTANCE){far=false;break;}
    if(far)picked.add(col);
@@ -71,7 +76,7 @@ public class WallpaperPalette{
   }
   int[] out=new int[WAVE_COLOR_COUNT];
   for(int i=0;i<WAVE_COLOR_COUNT;i++)
-   out[i]=i<picked.size()?blend(picked.get(i),t.bg(),0.12f):fallback[i];
+   out[i]=i<picked.size()?blend(picked.get(i),bg,0.12f):fallback[i];
   return out;
  }
 

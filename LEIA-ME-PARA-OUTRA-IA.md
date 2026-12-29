@@ -1,12 +1,32 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **1.94 / versionCode 95** (28/12/2026).
+Snapshot completo do app em **1.95 / versionCode 96** (28/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 1.93:
+Mudanças desde o snapshot 1.94:
+- **1.95**: **composta única da inicial** (ideia dele: capa e
+  inferior são a mesma cena partida em dois + ordem de
+  surgimento). `home/HomeComposite` pré-monta fundo do tema
+  ATIVO (profundidade/nitidez) + capa dissolvendo em alfa
+  real + inferior ambiente/blur/nítida com gradiente num
+  bitmap único dimensionado à tela, cache persistente sem
+  perda `files/home-composite` (WebP lossless, chave por
+  conteúdo/ajustes). Abertura: um decode antes do primeiro
+  quadro (preload síncrono, janela no neutro do tema ativo,
+  sem crossfade frio), perfil pronto do cache — **nunca**
+  fundo de tema não ativo nem camada intermediária; sem
+  cache, segura no neutro do tema ativo e a cena entra
+  inteira. Troca de capa/inferior/gradiente/tema/foto/
+  nitidez/profundidade remonta fora da UI (último vence),
+  antiga fica até a nova pronta, troca atômica. Perfil/
+  nome/data/objetivo/ondas por cima; backup não guarda a
+  composta (derivado, restaurar remonta). **Não volte** a
+  capa/inferior como camadas que chegam depois na inicial,
+  fundo intermediário na abertura nem perfil placeholder.
+Mudanças 1.94:
 - **1.94**: inferior pronta na abertura, raiz (relato dele na
   1.93; a 1.91 não resolveu). Causa: lane IO=2 no POCO (o 3º
   decode só enfileirava atrás de limpeza/fundo/ondas),
@@ -341,7 +361,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 1.94, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 1.95, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -432,8 +452,9 @@ app/src/main/java/com/victor/drawingv/
              (janelas flutuantes), ButtonColors, DeviceProfile (POCO),
              PhantomItems (limpeza de itens invisíveis), VirtualGrid,
              CrashReport, InternalFiles, DeviceFolders, Fullscreen…
-  home/      inicial limpa: capa, ondas, foto de perfil, imagem inferior
-             + gradiente regulável (LowerGradientConfig)
+  home/      inicial limpa: composta única pré-montada (HomeComposite:
+             fundo do tema ativo + capa + inferior fundidos, cache
+             sem perda), ondas, foto de perfil, gradiente regulável
   folders/   Pastas, pasta aberta, visualizador, mosaicos/conexões
   board/     Pranchetas (Estudando agora acima das miniaturas; canvas até 800 imagens, gestos 1/2 dedos, pinça)
   sites/     navegador interno, coletor de imagens, download em lote,
@@ -450,7 +471,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→1.94 (causas e correções)
+README.md                  histórico completo 1.0→1.95 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```

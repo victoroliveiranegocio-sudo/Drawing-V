@@ -10,6 +10,11 @@
          o veu leve arredondado do GlassPopup; sem dim atras
          (fora da janela tudo nitido). -->
     <style name="Theme.DrawingV" parent="@android:style/Theme.Material.NoActionBar">
+        <!-- 1.95: splash/primeiro quadro em neutro escuro
+             coerente (nunca fundo de tema nao ativo); o
+             onCreate troca p/ o neutro exato do tema ativo
+             antes da composta pronta aparecer. -->
+        <item name="android:windowBackground">#FF10081C</item>
         <item name="android:dialogTheme">@style/Theme.DrawingV.Dialog</item>
         <item name="android:alertDialogTheme">@style/Theme.DrawingV.Dialog</item>
     </style>

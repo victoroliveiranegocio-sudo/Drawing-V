@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-28, base 1.94/95.
+Ultima sincronizacao: 2026-12-28, base 1.95/96.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -42,7 +42,7 @@ Ultima sincronizacao: 2026-12-28, base 1.94/95.
 
 ## Paginas
 
-### App inteiro — feito (1.94)
+### App inteiro — feito (1.95)
 Vale para todas as paginas: navegacao e retorno, botao + flutuante,
 fade entre telas, tela toda no POCO M6 Pro, segurar imagem abre opcoes.
 Pedido executado na 1.70: animacoes sincronizadas sem atrasos/falhas,
@@ -138,7 +138,7 @@ rolagem, sem salto; total nos reguladores irmaos
 (profundidade, desfoque das janelas, tamanhos, foto de
 perfil, gradiente da inferior).
 
-### Inicio — feito (1.94)
+### Inicio — feito (1.95)
 Tela inicial: capa, foto de perfil, nome e foco, atalhos para as paginas.
 Correcao aplicada na 1.82 (atualizacao TOTAL do pedido do
 Perfil): capa, imagem inferior e foto de perfil em alta
@@ -166,6 +166,23 @@ pre-aquecimento de Livros adiados p/ depois da abertura.
 Quatro temas e retorno a inicial conferidos no codigo;
 qualidade hi-res, dissolucao real, fluidez 1.91,
 profundidade e Museu intactos. So o POCO confirma.
+Composta unica executada na 1.95 ("Pode fazer a composta
+unica" 2026-12-28 23:30 + videos 23:32 abrindo/fechando
+varias vezes na 1.94: as vezes nasce pronta, as vezes fundo
+Renascimento dourado + perfil roxo e depois se arruma
+abruptamente; ideia dele: capa e inferior sao a mesma cena
+partida em dois + trocar a ordem de surgimento): fundo do
+tema ativo + capa dissolvendo + inferior fundidos numa cena
+unica pre-montada e guardada pronta sem perda; abertura com
+um decode antes do primeiro quadro, sem crossfade frio,
+janela no neutro do tema ativo — primeira tela nunca mostra
+fundo de tema nao ativo nem camada intermediaria, fria ou
+repetida, nos quatro temas; sem cache segura no neutro do
+tema ativo e a cena entra inteira. Trocar capa/inferior/
+gradiente/tema/foto/nitidez/profundidade remonta fora da
+tela, antiga fica ate a nova pronta, troca de uma vez.
+Perfil/nome/data/objetivo/ondas por cima nitidos. So o POCO
+confirma.
 
 ### Pastas — feito (1.91)
 Grade das pastas com mosaico das miniaturas contidas; + com Nova pasta

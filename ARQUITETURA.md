@@ -23,7 +23,7 @@ precisam bater com ela (a trava confere).
 |---|---|
 | (raiz) `MainActivity` | Hospeda navegação/chrome, seletores de arquivo/imagem, intents e o botão +. Não contém tela. |
 | `core/` | Infraestrutura comum: `ActionNet` (eventos + lanes de trabalho + governador), `Store` (dados), `Nav`/`Host` (pilha de telas e contrato com as telas), `Motion` (relógio único de animação e janelas), `Theme`/`ThemeModes`/`ThemeIdentity`/`Ui`/`Icons`/`ButtonColors` (visual: quatro temas exclusivos 1.93 — claro pastel, escuro roxo, Renascimento, usuário — um caminho só de fundo/grading), `ImageLoader` (carregador único, incl. hi-res da prancheta), `GlassPopup`/`PopupBackdrop` (janelas flutuantes e blur), `Renaissance` (tema Renascimento 1.92: obra por página, grading da obra, cache de fundos), `ThemeModes` (1.93: fonte única do tema ativo, migração e ajustes guardados do usuário), `Depth` (profundidade de campo 1.90: fundo distante pré-calculado+vinheta, sombra de elevação dos cards, borda luminosa da janela, parallax), `DeviceProfile` (POCO), `PhantomItems`, `VirtualGrid`, `CrashReport`, `Fullscreen`, arquivos/pastas do aparelho. |
-| `home/` | Tela inicial limpa: capa (`CoverFadeView`, alfa real), ondas, foto de perfil, imagem inferior + gradiente regulável. A capa do Perfil reusa `CoverFadeView`. |
+| `home/` | Tela inicial limpa: **composta única** pré-montada (`HomeComposite`, 1.95: fundo do tema ativo + capa dissolvendo + inferior fundidos num bitmap dimensionado à tela, cache persistente sem perda, remontagem invisível), ondas, foto de perfil, gradiente regulável. A capa do Perfil reusa `CoverFadeView`. |
 | `folders/` | Pastas, pasta aberta, visualizador, mosaicos de capa e conexões. 1.89: proporções Pinterest em cache persistido com pré-aquecimento fora da UI e miniatura dimensionada à célula (pasta de 1000 medida). |
 | `board/` | Pranchetas: Estudando agora acima das miniaturas (`StudyingNow`, até 6, cor da prioridade, setas; saiu do Perfil na 1.84), canvas (`BoardView`, gestos e hi-res), tela e importação. |
 | `sites/` | Navegador interno (`SitesScreen`), coletor de imagens, seletor de imagens e adblock por site. |
@@ -102,18 +102,23 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
    usuário ativo idêntico, sem foto → tema atual; backup novo
    guarda tema+ajustes, antigo com foto = usuário. Cor/fundo
    fora do tema ativo reprova na trava.
-7. **Abertura sem atraso (1.94)**: capa/inferior/perfil são
-   pré-carregados no início do processo (`HomeScreen.preload`
-   no onCreate, inferior primeiro, antes de fundo/página) e
-   imagem grande de exibição vai por `ImageLoader.
-   loadDisplayFor`/`preloadDisplay`: lane interativa (fora da
-   fila IO de 2 threads do POCO, onde fundo/ondas/limpeza
-   disputavam), elegível já na pré-carga, entrega direta e
-   cache persistente `files/display-cache` em WebP sem perda
-   dimensionado à exibição (gravado adiado na heavy). A
-   ambiente da inferior nasce no job (camadas juntas).
-   Limpeza profunda (2s) e pré-aquecimento de Livros (2,5s)
-   fora da abertura. Prancheta continua `loadHiResFor`.
+7. **Composta única e ordem de surgimento (1.95)**: a cena
+   da inicial (fundo do tema ativo + capa + inferior) é
+   pré-montada em `home/HomeComposite` num bitmap único
+   dimensionado à tela, cache persistente sem perda
+   `files/home-composite` com chave por conteúdo/ajustes.
+   Abertura: um decode antes do primeiro quadro
+   (`HomeScreen.preload` síncrono no onCreate, janela no
+   neutro do tema ativo, sem crossfade frio) + perfil pronto
+   do cache — nunca fundo de tema não ativo nem camada
+   intermediária; sem cache, segura no neutro do tema ativo
+   e a cena entra inteira. Troca que afeta a cena remonta
+   fora da UI (último vence), antiga fica até a nova pronta,
+   troca atômica. Imagem grande de exibição fora da inicial
+   (Perfil, prévias) segue `ImageLoader.loadDisplayFor` com
+   cache `files/display-cache` sem perda (1.94); prancheta
+   continua `loadHiResFor`. Limpeza profunda (2s) e
+   pré-aquecimento de Livros (2,5s) fora da abertura.
 8. **Fluidez e reguladores (1.91)**: imagem grande de exibição
    decodifica com prioridade e em paralelo na abertura (3
    vagas, sem fade próprio na inicial); card de profundidade

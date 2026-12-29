@@ -54,7 +54,7 @@ public final class Depth{
  /** Nitidez efetiva do fundo: a profundidade desfoca leve
   *  (teto 100-0.35*depth); foto propria ja mais desfocada
   *  pela barra de nitidez continua como ele deixou. */
- static int effectiveSharpness(Theme t,boolean identity){
+ public static int effectiveSharpness(Theme t,boolean identity){
   int cap=Math.round(100-0.35f*clamp(t.depth));
   return identity?cap:Math.min(t.bgSharpness,cap);}
 
@@ -103,7 +103,9 @@ public final class Depth{
    synchronized(Depth.class){
     key=pendingKey;src=pendingSrc;sharp=pendingSharp;
     depth=pendingDepth;dark=pendingDark;}
-   Bitmap out=src==null?null:render(baseFor(src),sharp,depth,dark);
+   Bitmap out;
+   synchronized(Depth.class){
+    out=src==null?null:render(baseFor(src),sharp,depth,dark);}
    if(out!=null)ActionNet.ui(null,()->{
     if(!key.equals(wantedKey))return; // troca mais nova venceu
     cachedSrc=src;cachedOut=out;cachedKey=key;
@@ -116,6 +118,13 @@ public final class Depth{
    }
   }
  }
+ /** 1.95: plano distante assado p/ a composta unica da
+  *  inicial — mesmo render (desfoque + vinheta), fora da UI. */
+ public static Bitmap renderDistant(Bitmap src,int sharp,
+   int depth,boolean dark){
+  if(src==null)return null;
+  synchronized(Depth.class){
+   return render(baseFor(src),sharp,depth,dark);}}
  /** Base reduzida do fundo (lado maior 720) em cache por fonte:
   *  o render da previa parte dela, nao da foto inteira a cada
   *  evento do dedo. O bitmap final continua o mesmo tamanho. */
