@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-27, base 1.89/90.
+Ultima sincronizacao: 2026-12-28, base 1.90/91.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -42,7 +42,7 @@ Ultima sincronizacao: 2026-12-27, base 1.89/90.
 
 ## Paginas
 
-### App inteiro — feito (1.89)
+### App inteiro — feito (1.90)
 Vale para todas as paginas: navegacao e retorno, botao + flutuante,
 fade entre telas, tela toda no POCO M6 Pro, segurar imagem abre opcoes.
 Pedido executado na 1.70: animacoes sincronizadas sem atrasos/falhas,

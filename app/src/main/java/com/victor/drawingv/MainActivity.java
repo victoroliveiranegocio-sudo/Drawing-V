@@ -246,6 +246,7 @@ public class MainActivity extends Activity implements Host{
   SitesScreen.onPagePresented(e.view);
   currentTitle=e.title;plusOptions=e.plusOptions;updateChrome(e);
   if(fade)Motion.crossFade(content,e.view,forward);else swapInstant(e.view);
+  Depth.syncTo(e.view); // 1.90: parallax acompanha a rolagem da pagina
   ImageLoader.wake(); // fila de imagens retoma pelo visivel
  }
  void rebuildEntry(Nav.Entry e){
@@ -350,15 +351,29 @@ public class MainActivity extends Activity implements Host{
    else ImageLoader.load(path,1200,bmp->{
      if(bmp!=null&&want.equals(bgPath)){bgBitmap=bmp;applyBackground();}});}
   bgView.setBackgroundColor(theme.bg());
-  // blur real so na foto propria; identidade entra nitida
-  BackgroundBlur.apply(bgView,bgBitmap,identity?100:theme.bgSharpness);
+  // 1.90: plano distante (desfoque leve + vinheta pre-calculados,
+  // parallax) valendo p/ identidade e foto propria; depth=0
+  // delega ao caminho anterior exato (identidade nitida, foto
+  // propria com a nitidez regulavel).
+  Depth.applyBackground(bgView,bgBitmap,theme,identity);
  }
  /** Previa ao arrastar a barra em Temas, sem reconstruir a pagina. */
  public void previewBackground(int sharpness){
   theme.bgSharpness=Math.max(0,Math.min(100,sharpness));
-  // previa da nitidez so com foto propria; fundo do tema e nitido
-  if(bgView!=null&&bgBitmap!=null&&!store.s("bgphoto","").isEmpty())
-   BackgroundBlur.apply(bgView,bgBitmap,theme.bgSharpness);
+  // 1.90: previa pelo plano distante (com depth=0 e o caminho
+  // anterior exato; foto propria segue a barra de nitidez).
+  if(bgView!=null&&bgBitmap!=null)
+   Depth.applyBackground(bgView,bgBitmap,theme,
+    store.s("bgphoto","").isEmpty());
+ }
+ /** 1.90: previa ao vivo da profundidade ao arrastar o
+  *  regulador em Temas, sem reconstruir a pagina debaixo do
+  *  dedo; gravar/reconstruir acontece ao soltar a barra. */
+ public void previewDepth(int depth){
+  theme.depth=Depth.clamp(depth);
+  if(bgView!=null)
+   Depth.applyBackground(bgView,bgBitmap,theme,
+    store.s("bgphoto","").isEmpty());
  }
  void refreshChrome(){ // tema novo: recria so o + com a cor do tema
   if(plusFab==null)return;ViewGroup parent=(ViewGroup)plusFab.getParent();

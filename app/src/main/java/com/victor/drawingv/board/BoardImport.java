@@ -64,6 +64,7 @@ public class BoardImport{
     else{sel.add(path);mark.setVisibility(View.VISIBLE);iv.setAlpha(0.75f);}
     refreshInfo.run();});
    box.setLayoutParams(new LinearLayout.LayoutParams(-1,cell));
+   Depth.card(box,t,0f); // 1.90 plano do meio
    marks.put(path,mark);ivs.put(path,iv);
    views.add(box);}
   if(imgs.isEmpty())col.addView(Ui.sub(c,t,"Esta pasta ainda não tem imagens."));

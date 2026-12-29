@@ -86,11 +86,15 @@ public final class GlassPopup{
    Math.round(POPUP_RADIUS_DP*dens)));
   View decor=w.getDecorView();
   decor.setBackgroundColor(Color.TRANSPARENT);
-  decor.setClipToOutline(true);decor.setElevation(24f*dens);
+  decor.setClipToOutline(true);
+  // 1.90 primeiro plano: sombra de proximidade conforme a
+  // profundidade (depth=0 = elevacao/sombra exatas da 1.89).
+  decor.setElevation(Depth.windowElevationDp(t.depth)*dens);
   // 1.75: sombra desfocada com 50% de opacidade atras da janela.
   if(Build.VERSION.SDK_INT>=28){
-   decor.setOutlineAmbientShadowColor(POPUP_SHADOW_ALPHA<<24);
-   decor.setOutlineSpotShadowColor(POPUP_SHADOW_ALPHA<<24);}
+   int shadow=Depth.windowShadowAlpha(t.depth)<<24;
+   decor.setOutlineAmbientShadowColor(shadow);
+   decor.setOutlineSpotShadowColor(shadow);}
   final float radiusPx=POPUP_RADIUS_DP*dens;
   decor.setOutlineProvider(new ViewOutlineProvider(){
    public void getOutline(View v,Outline o){o.setRoundRect(0,0,v.getWidth(),v.getHeight(),radiusPx);}});
@@ -265,7 +269,12 @@ public final class GlassPopup{
   // blur/sombra arredondados igual ao veu/reserva (1.86).
   GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
    new int[]{t.dark?0xF21D0A38:0xF7FFFFFF,t.dark?0xED0D0218:0xF2EFE6FF}); // 1.83 identidade
-  g.setCornerRadius(radius);return g;
+  g.setCornerRadius(radius);
+  // 1.90: borda luminosa fina de proximidade (0 em depth=0),
+  // dentro do mesmo canto arredondado, sem espora.
+  int edge=Depth.windowEdgeColor(t.depth,t.dark);
+  if(Color.alpha(edge)>0)g.setStroke(Math.max(1,radius/36),edge);
+  return g;
  }
  /** Opcoes do dialogo viram grade 3x3 (3 colunas, 3 linhas visiveis,
   *  rolando para as proximas), mantendo o clique original. */

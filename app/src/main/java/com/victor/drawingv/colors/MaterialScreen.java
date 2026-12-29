@@ -54,6 +54,7 @@ public final class MaterialScreen{
    if(!m[4].isEmpty()){
     ImageView iv=new ImageView(c);
     iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+    Depth.card(iv,t,0f); // 1.90 plano do meio: foto do material
     col.addView(iv,new LinearLayout.LayoutParams(-1,320));
     final String photo=m[4];
     ImageLoader.into(iv,photo,800);}

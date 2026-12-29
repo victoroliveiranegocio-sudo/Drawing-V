@@ -205,7 +205,8 @@ grep -q '"Nitidez do fundo"' app/src/main/java/com/victor/drawingv/themes/*.java
 grep -q 'Esquerda: desfoque máximo • Direita: nítido' app/src/main/java/com/victor/drawingv/themes/*.java
 grep -q "h.previewBackground(p)" app/src/main/java/com/victor/drawingv/themes/*.java
 grep -q "void previewBackground(int sharpness)" app/src/main/java/com/victor/drawingv/core/Host.java
-grep -q "BackgroundBlur.apply(bgView,bgBitmap,theme.bgSharpness)" app/src/main/java/com/victor/drawingv/MainActivity.java
+# 1.90: fundo pelo plano distante (Depth); depth=0 delega ao anterior
+grep -q "Depth.applyBackground(bgView,bgBitmap,theme" app/src/main/java/com/victor/drawingv/MainActivity.java
 ! grep -rq "bgOpacity\|Opacidade do fundo\|desfocado/transparente" app/src/main/java || { echo "opacidade/transparencia do fundo voltou"; exit 1; }
 
 # 1.19: funcoes VC adaptadas, + abre nova tela, retorno por gesto
@@ -1216,7 +1217,7 @@ grep -q "a.dimAmount=0f" "$GP"
 grep -q "a.flags&=~WindowManager.LayoutParams.FLAG_DIM_BEHIND" "$GP"
 ! grep -q "flags|=.*FLAG_DIM_BEHIND" "$GP" || { echo "veu/dim atras da janela voltou"; exit 1; }
 grep -q "GlassPopup.POPUP_RADIUS_DP" "$PB"
-grep -q "App inteiro — feito (1.89)" PEDIDOS.md
+grep -q "App inteiro — feito (1.90)" PEDIDOS.md
 echo "verificar: OK 1.80"
 
 # 1.81 CORRECAO TOTAL das janelas (relato dele: na 1.80 nenhuma
@@ -1304,7 +1305,8 @@ grep -q "BG_LIGHT=0xFFFBF7FF" "$TI" || { echo "base clara pastel sumiu"; exit 1;
 grep -q "BG_DARK=0xFF0D0218" "$TI" || { echo "base escura roxa sumiu"; exit 1; }
 grep -q "PALETTE_LIGHT" "$TI" && grep -q "PALETTE_DARK" "$TI" || { echo "paletas da identidade sumiram"; exit 1; }
 grep -q "ThemeIdentity.loadBackground" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "fundo do tema nao entra sem foto propria"; exit 1; }
-grep -q 'identity?100:theme.bgSharpness' app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "fundo do tema perdeu a nitidez/foto propria perdeu o desfoque"; exit 1; }
+# 1.90: nitidez do tema/foto vive no Depth (depth=0 exato; >0 teto leve)
+grep -q 'identity?100:t.bgSharpness' app/src/main/java/com/victor/drawingv/core/Depth.java || { echo "fundo do tema perdeu a nitidez/foto propria perdeu o desfoque"; exit 1; }
 grep -q "if(path.isEmpty())return ThemeIdentity.palette(dark);" app/src/main/java/com/victor/drawingv/core/ButtonColors.java || { echo "grading sem foto propria fora da identidade"; exit 1; }
 ! grep -q 'if(path.isEmpty())path=st.s("cover","");' app/src/main/java/com/victor/drawingv/core/ButtonColors.java || { echo "grading voltou p/ capa sem foto propria"; exit 1; }
 # TOTAL: nenhuma cor da identidade antiga (azul gelo/prata) no app
@@ -1312,7 +1314,7 @@ if grep -rn --include='*.java' -E "0xFF2F7FC4|0xFF7FB6DE|0xFFF2F7FC|0xFF050607|0
 grep -q "Claro (rosa/azul pastel)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo claro pastel sumiu"; exit 1; }
 grep -q "Escuro (roxo profundo)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo escuro roxo sumiu"; exit 1; }
 grep -q "Temas — feito (1.83)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
-grep -q "App inteiro — feito (1.89)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86 (TOTAL)"; exit 1; }
+grep -q "App inteiro — feito (1.90)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito (TOTAL)"; exit 1; }
 echo "verificar: OK 1.83"
 
 # 1.84 Estudando agora em Pranchetas ACIMA das miniaturas
@@ -1380,7 +1382,7 @@ grep -q "decor.getLocationOnScreen" "$PB" || { echo "reserva sem posicao real da
 if grep -rn --include='*.java' -E "new (Dialog|PopupWindow|BottomSheetDialog|DatePickerDialog|TimePickerDialog)\\(|PopupMenu|Snackbar" app/src/main/java | grep -q .; then echo "janela fora do caminho unico voltou (1.85)"; exit 1; fi
 if grep -rn --include='*.java' "\\.show()" app/src/main/java | grep -v "core/Motion.java" | grep -v "Toast" | grep -q .; then echo "janela aberta fora do Motion (1.85)"; exit 1; fi
 grep -q "era SIMULADO" README.md || { echo "README sem admitir o simulado (1.85)"; exit 1; }
-grep -q "App inteiro — feito (1.89)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
+grep -q "App inteiro — feito (1.90)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
 echo "verificar: OK 1.85"
 
 # 1.86 esporas pontudas nos cantos das janelas, TOTAL (print
@@ -1399,7 +1401,7 @@ PB=app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 [ "$(grep -c 'outline.setRoundRect(b.left,b.top,b.right,b.bottom,radius)' "$PB")" = "2" ] || { echo "outline do fundo da janela nao e o canto arredondado"; exit 1; }
 ! grep -q "outline.setRect" "$PB" "$GP" || { echo "outline quadrado de janela voltou (esporas)"; exit 1; }
 [ "$(grep -c 'canvas.clipPath(clip)' "$PB")" = "2" ] || { echo "desenho do veu/reserva sem recorte no canto"; exit 1; }
-grep -q "StretchDrawable(Bitmap b,float radiusPx)" "$PB" || { echo "reserva sem raio do canto"; exit 1; }
+grep -q "StretchDrawable(Bitmap b,float radiusPx,int edge)" "$PB" || { echo "reserva sem raio do canto"; exit 1; }
 grep -q "new StretchDrawable(out," "$PB" || { echo "reserva criada sem raio (1.86)"; exit 1; }
 grep -q "decor.setClipToOutline(true)" "$GP" || { echo "conteudo/rolagem sem recorte do decor"; exit 1; }
 grep -q "decor.invalidateOutline()" "$GP" || { echo "outline do decor sem invalidar (sombra/recorte)"; exit 1; }
@@ -1415,7 +1417,7 @@ if grep -rn --include='*.java' "setBackgroundDrawable" app/src/main/java | grep 
 if grep -rn --include='*.java' -E "new (Dialog|PopupWindow|BottomSheetDialog|DatePickerDialog|TimePickerDialog)\(|PopupMenu|Snackbar" app/src/main/java | grep -q .; then echo "janela fora do caminho unico voltou (1.86)"; exit 1; fi
 if grep -rn --include='*.java' "\.show()" app/src/main/java | grep -v "core/Motion.java" | grep -v "Toast" | grep -q .; then echo "janela aberta fora do Motion (1.86)"; exit 1; fi
 grep -q "esporas pontudas" README.md || { echo "README sem a correcao das esporas (1.86)"; exit 1; }
-grep -q "App inteiro — feito (1.89)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
+grep -q "App inteiro — feito (1.90)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.86"; exit 1; }
 echo "verificar: OK 1.86"
 
 # 1.87 paleta da imagem: mais 6 espacos, de 14 p/ ate 20 cores
@@ -1576,6 +1578,54 @@ done
 grep -q "public static View about(Host h)" "$ES" || { echo "1.89 pagina Sobre sumiu"; exit 1; }
 grep -q "O que mudou, versão por versão" "$ES" || { echo "1.89 Sobre sem registro de mudancas"; exit 1; }
 grep -q 'case "Sobre":return ExtraScreens.about(this)' app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.89 rota Sobre sumiu"; exit 1; }
-grep -q "App inteiro — feito (1.89)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.89"; exit 1; }
+grep -q "App inteiro — feito (1.90)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.90"; exit 1; }
 grep -q "Backup — feito (1.89)" PEDIDOS.md || { echo "PEDIDOS sem Backup feito 1.89"; exit 1; }
 echo "verificar: OK 1.89"
+
+# 1.90 profundidade de campo TOTAL (aprovado 2026-12-28 21:37):
+# tres planos de foto onde ha fundo/card/janela, regulador em
+# Temas, 0 = visual anterior exato, sem quebrar raiz/usabilidade.
+DP=app/src/main/java/com/victor/drawingv/core/Depth.java
+test -f "$DP" || { echo "1.90 falta core/Depth"; exit 1; }
+grep -q 'KEY="depth"' "$DP" || { echo "1.90 chave depth sumiu"; exit 1; }
+grep -q "DEFAULT=55" "$DP" || { echo "1.90 padrao moderado 55 sumiu"; exit 1; }
+grep -q "public static int clamp" "$DP" || { echo "1.90 clamp sumiu"; exit 1; }
+# Fundo distante pre-calculado uma vez por troca, vinheta, sem
+# RenderEffect por quadro; 0 delega ao caminho anterior exato.
+grep -q "RadialGradient" "$DP" || { echo "1.90 vinheta sumiu"; exit 1; }
+grep -q "PopupBackdrop.boxBlur" "$DP" || { echo "1.90 fundo pre-calculado sumiu"; exit 1; }
+grep -q 'ActionNet.io("depth:bg:"' "$DP" || { echo "1.90 fundo fora da UI sumiu"; exit 1; }
+grep -q "BackgroundBlur.apply(view,src,identity?100:t.bgSharpness)" "$DP" || { echo "1.90 depth=0 nao delega ao visual anterior"; exit 1; }
+grep -q "Depth.applyBackground(bgView,bgBitmap,theme,identity)" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.90 fundo nao passa pelo Depth"; exit 1; }
+grep -q "public void previewDepth" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.90 previa ao vivo sumiu"; exit 1; }
+grep -q "previewDepth" app/src/main/java/com/victor/drawingv/core/Host.java || { echo "1.90 Host sem previewDepth"; exit 1; }
+# Meio: elevacao coerente nos cards que ja existem, total.
+grep -q "setElevation(dens\*(4f+14f\*s))" "$DP" || { echo "1.90 elevacao do card sumiu"; exit 1; }
+grep -q "Depth.card(box,t,radius,round)" app/src/main/java/com/victor/drawingv/folders/CoverMosaic.java || { echo "1.90 capa pasta/prancheta sem profundidade"; exit 1; }
+grep -q "Depth.card(iv,h.theme(),radiusPx)" app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java || { echo "1.90 miniatura comum sem profundidade"; exit 1; }
+grep -q "Depth.card(iv,t,rad)" app/src/main/java/com/victor/drawingv/folders/FoldersScreen.java || { echo "1.90 miniatura virtual sem profundidade"; exit 1; }
+grep -q "Depth.card(box,t,0f)" app/src/main/java/com/victor/drawingv/books/BooksScreen.java || { echo "1.90 livro sem profundidade"; exit 1; }
+grep -q "Depth.card(f,t,0f)" app/src/main/java/com/victor/drawingv/sites/SitesScreen.java || { echo "1.90 site sem profundidade"; exit 1; }
+grep -q "Depth.card(root,t,44f)" app/src/main/java/com/victor/drawingv/colors/ColorsScreen.java || { echo "1.90 cartao de mistura sem profundidade"; exit 1; }
+grep -q "Depth.card(box,t,0f)" app/src/main/java/com/victor/drawingv/folders/FolderSelect.java || { echo "1.90 selecionar sem profundidade"; exit 1; }
+grep -q "Depth.card(cellView,t,0f)" app/src/main/java/com/victor/drawingv/sites/ImagePickerScreen.java || { echo "1.90 seletor de imagens sem profundidade"; exit 1; }
+# Primeiro plano: janela com sombra de proximidade + borda
+# luminosa dentro do canto, blur real mantido (travas 1.85/1.86).
+grep -q "Depth.windowElevationDp(t.depth)" app/src/main/java/com/victor/drawingv/core/GlassPopup.java || { echo "1.90 janela sem sombra de proximidade"; exit 1; }
+grep -q "Depth.windowEdgeColor" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java || { echo "1.90 janela sem borda luminosa"; exit 1; }
+grep -q "windowEdgeColor(int depth,boolean dark)" "$DP" || { echo "1.90 borda luminosa sumiu"; exit 1; }
+# Parallax leve pelo caminho unico de rolagem + grades.
+grep -q "Depth.parallax(s)" app/src/main/java/com/victor/drawingv/core/Ui.java || { echo "1.90 parallax do Ui.scroll sumiu"; exit 1; }
+grep -q "Depth.syncTo(e.view)" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "1.90 parallax nao acompanha a pagina"; exit 1; }
+grep -q "Depth.parallaxGrid" app/src/main/java/com/victor/drawingv/sites/ImagePickerScreen.java || { echo "1.90 parallax da grade sumiu"; exit 1; }
+grep -q "0.045f\*s" "$DP" || { echo "1.90 parallax sutil sumiu"; exit 1; }
+# Regulador visivel em Temas, chave no tema/backup, antigo mantem.
+test -f app/src/main/java/com/victor/drawingv/themes/DepthSettings.java || { echo "1.90 falta pagina do regulador"; exit 1; }
+grep -q "Profundidade de campo" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "1.90 regulador fora de App inteiro"; exit 1; }
+grep -q "Profundidade de campo" app/src/main/java/com/victor/drawingv/themes/ThemesScreen.java || { echo "1.90 regulador fora de Temas"; exit 1; }
+grep -q "depth=Depth.value(st)" app/src/main/java/com/victor/drawingv/core/Theme.java || { echo "1.90 tema sem depth"; exit 1; }
+grep -q "k.equals(Depth.KEY)" app/src/main/java/com/victor/drawingv/core/Store.java || { echo "1.90 depth fora do topico tema"; exit 1; }
+grep -q "root.put(Depth.KEY,Depth.value(st))" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.90 depth fora do backup (exportar)"; exit 1; }
+grep -q "if(r.has(Depth.KEY))st.putI(Depth.KEY,Depth.clamp" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.90 depth fora do backup (importar/clamp)"; exit 1; }
+grep -q "Profundidade de campo" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.90 Ajuda/Sobre sem profundidade"; exit 1; }
+echo "verificar: OK 1.90"

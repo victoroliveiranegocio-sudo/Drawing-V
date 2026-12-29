@@ -106,6 +106,7 @@ public final class ImagePickerScreen{
       Gravity.TOP|Gravity.END);
      cellView.addView(mark,mlp);
      cellView.setTag(new Object[]{iv,mark});
+     Depth.card(cellView,t,0f); // 1.90 plano do meio
     }
     cellView.setLayoutParams(new GridView.LayoutParams(-1,cell));
     String u=all.get(i);boolean on=selected.contains(u);
@@ -118,6 +119,7 @@ public final class ImagePickerScreen{
     return cellView;
    }};
   grid.setAdapter(adapter);
+  Depth.parallaxGrid(grid,3,cell+10); // 1.90 parallax na grade
   grid.setOnItemClickListener((parent,view,pos,id)->{
    String u=all.get(pos);
    if(homeLower){selected.clear();selected.add(u);}

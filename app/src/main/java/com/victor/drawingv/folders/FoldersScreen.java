@@ -474,6 +474,7 @@ public class FoldersScreen{
    iv.setOutlineProvider(new ViewOutlineProvider(){
     public void getOutline(View v,Outline o){
      o.setRoundRect(0,0,v.getWidth(),v.getHeight(),rad);}});}
+  Depth.card(iv,h.theme(),radiusPx); // 1.90 plano do meio
   ImageActions.attach(h,iv,imgs.get(idx),"imgs:"+folder);
   iv.setOnClickListener(v->h.show(ViewerScreen.build(h,imgs,idx,folder),
    "Imagem:"+folder+":"+idx,
@@ -542,6 +543,7 @@ public class FoldersScreen{
       iv.setOutlineProvider(new ViewOutlineProvider(){
        public void getOutline(View v,Outline o){
         o.setRoundRect(0,0,v.getWidth(),v.getHeight(),rad);}});}
+     Depth.card(iv,t,rad); // 1.90: virtual igual ao comum
      return iv;}
     LinearLayout row=new LinearLayout(c);
     row.setOrientation(LinearLayout.HORIZONTAL);
@@ -553,6 +555,7 @@ public class FoldersScreen{
     iv.setOutlineProvider(new ViewOutlineProvider(){
      public void getOutline(View v,Outline o){
       o.setRoundRect(0,0,v.getWidth(),v.getHeight(),radius);}});
+    Depth.card(iv,t,radius); // 1.90 plano do meio (lista)
     int s=Math.max(90,170*scale/100);
     row.addView(iv,new LinearLayout.LayoutParams(s,s));
     TextView name=Ui.text(c,t,"",15,false);

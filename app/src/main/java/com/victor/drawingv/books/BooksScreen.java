@@ -419,6 +419,7 @@ public class BooksScreen{
   Bitmap hit=PdfCoverCache.peek(coverKey);
   if(hit!=null)cover.setImageBitmap(hit);
   box.addView(cover,new FrameLayout.LayoutParams(-1,-1));
+  Depth.card(box,t,0f); // 1.90 plano do meio: livro flutua
   int nameSp=cols>=6?11:cols>=4?12:cols>=3?13:14;
   TextView tv=Ui.text(c,t,name,lista?16:nameSp,true);
   tv.setMaxLines(lista?3:cols>=4?2:3);

@@ -120,8 +120,10 @@ public class HomeLowerImage{
     iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
     iv.setLayoutParams(new GridView.LayoutParams(-1,cell));
     iv.setContentDescription("Usar como imagem inferior");
+    Depth.card(iv,t,0f); // 1.90 plano do meio
     ImageLoader.into(iv,imgs.get(i),420);
     return iv;}});
+  Depth.parallaxGrid(grid,3,cell+10); // 1.90 parallax na grade
   grid.setOnItemClickListener((parent,view,pos,id)->
    applyLocal(h,imgs.get(pos),"Pasta "+folder));
   col.addView(grid,new LinearLayout.LayoutParams(-1,0,1));

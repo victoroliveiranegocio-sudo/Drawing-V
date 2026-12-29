@@ -10,6 +10,7 @@ public class Theme{
  public boolean dark; public String font="Padrão"; public boolean a11y; public int accent=ThemeIdentity.PALETTE_LIGHT[0], accent2=ThemeIdentity.PALETTE_LIGHT[1]; // identidade 1.83
  public int bgSharpness=55; // 0 desfocado, 100 nitido
  public int popupBlur=70; // 1.75: intensidade do desfoque real das janelas flutuantes (0-100)
+ public int depth=Depth.DEFAULT; // 1.90: profundidade de campo (0-100, 0=visual anterior exato)
  public static int clampPopupBlur(int v){return Math.max(0,Math.min(100,v));}
  public String menuStyle="pinterest";
  public String buttonColorMode=ButtonColors.FUNDO; public int[] buttonPalette;
@@ -32,7 +33,8 @@ public class Theme{
   profileBorderHue=st.i("profileBorderHue",-1);
   if(profileBorderHue>=0)profileBorderHue%=360;
   profileBorderWidth=Math.max(0,Math.min(28,st.i("profileBorderWidth",0)));
-  popupBlur=clampPopupBlur(st.i("popupBlur",70));}
+  popupBlur=clampPopupBlur(st.i("popupBlur",70));
+  depth=Depth.value(st);}
  public static int clampScale(int v){return Math.max(70,Math.min(160,v));}
  public int scaled(int base,int pct){return Math.max(1,Math.round(base*clampScale(pct)/100f));}
  public float scaledText(float sp){return sp*clampScale(textScale)/100f;}

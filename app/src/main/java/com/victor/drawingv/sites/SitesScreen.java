@@ -321,6 +321,7 @@ public class SitesScreen{
   FrameLayout.LayoutParams nl=new FrameLayout.LayoutParams(
    -1,-2,Gravity.BOTTOM|Gravity.START);
   f.addView(name,nl);
+  Depth.card(f,t,0f); // 1.90 plano do meio: site flutua
   f.setOnClickListener(v->{
    if(cleanUrl(u).isEmpty()){
     h.toast("Endereço inválido — segure para editar ou excluir");
@@ -1488,6 +1489,7 @@ public class SitesScreen{
    public void toast(String s){h.toast(s);}
    public void previewBackground(int sharpness){
     h.previewBackground(sharpness);}
+   public void previewDepth(int depth){h.previewDepth(depth);}
    public void setPlus(String label,Runnable r){h.setPlus(label,r);}
    public void setPlusOptions(PlusOption... options){
     h.setPlusOptions(options);}

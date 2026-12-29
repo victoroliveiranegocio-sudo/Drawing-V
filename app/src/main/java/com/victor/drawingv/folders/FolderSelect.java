@@ -66,6 +66,7 @@ public class FolderSelect{
      mark.setTextColor(0xFFFFFFFF);mark.setShadowLayer(14f,0f,4f,Ui.TEXT_SHADOW_ALPHA<<24); /* sombra difusa 50% */
      box.addView(mark,new FrameLayout.LayoutParams(-2,-2,
       Gravity.TOP|Gravity.END));
+     Depth.card(box,t,0f); // 1.90 plano do meio
      return box;}
     public void bind(View v,int i){
      String path=imgs.get(i);
@@ -96,6 +97,7 @@ public class FolderSelect{
     else{sel.add(path);mark.setVisibility(View.VISIBLE);iv.setAlpha(0.75f);}
     refresh.run();});
    box.setLayoutParams(new LinearLayout.LayoutParams(-1,cell));
+   Depth.card(box,t,0f); // 1.90 plano do meio
    marks.put(path,mark);ivs.put(path,iv);views.add(box);}
   if(imgs.isEmpty())col.addView(Ui.sub(c,t,"Esta pasta ainda não tem imagens."));
   Ui.grid(c,col,views,3);}

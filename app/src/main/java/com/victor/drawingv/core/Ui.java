@@ -77,7 +77,9 @@ public class Ui{
   if(PinterestMenu.active(t)){for(View v:items)parent.addView(v,
    new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));return;}
   grid(c,parent,items,t.menuCols());}
- public static ScrollView scroll(Context c,View inner){ScrollView s=new ScrollView(c);s.setFillViewport(true);s.addView(inner);return s;}
+ public static ScrollView scroll(Context c,View inner){ScrollView s=new ScrollView(c);s.setFillViewport(true);s.addView(inner);
+  Depth.parallax(s); // 1.90: fundo mais devagar ao rolar (todas as paginas)
+  return s;}
  public static LinearLayout col(Context c){LinearLayout l=new LinearLayout(c);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(28,28,28,160);return l;}
  public static LinearLayout row(Context c){LinearLayout l=new LinearLayout(c);l.setOrientation(LinearLayout.HORIZONTAL);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
  public static void grid(Context c,LinearLayout parent,java.util.List<View> items,int cols){

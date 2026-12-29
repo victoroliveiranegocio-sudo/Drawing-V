@@ -310,6 +310,7 @@ public class ColorsScreen{
   MixCard(Context c,Theme t,Recipe recipe){this.recipe=recipe;
    root=new LinearLayout(c);root.setOrientation(LinearLayout.VERTICAL);
    root.setPadding(26,26,26,22);root.setBackground(Ui.glass(t,44));
+   Depth.card(root,t,44f); // 1.90 plano do meio: cartao flutua
    View result=new View(c);resultBg=new GradientDrawable();
    resultBg.setCornerRadius(36);result.setBackground(resultBg);
    root.addView(result,new LinearLayout.LayoutParams(-1,150));

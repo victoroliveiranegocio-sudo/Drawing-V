@@ -17,6 +17,9 @@ public class ThemesScreen{
   aparencia.add(Icons.menuTile(c,t,"☾","Escuro",1,v->{st.putB("dark",true);h.rebuild();}));
   aparencia.add(Icons.menuTile(c,t,"▣","Foto de fundo",2,v->h.pickImage(33)));
   aparencia.add(Icons.menuTile(c,t,"◐","Paleta da foto",5,v->palette(h)));
+  aparencia.add(Icons.menuTile(c,t,"◎","Profundidade de campo",6,
+   v->h.show(DepthSettings.build(h),"Profundidade de campo",
+    ()->DepthSettings.build(h))));
   PinterestMenu.section(c,t,col,"Aparência",aparencia);
   java.util.List<View> porPagina=new ArrayList<>();
   for(int i=0;i<ThemeSections.SECTIONS.length;i++){

@@ -1,0 +1,239 @@
+package com.victor.drawingv.core;
+import android.graphics.*;import android.os.Build;import android.view.*;
+import android.widget.*;
+import java.lang.ref.WeakReference;
+/** Profundidade de campo (1.90, aprovado 2026-12-28): tres
+ *  planos de foto valendo TOTAL onde ha fundo/card/janela.
+ *  1) Fundo distante: a imagem de fundo (identidade claro/
+ *     escuro ou foto propria) levemente fora de foco + vinheta
+ *     suave nas bordas, PRE-CALCULADA uma vez por troca de
+ *     fundo/tema/regulador (bitmap em cache, fora da UI) —
+ *     nenhum custo por quadro; o conteudo continua nitido.
+ *  2) Meio: cards/pastas/pranchetas/livros/sites/miniaturas
+ *     com sombra macia de elevacao coerente (flutuando sobre
+ *     o fundo), sem tile/caixa nova onde nao existe.
+ *  3) Primeiro: janela flutuante (blur real dentro mantido,
+ *     1.85/1.86) com sombra mais presente e borda luminosa
+ *     fina de proximidade, sem veu na tela inteira nem espora
+ *     (a borda nasce dentro do mesmo canto 36dp).
+ *  Parallax leve ao rolar: o fundo anda mais devagar que o
+ *  conteudo nas paginas rolaveis (Ui.scroll), sutil e com
+ *  teto na margem do zoom; rolagem/retorno intactos.
+ *  Regulador em Temas (chave "depth", 0-100, padrao 55):
+ *  0 = visual anterior EXATO (fundo pelo caminho antigo,
+ *  elevacao 0, janela como na 1.89, sem parallax). */
+public final class Depth{
+ public static final String KEY="depth";
+ public static final int DEFAULT=55;
+ private Depth(){}
+ public static int clamp(int v){return Math.max(0,Math.min(100,v));}
+ public static int value(Store st){
+  return st==null?DEFAULT:clamp(st.i(KEY,DEFAULT));}
+ static float strength(int depth){return clamp(depth)/100f;}
+
+ // ---------- plano distante: fundo pre-calculado ----------
+ private static Bitmap cachedSrc,cachedOut;
+ private static String cachedKey="",wantedKey="";
+ private static WeakReference<ImageView> bgRef;
+ private static int parallaxDepth=DEFAULT;
+ static{ActionNet.registerCache("depth-bg",level->{
+  cachedOut=null;cachedKey="";});}
+
+ /** Nitidez efetiva do fundo: a profundidade desfoca leve
+  *  (teto 100-0.35*depth); foto propria ja mais desfocada
+  *  pela barra de nitidez continua como ele deixou. */
+ static int effectiveSharpness(Theme t,boolean identity){
+  int cap=Math.round(100-0.35f*clamp(t.depth));
+  return identity?cap:Math.min(t.bgSharpness,cap);}
+
+ /** Aplica o fundo no plano distante. depth=0 delega ao
+  *  caminho anterior sem tocar em nada (visual exato). */
+ public static void applyBackground(ImageView view,Bitmap src,
+   Theme t,boolean identity){
+  if(view==null)return;
+  bgRef=new WeakReference<>(view);
+  parallaxDepth=clamp(t.depth);
+  if(t.depth<=0){
+   wantedKey="";
+   view.setTranslationY(0f);
+   BackgroundBlur.apply(view,src,identity?100:t.bgSharpness);
+   return;}
+  view.setAlpha(1f);
+  if(src==null){view.setImageBitmap(null);
+   BackgroundBlur.clearEffect(view);return;}
+  int sharp=effectiveSharpness(t,identity);
+  int sharpBucket=Math.round(sharp/5f)*5;
+  int depthBucket=Math.round(t.depth/5f)*5;
+  String key=System.identityHashCode(src)+":"+sharpBucket
+   +":"+depthBucket+":"+(t.dark?"d":"l");
+  wantedKey=key;
+  float radius=BackgroundBlur.radius(sharp);
+  // Zoom: borda do blur fora da tela (como antes) + margem
+  // do parallax, p/ o fundo andar sem revelar vazio.
+  float zoom=(1f+Math.min(0.14f,radius/1100f))
+   *(1f+0.07f*strength(t.depth));
+  view.setScaleX(zoom);view.setScaleY(zoom);
+  BackgroundBlur.clearEffect(view); // pre-calculado, sem GPU/quadro
+  if(key.equals(cachedKey)&&cachedOut!=null&&!cachedOut.isRecycled()){
+   view.setImageBitmap(cachedOut);return;}
+  // Uma vez por troca, fora da UI; o fundo atual fica na tela
+  // ate o novo ficar pronto (sem piscar, sem travar a pagina).
+  final Bitmap fsrc=src;final boolean fdark=t.dark;
+  final int fsharp=sharpBucket,fdepth=depthBucket;
+  ActionNet.io("depth:bg:"+key,()->{
+   Bitmap out=render(fsrc,fsharp,fdepth,fdark);
+   if(out==null)return;
+   ActionNet.ui(null,()->{
+    if(!key.equals(wantedKey))return; // troca mais nova venceu
+    cachedSrc=fsrc;cachedOut=out;cachedKey=key;
+    ImageView v=bgRef==null?null:bgRef.get();
+    if(v!=null)v.setImageBitmap(out);});});
+ }
+ /** Bitmap do fundo distante: reduz + box blur deslizante
+  *  (formas suaves, sem detalhe) + vinheta radial nas bordas.
+  *  Tamanho pequeno de proposito: a vista amplia com filtro. */
+ static Bitmap render(Bitmap src,int sharp,int depth,boolean dark){
+  try{
+   float radius=BackgroundBlur.radius(sharp);
+   float scale=1f/(1f+radius/16f);
+   scale=Math.max(0.12f,Math.min(0.72f,scale));
+   int w=Math.max(48,Math.round(src.getWidth()*scale));
+   int h=Math.max(48,Math.round(src.getHeight()*scale));
+   Bitmap small=Bitmap.createScaledBitmap(src,w,h,true);
+   int r=Math.max(1,Math.min(18,Math.round(radius*scale/2.2f)));
+   Bitmap out=radius<1f
+    ?small.copy(Bitmap.Config.ARGB_8888,true)
+    :PopupBackdrop.boxBlur(small,r); // recicla "small"
+   if(out==null)return null;
+   // Vinheta suave: centro limpo, bordas escurecem (escuro)
+   // ou ganham violeta profundo (claro) sem lavar o texto —
+   // o conteudo nitido fica por cima, fora do bitmap.
+   float s=strength(depth);
+   int edgeAlpha=Math.round((dark?72:46)*s);
+   int edge=(edgeAlpha<<24)|(dark?0x000000:0x2A1450);
+   Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+   float cx=out.getWidth()/2f,cy=out.getHeight()/2f;
+   float rad=Math.max(out.getWidth(),out.getHeight())*0.72f;
+   p.setShader(new RadialGradient(cx,cy,rad,
+    new int[]{0x00000000,0x00000000,edge},
+    new float[]{0f,0.58f,1f},Shader.TileMode.CLAMP));
+   new Canvas(out).drawRect(0,0,out.getWidth(),out.getHeight(),p);
+   return out;
+  }catch(Throwable e){return null;}
+ }
+
+ // ---------- plano do meio: cards flutuando ----------
+ public static void card(View v,Theme t,float radiusPx){
+  card(v,t==null?DEFAULT:t.depth,t!=null&&t.dark,radiusPx,false);}
+ public static void card(View v,Theme t,float radiusPx,boolean oval){
+  card(v,t==null?DEFAULT:t.depth,t!=null&&t.dark,radiusPx,oval);}
+ /** Sombra macia de elevacao no card que ja existe (sem
+  *  tile/caixa nova). depth=0: elevacao 0, nada muda. O
+  *  outline segue o canto que o card ja tem (radiusPx/oval
+  *  declarados por quem chama, igual ao recorte dele). */
+ public static void card(View v,int depth,boolean dark,
+   final float radiusPx,final boolean oval){
+  if(v==null)return;
+  if(depth<=0){v.setElevation(0f);return;}
+  float dens=v.getResources().getDisplayMetrics().density;
+  float s=strength(depth);
+  v.setOutlineProvider(new ViewOutlineProvider(){
+   public void getOutline(View view,Outline o){
+    if(oval)o.setOval(0,0,view.getWidth(),view.getHeight());
+    else o.setRoundRect(0,0,view.getWidth(),view.getHeight(),
+     Math.max(0f,radiusPx));}});
+  v.setElevation(dens*(4f+14f*s)); // 55% ~11.7dp, 100% 18dp
+  if(Build.VERSION.SDK_INT>=28){
+   int alpha=Math.round(90+90*s);
+   int col=(alpha<<24)|(dark?0x000000:0x2A1450);
+   v.setOutlineAmbientShadowColor(col);
+   v.setOutlineSpotShadowColor(col);}
+  // Sombra precisa respirar p/ fora da celula: pai imediato
+  // nao recorta filhos (a grade virtual ja fazia isso).
+  v.post(()->{
+   ViewParent parent=v.getParent();
+   // Grade/lista reciclada e rolagem mantem o recorte proprio
+   // (celula saindo da janela nao desenha sobre o vizinho).
+   if(parent instanceof ViewGroup
+     &&!(parent instanceof AbsListView)
+     &&!(parent instanceof ScrollView)
+     &&!(parent instanceof HorizontalScrollView)){
+    ((ViewGroup)parent).setClipChildren(false);
+    ((ViewGroup)parent).setClipToPadding(false);}});
+ }
+
+ // ---------- primeiro plano: janela proxima ----------
+ /** Elevacao/sombra da janela conforme a profundidade.
+  *  depth=0 devolve exatamente os valores da 1.89. */
+ public static float windowElevationDp(int depth){
+  return 24f+20f*strength(depth);}
+ public static int windowShadowAlpha(int depth){
+  return GlassPopup.POPUP_SHADOW_ALPHA
+   +Math.round(0x40*strength(depth));}
+ /** Borda luminosa fina (alpha 0 em depth=0): luz na borda
+  *  do vidro, desenhada DENTRO do canto da janela. */
+ public static int windowEdgeColor(int depth,boolean dark){
+  float s=strength(depth);
+  int alpha=Math.round((dark?96:128)*s);
+  return (alpha<<24)|0xFFFFFF;}
+
+ // ---------- parallax leve ao rolar ----------
+ /** Liga o parallax num ScrollView de pagina (Ui.scroll).
+  *  Ouvinte de arvore, nao setOnScrollChangeListener: nao
+  *  rouba o ouvinte que a pagina ja tinha (Livros). */
+ public static void parallax(final ScrollView s){
+  if(s==null)return;
+  final ViewTreeObserver.OnScrollChangedListener cb=
+   ()->onScrollY(s.getScrollY());
+  s.addOnAttachStateChangeListener(
+   new View.OnAttachStateChangeListener(){
+    public void onViewAttachedToWindow(View v){
+     s.getViewTreeObserver().addOnScrollChangedListener(cb);}
+    public void onViewDetachedFromWindow(View v){
+     try{s.getViewTreeObserver()
+       .removeOnScrollChangedListener(cb);}catch(Exception ignored){}}});
+ }
+ /** Grade reciclada fora de ScrollView (seletor de imagens):
+  *  posicao aproximada pelo primeiro item visivel. */
+ public static void parallaxGrid(final GridView grid,
+   final int cols,final int cellH){
+  if(grid==null)return;
+  grid.setOnScrollListener(new AbsListView.OnScrollListener(){
+   public void onScrollStateChanged(AbsListView v,int state){}
+   public void onScroll(AbsListView v,int first,int visible,
+     int total){
+    int y=(first/Math.max(1,cols))*cellH;
+    View child=v.getChildAt(0);
+    if(child!=null)y-=child.getTop();
+    onScrollY(Math.max(0,y));}});
+ }
+ /** Fundo anda mais devagar que o conteudo, com teto na
+  *  margem do zoom (nunca revela vazio nem salta ao voltar:
+  *  rolagem 0 = fundo no lugar). */
+ public static void onScrollY(int scrollY){
+  ImageView bg=bgRef==null?null:bgRef.get();
+  if(bg==null)return;
+  if(parallaxDepth<=0){bg.setTranslationY(0f);return;}
+  float s=strength(parallaxDepth);
+  float margin=bg.getHeight()>0
+   ?bg.getHeight()*(bg.getScaleY()-1f)/2f*0.92f:0f;
+  float shift=Math.min(Math.max(0,scrollY)*0.045f*s,margin);
+  bg.setTranslationY(-shift);
+ }
+ /** Pagina nova/retida: fundo acompanha a rolagem dela (ou
+  *  volta ao lugar se a pagina nao rola). */
+ public static void syncTo(View page){
+  ScrollView s=findScroll(page);
+  if(s!=null)onScrollY(s.getScrollY());
+  else onScrollY(0);
+ }
+ static ScrollView findScroll(View v){
+  if(v instanceof ScrollView)return (ScrollView)v;
+  if(v instanceof ViewGroup){
+   ViewGroup g=(ViewGroup)v;
+   for(int i=0;i<g.getChildCount();i++){
+    ScrollView found=findScroll(g.getChildAt(i));
+    if(found!=null)return found;}}
+  return null;
+ }
+}

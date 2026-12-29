@@ -109,6 +109,9 @@ public class CoverMosaic{
    lp.leftMargin=x;lp.topMargin=y;
    box.addView(v,lp);
   }
+  // 1.90 plano do meio: capa flutua sobre o fundo distante
+  // (sombra de elevacao no canto do estilo; vazia nao eleva).
+  Depth.card(box,t,radius,round);
   return box;
  }
  /** "18 imagens · 11h" como no VICTOR CRIA: contagem + tempo da

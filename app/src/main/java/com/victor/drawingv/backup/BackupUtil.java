@@ -20,6 +20,7 @@ public class BackupUtil{
   root.put("accent",st.i("accent",0));root.put("accent2",st.i("accent2",0));
   root.put("bgsharp",st.i("bgsharp",st.i("bgop",55)));
   root.put("popupBlur",Theme.clampPopupBlur(st.i("popupBlur",70))); // 1.75
+  root.put(Depth.KEY,Depth.value(st)); // 1.90 profundidade
   root.put("menuStyle",st.s("menuStyle","pinterest"));root.put(ButtonColors.KEY,st.s(ButtonColors.KEY,ButtonColors.FUNDO));root.put("folderStyle",st.s("folderStyle","quadrada"));root.put("boardStyle",st.s("boardStyle","quadrada"));root.put("thumbLayout",st.s("thumbLayout","pinterest"));root.put("coverScale",st.i("coverScale",100));root.put("thumbScale",st.i("thumbScale",100));root.put("folderSort",st.s("folderSort",""));root.put("imgSort",st.s("imgSort",""));root.put("buttonScale",st.i("buttonScale",100));root.put("iconScale",st.i("iconScale",100));root.put("textScale",st.i("textScale",100));
   root.put("studying",new JSONArray(st.list("studying")));
   root.put("palette",new JSONArray(st.list("palette")));
@@ -328,6 +329,8 @@ public class BackupUtil{
   if(r.optInt("accent2",0)!=0)st.putI("accent2",r.optInt("accent2"));
   if(r.has("bgsharp")){st.putI("bgsharp",r.optInt("bgsharp",55));st.putI("bgop",r.optInt("bgsharp",55));}
   if(r.has("popupBlur"))st.putI("popupBlur",Theme.clampPopupBlur(r.optInt("popupBlur",70)));
+  // 1.90: backup antigo sem a chave mantem a profundidade atual.
+  if(r.has(Depth.KEY))st.putI(Depth.KEY,Depth.clamp(r.optInt(Depth.KEY,Depth.DEFAULT)));
   // 1.76 app das aulas: so entra pacote valido; backup antigo ou
   // vazio mantem a escolha atual (mescla, nao apaga).
   if(com.victor.drawingv.extras.LessonLauncher.validPkg(r.optString("lessonsAppPkg"))){

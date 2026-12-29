@@ -57,14 +57,15 @@ final class PopupBackdrop{
  /** Veu leve arredondado: fundo da janela sobre o blur real. */
  static Drawable veil(Theme t,float radiusPx){
   return new VeilDrawable(t.dark?BACKDROP_TINT_DARK:BACKDROP_TINT_LIGHT,
-   t.dark,radiusPx);
+   t.dark,radiusPx,Depth.windowEdgeColor(t.depth,t.dark));
  }
  /** Veu + brilho fosco dissolvendo do topo, cantos da janela. */
  static final class VeilDrawable extends Drawable{
   private final int tint;private final boolean dark;
-  private final float radius;private final Paint paint=new Paint();
-  VeilDrawable(int tint,boolean dark,float radius){
-   this.tint=tint;this.dark=dark;this.radius=radius;}
+  private final float radius;private final int edge;
+  private final Paint paint=new Paint();
+  VeilDrawable(int tint,boolean dark,float radius,int edge){
+   this.tint=tint;this.dark=dark;this.radius=radius;this.edge=edge;}
   // 1.86: outline arredondado = regiao do blur do sistema e
   // da sombra; sem ele o padrao e quadrado (esporas nos cantos).
   public void getOutline(Outline outline){
@@ -87,6 +88,17 @@ final class PopupBackdrop{
     dark?0x2EFFFFFF:0x40FFFFFF,0x00FFFFFF,Shader.TileMode.CLAMP));
    canvas.drawRoundRect(rf,radius,radius,paint);
    paint.setShader(null);
+   // 1.90: borda luminosa fina de proximidade, recortada pelo
+   // mesmo canto (dentro do clip acima, sem espora); alpha 0
+   // em depth=0 mantem o veu exato da 1.89.
+   if(Color.alpha(edge)>0){
+    float lw=Math.max(1f,radius/36f);
+    paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(lw);
+    paint.setColor(edge);
+    RectF inner=new RectF(rf);inner.inset(lw/2f,lw/2f);
+    canvas.drawRoundRect(inner,Math.max(0f,radius-lw/2f),
+     Math.max(0f,radius-lw/2f),paint);
+    paint.setStyle(Paint.Style.FILL);}
    canvas.restoreToCount(save);
   }
   public void setAlpha(int a){paint.setAlpha(a);}
@@ -117,7 +129,7 @@ final class PopupBackdrop{
    decor.getLocationOnScreen(dl);behind.getLocationOnScreen(bl);
    int left=dl[0]-bl[0],top=dl[1]-bl[1];
    String key="fb"+left+","+top+" "+width+"x"+height
-    +(t.dark?"d":"l")+"b"+blur;
+    +(t.dark?"d":"l")+"b"+blur+"p"+Depth.clamp(t.depth);
    if(key.equals(decor.getTag(0x64767732))){
     // Ja capturado: repinta o mesmo fundo (um apply() posterior
     // pode ter posto o veu por cima no caminho).
@@ -174,7 +186,8 @@ final class PopupBackdrop{
    oc.drawRect(0,0,cw,ch,sheen);
    StretchDrawable bg=new StretchDrawable(out,
     GlassPopup.POPUP_RADIUS_DP
-     *decor.getResources().getDisplayMetrics().density);
+     *decor.getResources().getDisplayMetrics().density,
+    Depth.windowEdgeColor(t.depth,t.dark));
    d.getWindow().setBackgroundDrawable(bg);
    decor.setTag(0x64767736,bg);
    decor.setTag(0x64767732,key);
@@ -187,8 +200,10 @@ final class PopupBackdrop{
   *  embaixo (print do "Ex.: maos — alta"). Blur esticado nao marca. */
  static final class StretchDrawable extends Drawable{
   private final Bitmap bmp;private final float radius;
+  private final int edge;
   private final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG);
-  StretchDrawable(Bitmap b,float radiusPx){bmp=b;radius=radiusPx;}
+  StretchDrawable(Bitmap b,float radiusPx,int edge){
+   bmp=b;radius=radiusPx;this.edge=edge;}
   // 1.86: mesmo outline arredondado do veu (sombra/blur nao
   // podem nascer do retangulo quadrado padrao).
   public void getOutline(Outline outline){
@@ -204,6 +219,15 @@ final class PopupBackdrop{
    clip.addRoundRect(new RectF(b),radius,radius,Path.Direction.CW);
    canvas.clipPath(clip);
    canvas.drawBitmap(bmp,null,b,paint);
+   // 1.90: mesma borda luminosa da reserva, dentro do canto.
+   if(Color.alpha(edge)>0){
+    float lw=Math.max(1f,radius/36f);
+    Paint ep=new Paint(Paint.ANTI_ALIAS_FLAG);
+    ep.setStyle(Paint.Style.STROKE);ep.setStrokeWidth(lw);
+    ep.setColor(edge);
+    RectF inner=new RectF(b);inner.inset(lw/2f,lw/2f);
+    canvas.drawRoundRect(inner,Math.max(0f,radius-lw/2f),
+     Math.max(0f,radius-lw/2f),ep);}
    canvas.restoreToCount(save);}
   public void setAlpha(int a){paint.setAlpha(a);}
   public void setColorFilter(ColorFilter f){paint.setColorFilter(f);}
