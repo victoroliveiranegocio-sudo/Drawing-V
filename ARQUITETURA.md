@@ -23,7 +23,7 @@ precisam bater com ela (a trava confere).
 |---|---|
 | (raiz) `MainActivity` | Hospeda navegação/chrome, seletores de arquivo/imagem, intents e o botão +. Não contém tela. |
 | `core/` | Infraestrutura comum: `ActionNet` (eventos + lanes de trabalho + governador), `Store` (dados), `Nav`/`Host` (pilha de telas e contrato com as telas), `Motion` (relógio único de animação e janelas), `Theme`/`ThemeModes`/`ThemeIdentity`/`Ui`/`Icons`/`ButtonColors` (visual: quatro temas exclusivos 1.93 — claro pastel, escuro roxo, Renascimento, usuário — um caminho só de fundo/grading), `ImageLoader` (carregador único, incl. hi-res da prancheta), `GlassPopup`/`PopupBackdrop` (janelas flutuantes e blur), `Renaissance` (tema Renascimento 1.92: obra por página, grading da obra, cache de fundos), `ThemeModes` (1.93: fonte única do tema ativo, migração e ajustes guardados do usuário), `Depth` (profundidade de campo 1.90: fundo distante pré-calculado+vinheta, sombra de elevação dos cards, borda luminosa da janela, parallax), `DeviceProfile` (POCO), `PhantomItems`, `VirtualGrid`, `CrashReport`, `Fullscreen`, arquivos/pastas do aparelho. |
-| `home/` | Tela inicial limpa: **composta única** pré-montada (`HomeComposite`, 1.95: fundo do tema ativo + capa dissolvendo + inferior fundidos num bitmap dimensionado à tela, cache persistente sem perda, remontagem invisível), ondas, foto de perfil, gradiente regulável. A capa do Perfil reusa `CoverFadeView`. |
+| `home/` | Tela inicial limpa: **composta única** pré-montada (`HomeComposite`, 1.95/1.96: fundo do tema ativo + capa dissolvendo + inferior fundidos num bitmap dimensionado à janela real, recorte exato por camada sem vazamento, cache persistente sem perda, nascimento pronto segurando o primeiro quadro sem cache, remontagem invisível; segurar capa/inferior não abre menu de arquivo — configuração em Temas > Início, incl. `themes/HomeCoverSettings`), ondas, foto de perfil, gradiente regulável. A capa do Perfil reusa `CoverFadeView`. |
 | `folders/` | Pastas, pasta aberta, visualizador, mosaicos de capa e conexões. 1.89: proporções Pinterest em cache persistido com pré-aquecimento fora da UI e miniatura dimensionada à célula (pasta de 1000 medida). |
 | `board/` | Pranchetas: Estudando agora acima das miniaturas (`StudyingNow`, até 6, cor da prioridade, setas; saiu do Perfil na 1.84), canvas (`BoardView`, gestos e hi-res), tela e importação. |
 | `sites/` | Navegador interno (`SitesScreen`), coletor de imagens, seletor de imagens e adblock por site. |
@@ -102,7 +102,7 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
    usuário ativo idêntico, sem foto → tema atual; backup novo
    guarda tema+ajustes, antigo com foto = usuário. Cor/fundo
    fora do tema ativo reprova na trava.
-7. **Composta única e ordem de surgimento (1.95)**: a cena
+7. **Composta única e ordem de surgimento (1.95/1.96)**: a cena
    da inicial (fundo do tema ativo + capa + inferior) é
    pré-montada em `home/HomeComposite` num bitmap único
    dimensionado à tela, cache persistente sem perda
@@ -111,8 +111,16 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
    (`HomeScreen.preload` síncrono no onCreate, janela no
    neutro do tema ativo, sem crossfade frio) + perfil pronto
    do cache — nunca fundo de tema não ativo nem camada
-   intermediária; sem cache, segura no neutro do tema ativo
-   e a cena entra inteira. Troca que afeta a cena remonta
+   intermediária; sem cache, `ensureSync` segura o primeiro
+   quadro e monta a cena antes de apresentar (1.96: nada
+   entra depois). Geometria exata da cena aprovada: cada
+   camada recortada (`clipRect`) no retângulo dela —
+   dissolução real só na faixa de transição, sem vazar por
+   baixo nem por cima — e `totalH` da janela real (bounds +
+   layout medido), inferior até a base real. Segurar/tocar
+   na capa/inferior da inicial não abre nada; configuração
+   completa em Temas > Início (capa/inferior/gradiente;
+   nitidez no Tema do usuário). Troca que afeta a cena remonta
    fora da UI (último vence), antiga fica até a nova pronta,
    troca atômica. Imagem grande de exibição fora da inicial
    (Perfil, prévias) segue `ImageLoader.loadDisplayFor` com

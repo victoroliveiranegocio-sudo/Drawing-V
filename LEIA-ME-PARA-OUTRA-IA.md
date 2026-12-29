@@ -1,12 +1,34 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **1.95 / versionCode 96** (28/12/2026).
+Snapshot completo do app em **1.96 / versionCode 97** (28/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 1.94:
+Mudanças desde o snapshot 1.95:
+- **1.96**: **correção completa da composta** (vídeo dele na
+  1.95: inferior deslocada/vazando por cima da capa, outra
+  imagem embaixo, inferior atrasada, segurar abrindo menu
+  de arquivo). Causas: capa/inferior desenhadas **sem
+  recorte** (excesso do encaixe vazava opaco fora do
+  retângulo — máscara DST_IN só apaga dentro dele; a vista
+  antiga era recortada pelo tamanho), geometria só pelo
+  displayMetrics (perdeu o crescer-até-a-base-real do
+  layout, 1.55) e sem cache a cena entrava depois sobre o
+  neutro. Agora: `clipRect` exato por camada (dissolução
+  real só na faixa de transição), `totalH` da janela real
+  (bounds + layout medido `viewportChanged`), `ensureSync`
+  **segura o primeiro quadro** e monta antes de apresentar
+  sem cache (cache vazado invalidado, `RENDERER_V=2`).
+  Segurar/tocar na capa/inferior da inicial **não abre
+  nada**: configuração completa em Temas > Início (nova
+  `themes/HomeCoverSettings`: prévia/trocar/remover capa;
+  inferior trocar/remover/gradiente; nitidez no Tema do
+  usuário). **Não volte** camada da composta sem recorte,
+  geometria sem a janela real, cena entrando depois nem
+  menu de arquivo no segurar da inicial.
+Mudanças 1.95:
 - **1.95**: **composta única da inicial** (ideia dele: capa e
   inferior são a mesma cena partida em dois + ordem de
   surgimento). `home/HomeComposite` pré-monta fundo do tema
@@ -361,7 +383,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 1.95, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 1.96, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -453,8 +475,10 @@ app/src/main/java/com/victor/drawingv/
              PhantomItems (limpeza de itens invisíveis), VirtualGrid,
              CrashReport, InternalFiles, DeviceFolders, Fullscreen…
   home/      inicial limpa: composta única pré-montada (HomeComposite:
-             fundo do tema ativo + capa + inferior fundidos, cache
-             sem perda), ondas, foto de perfil, gradiente regulável
+             fundo do tema ativo + capa + inferior fundidos com
+             recorte exato por camada, geometria da janela real,
+             cache sem perda; segurar capa/inferior não abre nada —
+             configuração em Temas), ondas, foto de perfil
   folders/   Pastas, pasta aberta, visualizador, mosaicos/conexões
   board/     Pranchetas (Estudando agora acima das miniaturas; canvas até 800 imagens, gestos 1/2 dedos, pinça)
   sites/     navegador interno, coletor de imagens, download em lote,
@@ -471,7 +495,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→1.95 (causas e correções)
+README.md                  histórico completo 1.0→1.96 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```

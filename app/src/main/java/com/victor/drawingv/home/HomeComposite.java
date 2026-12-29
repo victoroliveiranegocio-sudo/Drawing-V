@@ -42,30 +42,51 @@ import java.security.MessageDigest;import java.util.*;
  *  nome, foco, data, objetivo, ondas e controles continuam
  *  por cima, interativos e nitidos (nao fazem parte do
  *  bitmap). A composta nao entra no backup (e derivado):
- *  restaurar remonta a partir das imagens/ajustes voltados. */
+ *  restaurar remonta a partir das imagens/ajustes voltados.
+ *
+ *  1.96 (video dele na 1.95: inferior deslocada vazando por
+ *  cima da capa e outra imagem aparecendo embaixo; inferior
+ *  ainda surgindo atrasada): causas provadas no codigo —
+ *  (a) capa/inferior desenhadas SEM recorte: a foto que
+ *  sobrava do encaixe (CENTER_CROP/base) passava do
+ *  retangulo dela e a mascara DST_IN so apaga DENTRO do
+ *  retangulo, entao o excesso vazava opaco p/ fora (a vista
+ *  antiga era recortada pelo proprio tamanho); agora cada
+ *  camada e recortada (clipRect) no retangulo exato dela,
+ *  dissolucao real so na faixa de transicao, nada por baixo
+ *  nem por cima; (b) geometria so pelo displayMetrics: a
+ *  vista antiga crescia no layout ate a base coincidir com
+ *  a base real da janela (1.55) e a composta perdeu isso —
+ *  agora totalH nasce da janela real (bounds/override do
+ *  layout medido) e a inferior desce ate a base dela;
+ *  (c) sem cache a cena entrava depois sobre o neutro
+ *  (inferior atrasada): agora ensureSync SEGURA o primeiro
+ *  quadro e monta a cena antes de apresentar; cache antigo
+ *  vazado invalidado (RENDERER_V=2). */
 public final class HomeComposite{
  private HomeComposite(){}
- static final int RENDERER_V=1;
+ static final int RENDERER_V=2; // 1.96: invalida cache vazado da 1.95
  private static final long DISK_CAP=32L*1024*1024;
  private static final int DISK_FILES=4;
 
  /** Geometria + entradas da cena. Tudo que muda o desenho
   *  entra na chave; nada fora daqui decide a composta. */
  public static final class Spec{
-  public final int width,screenH,heroH,wavesH,infoH;
+  public final int width,screenH,viewportH,heroH,wavesH,infoH;
   public final int lowerTop,lowerH,totalH;
   public final boolean hasLower,userPhoto,identity,dark;
   public final int depth,sharp,bgColor,accent,accent2;
   public final String mode,coverPath,lowerPath,bgPath;
   public final LowerGradientConfig gradient;
   public final String key;
-  Spec(int width,int screenH,int heroH,int wavesH,int infoH,
+  Spec(int width,int screenH,int viewportH,int heroH,int wavesH,int infoH,
     int lowerTop,int lowerH,int totalH,boolean hasLower,
     boolean userPhoto,boolean dark,int depth,int sharp,
     int bgColor,int accent,int accent2,String mode,
     String coverPath,String lowerPath,String bgPath,
     LowerGradientConfig gradient,String key){
-   this.width=width;this.screenH=screenH;this.heroH=heroH;
+   this.width=width;this.screenH=screenH;this.viewportH=viewportH;
+   this.heroH=heroH;
    this.wavesH=wavesH;this.infoH=infoH;this.lowerTop=lowerTop;
    this.lowerH=lowerH;this.totalH=totalH;this.hasLower=hasLower;
    this.userPhoto=userPhoto;this.identity=!userPhoto;
@@ -78,12 +99,15 @@ public final class HomeComposite{
  public static final class Result{
   public final String key;public final Bitmap bitmap;
   public final int[] waveColors;public final boolean persisted;
-  Result(String k,Bitmap b,int[] w,boolean p){
-   key=k;bitmap=b;waveColors=w;persisted=p;}
+  public final int width,totalH;
+  Result(String k,Bitmap b,int[] w,boolean p,int width,int totalH){
+   key=k;bitmap=b;waveColors=w;persisted=p;
+   this.width=width;this.totalH=totalH;}
  }
  public interface Listener{void onReady(Result r);}
 
  private static Context appCtx;
+ private static int viewportOverrideW=0,viewportOverrideH=0;
  private static Result ready;          // composta na tela
  private static Spec pending;          // remontagem pedida
  private static String wantedKey="";   // ultima chave pedida
@@ -124,6 +148,19 @@ public final class HomeComposite{
   android.util.DisplayMetrics dm=
    c.getResources().getDisplayMetrics();
   int width=dm.widthPixels,screenH=dm.heightPixels;
+  // 1.96: janela REAL (a vista antiga crescia no layout ate
+  // a base dela, 1.55): bounds da janela; o layout medido da
+  // inicial (viewportChanged) manda quando ja conhecido.
+  int viewportH=screenH;
+  if(viewportOverrideW>0&&viewportOverrideH>0){
+   width=viewportOverrideW;viewportH=viewportOverrideH;
+  }else if(Build.VERSION.SDK_INT>=30
+      &&c instanceof android.app.Activity){
+   try{Rect bounds=((android.app.Activity)c)
+     .getWindowManager().getCurrentWindowMetrics().getBounds();
+    if(bounds.width()>0&&bounds.height()>0){
+     width=bounds.width();viewportH=bounds.height();}}
+   catch(Throwable ignored){}}
   int heroH=Math.max(920,Math.min(1440,
    Math.round(screenH*HomeScreen.COVER_SCREEN_FRACTION)));
   int wavesH=Math.round(heroH*0.36f);
@@ -139,11 +176,11 @@ public final class HomeComposite{
    lowerTop=heroH+infoH-220;
    int baseH=Math.max(860,Math.min(1320,
     Math.round(screenH*0.50f)));
-   totalH=Math.max(screenH,lowerTop+baseH);
+   totalH=Math.max(viewportH,lowerTop+baseH);
    lowerH=totalH-lowerTop;
   }else{
    lowerTop=heroH+infoH;lowerH=0;
-   totalH=Math.max(screenH,heroH+infoH+160);}
+   totalH=Math.max(viewportH,heroH+infoH+160);}
   String coverPath=st.s("cover","");
   String bgPath=st.s("bgphoto","");
   boolean userPhoto=t.userTheme&&!bgPath.isEmpty()
@@ -154,6 +191,7 @@ public final class HomeComposite{
    :(!userPhoto?100:t.bgSharpness);
   LowerGradientConfig grad=LowerGradientConfig.fromStore(st);
   String key="v"+RENDERER_V+"|"+width+"x"+totalH
+   +"|vp"+viewportH
    +"|hero"+heroH+"|info"+infoH+"|lower"+lowerTop+":"+lowerH
    +"|mode="+t.mode+"|dark="+(t.dark?1:0)
    +"|depth="+depth+"|sharp="+sharp
@@ -165,7 +203,7 @@ public final class HomeComposite{
    +"|foto="+(userPhoto?stamp(bgPath):"-")
    +"|grad="+grad.format+","+grad.intensity+","+grad.top
    +","+grad.bottom+","+grad.left+","+grad.right;
-  return new Spec(width,screenH,heroH,wavesH,infoH,lowerTop,
+  return new Spec(width,screenH,viewportH,heroH,wavesH,infoH,lowerTop,
    lowerH,totalH,hasLower,userPhoto,t.dark,depth,sharp,
    t.bg(),t.accent,t.accent2,t.mode,coverPath,lowerPath,
    bgPath,grad,key);}
@@ -208,8 +246,33 @@ public final class HomeComposite{
    synchronized(HomeComposite.class){
     if(s.key.equals(wantedKey))ready=disk;}
    return disk;}
+  // 1.96: sem cache, SEGURA o primeiro quadro e monta a
+  // cena agora, antes de apresentar — nunca neutro com a
+  // inferior chegando depois (video da 1.95). So a primeira
+  // vez apos trocar algo paga a montagem; depois e um
+  // decode do cache sem perda. Falhando, reserva antiga.
+  Result built=null;
+  try{built=build(s);}catch(Throwable ignored){}
+  if(built!=null){
+   synchronized(HomeComposite.class){
+    if(s.key.equals(wantedKey))ready=built;}
+   if(!built.persisted){
+    final Result out=built;
+    ActionNet.heavy(null,()->writePersistent(s,out));}
+   return built;}
   requestAsync(s);
   synchronized(HomeComposite.class){return ready;}}
+ /** 1.96: tamanho real medido da janela da inicial (layout).
+  *  Se difere do usado na geometria, remonta fora da UI e a
+  *  inicial troca a cena inteira (antiga fica ate a nova). */
+ public static void viewportChanged(Context c,Store st,Theme t,
+   int w,int h){
+  if(c==null||st==null||t==null||w<=0||h<=0)return;
+  if(w==viewportOverrideW&&h==viewportOverrideH)return;
+  Spec before=spec(c,st,t);
+  viewportOverrideW=w;viewportOverrideH=h;
+  Spec after=spec(c,st,t);
+  if(!before.key.equals(after.key))refreshAsync(c,st,t);}
  /** Troca que afeta a cena (tema/capa/inferior/gradiente/
   *  nitidez/profundidade/backup): remonta fora da UI, ultimo
   *  valor vence, antiga fica ate a nova pronta. Chamar na UI. */
@@ -246,7 +309,8 @@ public final class HomeComposite{
    if(r!=null){
     boolean publish;
     synchronized(HomeComposite.class){
-     publish=s.key.equals(wantedKey);
+     publish=s.key.equals(wantedKey)
+      &&(ready==null||!ready.key.equals(s.key));
      if(publish)ready=r;}
     if(publish){
      final Result out=r;
@@ -295,7 +359,7 @@ public final class HomeComposite{
    if(out==null)return null;
    return new Result(s.key,out,waveColors,
     out.getWidth()==s.width&&out.getHeight()==s.totalH
-     &&persistentExists(s));
+     &&persistentExists(s),s.width,s.totalH);
   }finally{
    if(bgOwned&&bgSrc!=null)bgSrc.recycle();
    if(coverSrc!=null)coverSrc.recycle();
@@ -345,6 +409,11 @@ public final class HomeComposite{
   if(owned&&bmp!=bgSrc)bmp.recycle();}
  private static void drawCover(Canvas cv,Spec s,
    Bitmap coverSrc,Paint paint){
+  // 1.96: recorte exato no retangulo da capa (a vista antiga
+  // era recortada pelo tamanho dela): o excesso do encaixe
+  // nao vaza por baixo sobre fundo/inferior.
+  int save=cv.save();
+  cv.clipRect(0,0,s.width,s.heroH);
   int layer=cv.saveLayer(0,0,s.width,s.heroH,null);
   if(coverSrc!=null)
    drawCrop(cv,coverSrc,0,0,s.width,s.heroH,1f,paint);
@@ -363,7 +432,7 @@ public final class HomeComposite{
   mask.setXfermode(new PorterDuffXfermode(
    PorterDuff.Mode.DST_IN));
   cv.drawRect(0,0,s.width,s.heroH,mask);
-  cv.restoreToCount(layer);}
+  cv.restoreToCount(save);}
  private static void drawLower(Canvas cv,Spec s,
    Bitmap lowerSrc,Paint paint){
   // Ambiente/blur/nitida assados juntos (1.45-1.53): soft de
@@ -394,6 +463,11 @@ public final class HomeComposite{
  private static void drawLowerLayer(Canvas cv,Spec s,
    Bitmap bmp,int layerKind,Paint paint){
   int top=s.lowerTop,h=s.lowerH;
+  // 1.96: recorte exato no retangulo da inferior: foto/
+  // ambiente que sobram do encaixe ancorado na base nao
+  // vazam por cima da capa nem pelas bordas (video 1.95).
+  int save=cv.save();
+  cv.clipRect(0,top,s.width,top+h);
   int layer=cv.saveLayer(0,top,s.width,top+h,null);
   // Encaixe 1.53: preenche largura/altura ancorada na base —
   // base e laterais coincidem com as bordas, so o topo (e o
@@ -422,7 +496,7 @@ public final class HomeComposite{
   cv.drawBitmap(maskBmp,null,
    new RectF(0,top,s.width,top+h),mask);
   maskBmp.recycle();
-  cv.restoreToCount(layer);}
+  cv.restoreToCount(save);}
  /** CENTER_CROP com zoom, como as vistas antigas desenhavam. */
  private static void drawCrop(Canvas cv,Bitmap bmp,
    float left,float top,float w,float h,float zoom,
@@ -498,7 +572,8 @@ public final class HomeComposite{
      &&b.getHeight()==s.totalH){
     if(System.currentTimeMillis()-f.lastModified()>86400000L)
      f.setLastModified(System.currentTimeMillis());
-    return new Result(s.key,b,readMeta(d,name),true);}
+    return new Result(s.key,b,readMeta(d,name),true,
+     s.width,s.totalH);}
    if(b!=null)b.recycle();
    f.delete(); // corrompida/dimensao errada: remonta
    new File(d,name+".meta").delete();}

@@ -57,23 +57,13 @@ public class HomeScreen{
   if(scene!=null)composite.setImageBitmap(scene.bitmap);
   stage.addView(composite,
    new FrameLayout.LayoutParams(-1,spec.totalH));
-  // Zonas de segurar: capa e inferior continuam com o menu
-  // geral da imagem (1.88), sobre a composta e sob os textos/
-  // perfil. Tocar na inferior nao abre nada (1.59).
-  View coverZone=new View(c);
-  stage.addView(coverZone,
-   new FrameLayout.LayoutParams(-1,heroH,Gravity.TOP));
-  ImageActions.attach(h,coverZone,st.s("cover",""),"cover");
-  if(spec.hasLower){
-   View lowerZone=new View(c);
-   FrameLayout.LayoutParams lz=new FrameLayout.LayoutParams(
-    -1,spec.lowerH,Gravity.TOP);
-   lz.topMargin=spec.lowerTop;
-   stage.addView(lowerZone,lz);
-   ImageActions.attach(h,lowerZone,spec.lowerPath,
-    "homeLower");
-   lowerZone.setClickable(false);
-  }
+  // 1.96 (pedido dele, repetido): segurar na capa/inferior
+  // da inicial NAO abre menu de arquivo (homelower...,
+  // girar/deletar/compartilhar). A configuracao de capa,
+  // inferior e gradiente mora em Temas > Inicio (capa:
+  // trocar/remover; inferior: trocar/remover/gradiente;
+  // nitidez no Tema do usuario). Tocar tambem nao abre nada:
+  // a cena e so ambientacao, sem zona de toque propria.
   // Nome do app no canto superior esquerdo, sobre a capa, com
   // veu em gradiente transparente no topo p/ ler na foto.
   View topScrim=new View(c);
@@ -182,9 +172,19 @@ public class HomeScreen{
   // Remontagem pronta: troca atomica da cena inteira (e das
   // cores das ondas), sem salto. Listener preso a vista pela
   // tag p/ viver enquanto a inicial retida viver.
+  String[] curKey={spec.key};
   HomeComposite.Listener listener=r->{
-   if(!spec.key.equals(r.key))return;
+   if(!curKey[0].equals(r.key))return;
    composite.setImageBitmap(r.bitmap);
+   // 1.96: cena remontada p/ a janela real medida: palco e
+   // imagem acompanham a altura exata dela (base na base).
+   if(r.totalH>0&&composite.getLayoutParams()!=null
+       &&composite.getLayoutParams().height!=r.totalH){
+    composite.getLayoutParams().height=r.totalH;
+    composite.requestLayout();
+    if(stage.getLayoutParams()!=null){
+     stage.getLayoutParams().height=r.totalH;
+     stage.requestLayout();}}
    if(r.waveColors!=null)waves.setWaveColors(r.waveColors);
    waves.setVisibility(View.VISIBLE);};
   stage.setTag(listener);
@@ -193,7 +193,17 @@ public class HomeScreen{
   if(done!=null)listener.onReady(done);
   col.addView(stage,new LinearLayout.LayoutParams(
    -1,spec.totalH));
-  return Ui.scroll(c,col);
+  View scroll=Ui.scroll(c,col);
+  // 1.96: janela real medida no layout manda na geometria
+  // (a vista antiga crescia ate a base dela, 1.55); se o
+  // bounds pre-layout divergir, remonta e troca inteira.
+  scroll.addOnLayoutChangeListener(
+   (v,l,top,r,b,ol,ot,or,ob)->{
+    int w=r-l,hh=b-top;
+    if(w<=0||hh<=0)return;
+    HomeComposite.viewportChanged(c,st,t,w,hh);
+    curKey[0]=HomeComposite.spec(c,st,t).key;});
+  return scroll;
  }
  static String dateText(){
   return new SimpleDateFormat("EEEE, d 'de' MMMM • HH:mm",

@@ -63,6 +63,11 @@ public class ThemeSections{
       ()->DepthSettings.build(h))));
     break;
    case "inicio":
+    // 1.96: configuracao da capa em Temas (trocar/remover),
+    // nao no segurar da inicial (pedido dele).
+    items.add(tile(h,"▣","Capa da inicial",3,
+     ()->h.show(HomeCoverSettings.build(h),"Capa da inicial",
+      ()->HomeCoverSettings.build(h))));
     items.add(tile(h,"▭","Imagem inferior de início",0,
      ()->h.show(HomeLowerImage.build(h),"Imagem inferior de início",
       ()->HomeLowerImage.build(h))));

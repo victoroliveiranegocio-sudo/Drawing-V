@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-28, base 1.95/96.
+Ultima sincronizacao: 2026-12-28, base 1.96/97.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -42,7 +42,7 @@ Ultima sincronizacao: 2026-12-28, base 1.95/96.
 
 ## Paginas
 
-### App inteiro — feito (1.95)
+### App inteiro — feito (1.96)
 Vale para todas as paginas: navegacao e retorno, botao + flutuante,
 fade entre telas, tela toda no POCO M6 Pro, segurar imagem abre opcoes.
 Pedido executado na 1.70: animacoes sincronizadas sem atrasos/falhas,
@@ -138,7 +138,7 @@ rolagem, sem salto; total nos reguladores irmaos
 (profundidade, desfoque das janelas, tamanhos, foto de
 perfil, gradiente da inferior).
 
-### Inicio — feito (1.95)
+### Inicio — feito (1.96)
 Tela inicial: capa, foto de perfil, nome e foco, atalhos para as paginas.
 Correcao aplicada na 1.82 (atualizacao TOTAL do pedido do
 Perfil): capa, imagem inferior e foto de perfil em alta
@@ -182,6 +182,32 @@ tema ativo e a cena entra inteira. Trocar capa/inferior/
 gradiente/tema/foto/nitidez/profundidade remonta fora da
 tela, antiga fica ate a nova pronta, troca de uma vez.
 Perfil/nome/data/objetivo/ondas por cima nitidos. So o POCO
+confirma.
+Correcao completa da composta executada na 1.96 (video
+dele na 1.95 + "Pode fazer" 2026-12-28 23:41: inferior
+fora do lugar deslocada mostrando outra imagem por baixo
+nas bordas, vazando por cima da capa, dissolucao/geometria
+erradas nos dois sentidos, inferior ainda surgindo
+atrasada, segurar na inferior abrindo menu de arquivo
+homelower/girar/deletar/compartilhar): causas — capa/
+inferior desenhadas sem recorte (excesso do encaixe vazava
+opaco fora do retangulo; mascara so apaga dentro dele),
+geometria so pelo displayMetrics sem o crescer-ate-a-base
+real do layout (1.55), e sem cache a cena entrava depois
+sobre o neutro. Agora recorte exato por camada (geometria
+da cena aprovada ate a 1.94, dissolucao real so na faixa
+de transicao, nada por baixo nem por cima, quatro temas/
+rolagem), totalH da janela real (bounds + layout medido)
+com a inferior ate a base real, nascimento pronto
+segurando o primeiro quadro sem cache (abertura fria
+repetida = um decode do cache sem perda; cache vazado da
+1.95 invalidado), troca de capa/inferior/gradiente/tema
+remontando e trocando inteira ja pronta. Segurar/tocar na
+capa/inferior da inicial nao abre nada: configuracao
+completa em Temas > Inicio (nova pagina Capa da inicial
+trocar/remover/previa; inferior trocar/remover/gradiente;
+nitidez no Tema do usuario). Fluidez/janelas blur real/
+Museu/backup/temas/profundidade intactos. So o POCO
 confirma.
 
 ### Pastas — feito (1.91)
@@ -294,7 +320,7 @@ Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
 lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
-### Temas — feito (1.93)
+### Temas — feito (1.96)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
 configuracoes dedicadas a cada pagina.

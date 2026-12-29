@@ -46,7 +46,7 @@ public class HomeLowerImage{
      if(!cached)Motion.fadeIn(preview);}));
    String src=st.s(SOURCE_KEY,"");
    col.addView(Ui.sub(c,t,"Atual"+(src.isEmpty()?"":" · "+src)
-    +" — segure na imagem da inicial para notas, girar, lixeira e demais opções."));
+    +" — trocar, remover e o gradiente ficam aqui em Temas; na inicial ela é só ambientação."));
   }else col.addView(Ui.sub(c,t,"Nenhuma imagem inferior ainda — a inicial fica como está até você escolher uma."));
   List<View> choose=new ArrayList<>();
   choose.add(Icons.menuTile(c,t,"▣","Galeria do aparelho",0,v->h.pickImage(37)));
