@@ -27,16 +27,31 @@ import java.io.*;import java.util.*;
  *  odeia bordas em qualquer coisa) como terceiro pacote
  *  A MAIS, nao atrelado ao tema Renascimento, mesma
  *  folha/mapa/tamanho; nenhum contorno/moldura e
- *  desenhado em volta do icone no app. */
+ *  desenhado em volta do icone no app. 2.00: AMOLED NEON
+ *  TRANSLUCIDO (aprovado 2026-12-30 "Aprovado translucido,
+ *  pode colocar no app") como quarto pacote A MAIS, nao
+ *  atrelado a tema: squircle preto fosco de vidro com alfa
+ *  parcial (~52% na placa), glifo em relevo, neon vazando
+ *  de um canto, SEM borda alguma. Atras da placa vai o
+ *  fundo real da pagina desfocado em gaussiano de 55%
+ *  fixo (core/IconBackdrop, recorte alinhado em cache —
+ *  nunca PNG fingido). Padrao, Vidro Pastel e Renascimento
+ *  preservados exatamente. */
 public final class IconPack{
  private IconPack(){}
  public static final String KEY="iconPack";
  public static final String PADRAO="padrao";
  public static final String VIDRO_PASTEL="vidro-pastel";
  public static final String RENASCIMENTO="renascimento";
+ public static final String AMOLED_NEON="amoled-neon"; // 2.00
  public static String valid(String v){
   return VIDRO_PASTEL.equals(v)?VIDRO_PASTEL
-   :RENASCIMENTO.equals(v)?RENASCIMENTO:PADRAO;}
+   :RENASCIMENTO.equals(v)?RENASCIMENTO
+   :AMOLED_NEON.equals(v)?AMOLED_NEON:PADRAO;}
+ /** Pacote translucido 2.00: placa de vidro, backdrop
+  *  blur real 55% atras (core/IconBackdrop). */
+ public static boolean neon(Theme t){
+  return t!=null&&AMOLED_NEON.equals(t.iconPack);}
  public static boolean pastel(Theme t){
   return t!=null&&VIDRO_PASTEL.equals(t.iconPack);}
  /** Pacote de arte ativo (Vidro Pastel ou Renascimento
@@ -89,10 +104,14 @@ public final class IconPack{
  public static void preload(Context c){
   init(c);
   ActionNet.interactive("iconpack:sheet",()->{
-   sheet(VIDRO_PASTEL);sheet(RENASCIMENTO);});}
+   sheet(VIDRO_PASTEL);sheet(RENASCIMENTO);
+   sheet(AMOLED_NEON);});
+  IconBackdrop.prepare();}
  static String assetFor(String pack){
   return RENASCIMENTO.equals(pack)
    ?"icones-renascimento.webp.b64"
+   :AMOLED_NEON.equals(pack)
+   ?"icones-amoled-neon.webp.b64"
    :"icones-vidro-pastel.webp.b64";}
  static Bitmap sheet(String pack){
   String p=valid(pack);if(PADRAO.equals(p))return null;
@@ -106,7 +125,14 @@ public final class IconPack{
     while((n=in.read(buf))>0)txt.write(buf,0,n);
     byte[] webp=android.util.Base64.decode(txt.toByteArray(),
      android.util.Base64.DEFAULT);
-    s=BitmapFactory.decodeByteArray(webp,0,webp.length);
+    // Folha so e desenhada (nunca lida): bitmap de hardware
+    // (API 26+) tira ~15MB por folha do heap e ajuda a
+    // rolagem com quatro pacotes; sem suporte, software.
+    BitmapFactory.Options opt=new BitmapFactory.Options();
+    opt.inPreferredConfig=Bitmap.Config.HARDWARE;
+    s=BitmapFactory.decodeByteArray(webp,0,webp.length,opt);
+    if(s==null)
+     s=BitmapFactory.decodeByteArray(webp,0,webp.length);
     if(s!=null)sheets.put(p,s);
    }catch(Exception ignored){s=null;}
    return s;}}
@@ -125,6 +151,9 @@ public final class IconPack{
    public void draw(Canvas c){
     Bitmap s=sheet(p);if(s==null)return;
     Rect b=getBounds();if(b.width()<=0||b.height()<=0)return;
+    // 2.00: vidro translucido — fundo real da pagina
+    // desfocado 55% atras da placa, antes do icone.
+    if(AMOLED_NEON.equals(p))IconBackdrop.draw(c,b,this);
     int sx=(idx%COLS)*CELL,sy=(idx/COLS)*CELL;
     Paint p=new Paint(Paint.ANTI_ALIAS_FLAG
      |Paint.FILTER_BITMAP_FLAG);

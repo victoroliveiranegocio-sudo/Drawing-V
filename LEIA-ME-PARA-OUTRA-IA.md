@@ -1,12 +1,32 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **1.99 / versionCode 100** (30/12/2026).
+Snapshot completo do app em **2.00 / versionCode 101** (30/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 1.98:
+Mudanças desde o snapshot 1.99:
+- **2.00**: **Ícones AMOLED Neon translúcidos** (aprovado
+  2026-12-30 "Aprovado translucido, pode colocar no app"):
+  quarto pacote A MAIS em Temas > Ícones, NÃO atrelado a
+  tema, 55 ícones aprovados de vidro preto fosco com alfa
+  parcial (~52% na placa), glifo em relevo, neon vazando
+  do canto, **SEM borda alguma**
+  (`assets/icones-amoled-neon.webp.b64`, célula 256,
+  grade 8×7). Atrás da placa, o **fundo real da página
+  desfocado em gaussiano de 55% fixo** (`core/IconBackdrop`):
+  blur do sistema só existe entre janelas, então o fundo
+  final da página é pré-desfocado fora da UI e guardado em
+  cache por página/tema/ajustes, e cada ícone recorta a
+  região alinhada à posição real dele (scroll = só
+  drawBitmap, sem blur por quadro; parallax/profundidade
+  intactos). Nunca PNG fingido/fundo genérico. Padrão,
+  Vidro Pastel e Renascimento preservados exatamente;
+  backup na mesma chave `iconPack` validada, antigo
+  mantém. **Não volte** borda em volta de ícone, pacote
+  atrelado ao tema nem desfoque por quadro/rolagem.
+Mudanças 1.99:
 - **1.99**: **Ícones Renascimento sem bordas** (aprovado
   2026-12-30; ele odeia bordas em qualquer coisa):
   terceiro pacote A MAIS em Temas > Ícones, NÃO atrelado
@@ -442,7 +462,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 1.99, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 2.00, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -554,7 +574,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→1.99 (causas e correções)
+README.md                  histórico completo 1.0→2.00 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```

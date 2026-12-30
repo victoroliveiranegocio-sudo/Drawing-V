@@ -1309,7 +1309,7 @@ grep -q "if(path.isEmpty())return ThemeIdentity.palette(dark);" app/src/main/jav
 if grep -rn --include='*.java' -E "0xFF2F7FC4|0xFF7FB6DE|0xFFF2F7FC|0xFF050607|0xFFD6DADE|0xCC17191C|0xB317191C|azul gelo|preto/prata|preto/cinza" app/src/main/java | grep -q .; then echo "cor da identidade antiga voltou (tema nao foi TOTAL)"; exit 1; fi
 grep -q "Claro (rosa/azul pastel)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo claro pastel sumiu"; exit 1; }
 grep -q "Escuro (roxo profundo)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo escuro roxo sumiu"; exit 1; }
-grep -q "Temas — feito (1.99)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
+grep -q "Temas — feito (2.00)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
 grep -q "App inteiro — feito (1.98)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito (TOTAL)"; exit 1; }
 echo "verificar: OK 1.83"
 
@@ -1662,7 +1662,7 @@ grep -q "ActionNet.interactive(null,Depth::renderLoop)" "$DP" || { echo "1.91 pr
 grep -q "baseFor" "$DP" || { echo "1.91 base reduzida do fundo sumiu"; exit 1; }
 if grep -q "sharpBucket\|depthBucket" "$DP"; then echo "1.91 faixa de 5 voltou p/ previa"; exit 1; fi
 grep -q "1.91" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.91 Sobre sem a versao"; exit 1; }
-grep -q "Temas — feito (1.99)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92 (historico)"; exit 1; }
+grep -q "Temas — feito (2.00)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92 (historico)"; exit 1; }
 echo "verificar: OK 1.91"
 # 1.92 tema Renascimento + Museu de Bolso
 RN=app/src/main/java/com/victor/drawingv/core/Renaissance.java
@@ -1691,7 +1691,7 @@ done
 grep -q "Buscar no acervo" "$MS" || { echo "1.92 museu sem busca"; exit 1; }
 if grep -q "http" "$MS"; then echo "1.92 museu dependente de internet"; exit 1; fi
 grep -q "1.92" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.92 Sobre sem a versao"; exit 1; }
-grep -q "Temas — feito (1.99)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92"; exit 1; }
+grep -q "Temas — feito (2.00)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92"; exit 1; }
 echo "verificar: OK 1.92"
 
 # 1.93 Tema do usuario: quatro temas exclusivos, um caminho so.
@@ -1745,7 +1745,7 @@ grep -q "K_USER_SHARP" app/src/main/java/com/victor/drawingv/backup/BackupUtil.j
 grep -q "backupPhoto" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.93 backup antigo com foto sem migracao"; exit 1; }
 grep -q "restoredBg" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.93 foto restaurada nao conferida"; exit 1; }
 grep -q "1.93" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.93 Ajuda/Sobre sem a versao"; exit 1; }
-grep -q "Temas — feito (1.99)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.93"; exit 1; }
+grep -q "Temas — feito (2.00)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.93"; exit 1; }
 echo "verificar: OK 1.93"
 
 # 1.94 inferior pronta na abertura (relato dele na 1.93: ainda
@@ -1864,7 +1864,7 @@ grep -q "Nitidez do fundo" app/src/main/java/com/victor/drawingv/themes/UserThem
 if grep -q "segure na imagem da inicial" app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java; then echo "1.96 texto mandando segurar na inicial voltou"; exit 1; fi
 grep -q "1.96" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.96 Ajuda/Sobre sem a versao"; exit 1; }
 grep -q "Inicio — feito (1.98)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.96"; exit 1; }
-grep -q "Temas — feito (1.99)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.96"; exit 1; }
+grep -q "Temas — feito (2.00)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.96"; exit 1; }
 # 1.97 vazamento lateral da composta (print dele na 1.96):
 # clip antes do saveLayer nao recorta a camada no aparelho;
 # nenhuma camada desenha fora do retangulo dela.
@@ -1909,7 +1909,7 @@ PYEOF
 # Padrao preservado e continua o atual; pacote a mais.
 grep -q 'PADRAO="padrao"' "$IP" || { echo "1.98 pacote padrao sumiu"; exit 1; }
 grep -q 'VIDRO_PASTEL="vidro-pastel"' "$IP" || { echo "1.98 Vidro Pastel sumiu"; exit 1; }
-grep -q "RENASCIMENTO.equals(v)?RENASCIMENTO:PADRAO" "$IP" || { echo "1.98 padrao deixou de ser o atual/reserva"; exit 1; }
+grep -q "AMOLED_NEON.equals(v)?AMOLED_NEON:PADRAO" "$IP" || { echo "1.98 padrao deixou de ser o atual/reserva"; exit 1; }
 grep -q "glyphIcon" "$IC" || { echo "1.98 glifo padrao apagado/homogeneizado"; exit 1; }
 grep -q "SHADOW_ALPHA=128" "$IC" || { echo "1.98 sombra do padrao mudou"; exit 1; }
 # Caminho unico total: tile/menu/Pinterest/+/capa vazia.
@@ -1952,7 +1952,7 @@ if grep -q 'ActionNet.io("renaissance:' "$RN"; then echo "1.98 decode de fundo v
 if grep -q "fundo antigo fica ate o novo chegar" "$RN"; then echo "1.98 obra anterior por baixo voltou"; exit 1; fi
 grep -q "1.98" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.98 Ajuda/Sobre sem a versao"; exit 1; }
 grep -q "App inteiro — feito (1.98)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.98"; exit 1; }
-grep -q "Temas — feito (1.99)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.98"; exit 1; }
+grep -q "Temas — feito (2.00)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.98"; exit 1; }
 grep -q "temas-a-primavera\";" "$RN" || { echo "1.98 subpagina de Temas fora da Primavera"; exit 1; }
 grep -q "title.startsWith(\"Temas\")" "$RN" || { echo "1.98 secao de Temas sem heranca"; exit 1; }
 echo "verificar: OK 1.98"
@@ -1979,5 +1979,62 @@ if grep -q "setStroke\|drawRect.*icon\|GradientDrawable" "$IPS"; then echo "1.99
 grep -q 'VIDRO_PASTEL="vidro-pastel"' "$IP" || { echo "1.99 Vidro Pastel apagado"; exit 1; }
 grep -q "root.put(IconPack.KEY" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.99 backup sem pacote"; exit 1; }
 grep -q "1.99" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.99 Ajuda/Sobre sem a versao"; exit 1; }
-grep -q "Temas — feito (1.99)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.99"; exit 1; }
+grep -q "Temas — feito (2.00)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.99"; exit 1; }
 echo "verificar: OK 1.99"
+
+# 2.00 aprovado 2026-12-30 09:59 "Aprovado translucido,
+# pode colocar no app": icones AMOLED Neon translucidos,
+# quarto pacote a mais, nao atrelado a tema, SEM borda,
+# fundo real da pagina desfocado 55% fixo atras da placa
+# (pre-render em cache alinhado, sem blur por quadro),
+# padrao+Vidro Pastel+Renascimento preservados, backup.
+IB=app/src/main/java/com/victor/drawingv/core/IconBackdrop.java
+test -f "$IB" || { echo "2.00 sem core/IconBackdrop"; exit 1; }
+test -f app/src/main/assets/icones-amoled-neon.webp.b64 || { echo "2.00 folha AMOLED Neon sumiu"; exit 1; }
+python3 - <<'PYEOF' || { echo "2.00 folha Neon divergiu dos 55 aprovados/translucido"; exit 1; }
+import base64,struct
+data=base64.b64decode(open('app/src/main/assets/icones-amoled-neon.webp.b64','rb').read())
+assert data[:4]==b'RIFF' and b'WEBP' in data[:16]
+assert len(data)<400000,len(data)  # leve: APK nao explode
+# VP8X: canvas 2048x1792 (grade 8x7 celula 256) + alfa
+assert data[12:16]==b'VP8X'
+w=1+int.from_bytes(data[24:27],'little'); h=1+int.from_bytes(data[27:30],'little')
+assert (w,h)==(2048,1792),(w,h)
+assert data[20]&0x10, "folha sem canal alfa (translucido perdido)"
+PYEOF
+grep -q 'AMOLED_NEON="amoled-neon"' "$IP" || { echo "2.00 pacote AMOLED Neon sumiu"; exit 1; }
+grep -q 'icones-amoled-neon.webp.b64' "$IP" || { echo "2.00 folha fora do IconPack"; exit 1; }
+grep -q "IconPack.neon" "$IB" || { echo "2.00 backdrop sem gate do pacote"; exit 1; }
+grep -q "IconBackdrop.draw(c,b,this)" "$IP" || { echo "2.00 icone neon sem backdrop atras da placa"; exit 1; }
+# Blur real 55% fixo, fundo da pagina, cache fora da UI:
+grep -q "BLUR_PCT=55" "$IB" || { echo "2.00 blur deixou de ser 55 fixo"; exit 1; }
+grep -q "PopupBackdrop.boxBlur" "$IB" || { echo "2.00 sem gaussiano aproximado do caminho das janelas"; exit 1; }
+grep -q "ActionNet.interactive" "$IB" || { echo "2.00 blur fora da lane interativa (UI travando)"; exit 1; }
+grep -q "CACHE_MAX_BYTES" "$IB" || { echo "2.00 cache do fundo desfocado sem teto"; exit 1; }
+grep -q "getLocationOnScreen" "$IB" || { echo "2.00 recorte nao alinhado a posicao real"; exit 1; }
+grep -q "PLATE_INSET" "$IB" || { echo "2.00 recorte fora do squircle da placa"; exit 1; }
+grep -q "IconBackdrop.sync(bgView,theme,stamp,identity)" "$MA" || { echo "2.00 fundo da pagina nao sincroniza o backdrop"; exit 1; }
+grep -q "IconBackdrop.sync(bgView,theme,bgPath" "$MA" || { echo "2.00 previa de regulador sem backdrop"; exit 1; }
+# Sem blur/decode por quadro ou rolagem no caminho do icone:
+if grep -q "boxBlur\|createScaledBitmap" "$IP"; then echo "2.00 blur pesado no desenho do icone"; exit 1; fi
+# Sem borda desenhada em volta (ele odeia bordas):
+if grep -q "setStroke\|Stroke" "$IB"; then echo "2.00 borda desenhada no backdrop"; exit 1; fi
+if grep -q "setStroke\|GradientDrawable" "$IPS"; then echo "2.00 borda em volta do icone na Loja"; exit 1; fi
+# Preservados exatamente, nada apagado/homogeneizado:
+grep -q 'PADRAO="padrao"' "$IP" || { echo "2.00 padrao apagado"; exit 1; }
+grep -q 'VIDRO_PASTEL="vidro-pastel"' "$IP" || { echo "2.00 Vidro Pastel apagado"; exit 1; }
+grep -q 'RENASCIMENTO="renascimento"' "$IP" || { echo "2.00 Renascimento apagado"; exit 1; }
+grep -q "glyphIcon" "$IC" || { echo "2.00 glifo padrao homogeneizado"; exit 1; }
+grep -q "IconPack.AMOLED_NEON" "$IPS" || { echo "2.00 Neon fora da Loja"; exit 1; }
+grep -q "translúcido" "$IPS" || { echo "2.00 Loja sem dizer translucido"; exit 1; }
+grep -q "não é atrelado" "$IPS" || { echo "2.00 pacote atrelado ao tema voltou"; exit 1; }
+grep -q "previewRow(h,sample,IconPack.AMOLED_NEON)" "$IPS" || { echo "2.00 sem previa do Neon"; exit 1; }
+grep -q '"iconScale"' "$IPS" || { echo "2.00 tamanho fora do controle de sempre"; exit 1; }
+# Backup mesma chave validada; antigo mantem:
+grep -q "root.put(IconPack.KEY,IconPack.valid" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "2.00 backup sem pacote validado"; exit 1; }
+grep -q "if(r.has(IconPack.KEY))st.putS(IconPack.KEY,IconPack.valid" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "2.00 backup antigo quebrando pacote"; exit 1; }
+grep -q "2.00" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "2.00 Ajuda/Sobre sem a versao"; exit 1; }
+grep -q "AMOLED Neon" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "2.00 Ajuda sem o pacote"; exit 1; }
+grep -q "Temas — feito (2.00)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 2.00"; exit 1; }
+grep -q "executado na 2.00" PEDIDOS.md || { echo "PEDIDOS sem registro 2.00"; exit 1; }
+echo "verificar: OK 2.00"

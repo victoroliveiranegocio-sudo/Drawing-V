@@ -3,13 +3,16 @@ import android.content.*;import android.view.*;import android.widget.*;
 import com.victor.drawingv.core.*;import java.util.*;
 /** Temas > Icones (1.98): pacote de icones selecionavel na
  *  Loja de temas. PADRAO = glifos em gradiente de sempre,
- *  preservados exatamente; VIDRO PASTEL = pacote a mais
- *  aprovado por ele (squircle vidro pastel, glifo branco em
- *  relevo) valendo em todas as paginas/ocorrencias mapeadas.
- *  Trocar e voltar em um toque, sem impor o novo: o padrao
- *  continua sendo o atual. Tamanho pelo controle de sempre
- *  (iconScale, o mesmo de Menu e tamanhos), com previa dos
- *  dois pacotes lado a lado no tamanho escolhido. */
+ *  preservados exatamente; VIDRO PASTEL e RENASCIMENTO
+ *  (sem bordas, 1.99) = pacotes a mais aprovados por ele;
+ *  AMOLED NEON translucido (2.00, aprovado 2026-12-30) =
+ *  quarto pacote a mais, vidro preto com alfa parcial,
+ *  neon vazando do canto, sem borda, com o fundo real da
+ *  pagina desfocado 55% atras da placa (IconBackdrop).
+ *  Nenhum pacote e atrelado a tema. Trocar e voltar em um
+ *  toque, sem impor o novo: quem esta num pacote continua
+ *  nele. Tamanho pelo controle de sempre (iconScale, o
+ *  mesmo de Menu e tamanhos), com previa dos quatro. */
 public class IconPackSettings{
  public static View build(Host h){
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
@@ -17,18 +20,22 @@ public class IconPackSettings{
   LinearLayout col=Ui.col(c);
   col.addView(Ui.text(c,t,"Ícones",28,true));
   String active=IconPack.active(t);
-  String activeName=IconPack.RENASCIMENTO.equals(active)
+  String activeName=IconPack.AMOLED_NEON.equals(active)
+   ?"AMOLED Neon":IconPack.RENASCIMENTO.equals(active)
    ?"Renascimento":IconPack.VIDRO_PASTEL.equals(active)
    ?"Vidro Pastel":"Padrão";
   col.addView(Ui.sub(c,t,"Pacote em uso: "+activeName
    +". O Padrão são os glifos em gradiente de sempre; "
-   +"Vidro Pastel e Renascimento são pacotes a mais, "
-   +"valendo para todas as páginas e funções. O "
+   +"Vidro Pastel, Renascimento e AMOLED Neon são pacotes "
+   +"a mais, valendo para todas as páginas e funções. O "
    +"Renascimento, sem bordas, acompanha o tema de mesmo "
-   +"nome mas não é atrelado a ele: funciona com qualquer "
-   +"tema. Trocar e voltar é um toque — nada do pacote "
-   +"atual é apagado. Capas com foto e suas imagens não "
-   +"mudam. Arraste da borda para voltar."));
+   +"nome mas não é atrelado a ele. O AMOLED Neon é vidro "
+   +"preto translúcido, sem borda, com brilho neon e o "
+   +"fundo da página desfocado atrás do ícone; também não "
+   +"é atrelado a tema: funciona com qualquer um. Trocar "
+   +"e voltar é um toque — nada do pacote atual é apagado. "
+   +"Capas com foto e suas imagens não mudam. Arraste da "
+   +"borda para voltar."));
   col.addView(Ui.text(c,t,"Pacote de ícones",19,true));
   List<View> packs=new ArrayList<>();
   packs.add(packTile(h,IconPack.PADRAO,"Padrão","✎","Temas",
@@ -38,12 +45,17 @@ public class IconPackSettings{
   packs.add(packTile(h,IconPack.RENASCIMENTO,
    "Renascimento","✎","Temas",
    IconPack.RENASCIMENTO.equals(active),2));
-  Ui.grid(c,col,packs,3);
+  packs.add(packTile(h,IconPack.AMOLED_NEON,
+   "AMOLED Neon","✎","Temas",
+   IconPack.AMOLED_NEON.equals(active),3));
+  Ui.grid(c,col,packs,2);
   col.addView(Ui.text(c,t,"Prévia",19,true));
-  col.addView(Ui.sub(c,t,"Os três pacotes no tamanho "
+  col.addView(Ui.sub(c,t,"Os quatro pacotes no tamanho "
    +"escolhido abaixo. A prévia já nasce com presença: "
    +"o ícone ocupa a caixa inteira, sem encolher dentro "
-   +"de caixa extra e sem borda em volta."));
+   +"de caixa extra e sem borda em volta. No AMOLED Neon "
+   +"dá para ver o fundo desta página desfocado através "
+   +"do vidro preto translúcido."));
   String[][] sample={{"⌂","Início"},{"▦","Pastas"},
    {"▣","Pranchetas"},{"◐","Cores"},{"▤","Livros"},
    {"◎","Sites"},{"🏛","Museu de Bolso"},{"◉","Perfil"}};
@@ -53,9 +65,11 @@ public class IconPackSettings{
   col.addView(previewRow(h,sample,IconPack.VIDRO_PASTEL));
   col.addView(Ui.text(c,t,"Renascimento",17,true));
   col.addView(previewRow(h,sample,IconPack.RENASCIMENTO));
+  col.addView(Ui.text(c,t,"AMOLED Neon translúcido",17,true));
+  col.addView(previewRow(h,sample,IconPack.AMOLED_NEON));
   col.addView(Ui.text(c,t,"Tamanho dos ícones",19,true));
   col.addView(Ui.sub(c,t,"Mesmo controle de Menu e "
-   +"tamanhos: vale para os três pacotes, menu do +, "
+   +"tamanhos: vale para os quatro pacotes, menu do +, "
    +"páginas, janelas e o botão + flutuante."));
   final TextView tv=Ui.text(c,t,
    "Tamanho dos ícones: "+t.iconScale+"%",17,true);

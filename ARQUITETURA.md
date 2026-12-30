@@ -22,14 +22,14 @@ precisam bater com ela (a trava confere).
 | Pacote | Responsabilidade |
 |---|---|
 | (raiz) `MainActivity` | Hospeda navegação/chrome, seletores de arquivo/imagem, intents e o botão +. Não contém tela. |
-| `core/` | Infraestrutura comum: `ActionNet` (eventos + lanes de trabalho + governador), `Store` (dados), `Nav`/`Host` (pilha de telas e contrato com as telas), `Motion` (relógio único de animação e janelas), `Theme`/`ThemeModes`/`ThemeIdentity`/`Ui`/`Icons`/`ButtonColors` (visual: quatro temas exclusivos 1.93 — claro pastel, escuro roxo, Renascimento, usuário — um caminho só de fundo/grading), `ImageLoader` (carregador único, incl. hi-res da prancheta), `GlassPopup`/`PopupBackdrop` (janelas flutuantes e blur), `Renaissance` (tema Renascimento 1.92: obra por página, grading da obra; 1.98: fundos finais preparados de todas as páginas em `Depth` memória+disco, pré-carregados fora da UI, aplicados no mesmo quadro ao apresentar), `IconPack` (1.98/1.99: pacotes de ícones Padrão/Vidro Pastel/Renascimento sem bordas pelo caminho único de `Icons`, 55 ícones por pacote em folha WebP base64; pacote não atrelado ao tema), `ThemeModes` (1.93: fonte única do tema ativo, migração e ajustes guardados do usuário), `Depth` (profundidade de campo 1.90: fundo distante pré-calculado+vinheta, sombra de elevação dos cards, borda luminosa da janela, parallax), `DeviceProfile` (POCO), `PhantomItems`, `VirtualGrid`, `CrashReport`, `Fullscreen`, arquivos/pastas do aparelho. |
+| `core/` | Infraestrutura comum: `ActionNet` (eventos + lanes de trabalho + governador), `Store` (dados), `Nav`/`Host` (pilha de telas e contrato com as telas), `Motion` (relógio único de animação e janelas), `Theme`/`ThemeModes`/`ThemeIdentity`/`Ui`/`Icons`/`ButtonColors` (visual: quatro temas exclusivos 1.93 — claro pastel, escuro roxo, Renascimento, usuário — um caminho só de fundo/grading), `ImageLoader` (carregador único, incl. hi-res da prancheta), `GlassPopup`/`PopupBackdrop` (janelas flutuantes e blur), `Renaissance` (tema Renascimento 1.92: obra por página, grading da obra; 1.98: fundos finais preparados de todas as páginas em `Depth` memória+disco, pré-carregados fora da UI, aplicados no mesmo quadro ao apresentar), `IconPack` (1.98/1.99/2.00: pacotes de ícones Padrão/Vidro Pastel/Renascimento sem bordas/AMOLED Neon translúcido pelo caminho único de `Icons`, 55 ícones por pacote em folha WebP base64; pacote não atrelado ao tema), `IconBackdrop` (2.00: fundo real da página pré-desfocado em gaussiano 55% fixo fora da UI, cache por página/tema/ajustes, recorte alinhado atrás da placa de vidro do Neon — scroll só drawBitmap, sem blur por quadro), `ThemeModes` (1.93: fonte única do tema ativo, migração e ajustes guardados do usuário), `Depth` (profundidade de campo 1.90: fundo distante pré-calculado+vinheta, sombra de elevação dos cards, borda luminosa da janela, parallax), `DeviceProfile` (POCO), `PhantomItems`, `VirtualGrid`, `CrashReport`, `Fullscreen`, arquivos/pastas do aparelho. |
 | `home/` | Tela inicial limpa: **composta única** pré-montada (`HomeComposite`, 1.95/1.96/1.97: fundo do tema ativo + capa dissolvendo + inferior fundidos num bitmap dimensionado à janela real, recorte exato por camada sem vazamento, cache persistente sem perda, nascimento pronto segurando o primeiro quadro sem cache, remontagem invisível; segurar capa/inferior não abre menu de arquivo — configuração em Temas > Início, incl. `themes/HomeCoverSettings`), ondas, foto de perfil, gradiente regulável. A capa do Perfil reusa `CoverFadeView`. |
 | `folders/` | Pastas, pasta aberta, visualizador, mosaicos de capa e conexões. 1.89: proporções Pinterest em cache persistido com pré-aquecimento fora da UI e miniatura dimensionada à célula (pasta de 1000 medida). |
 | `board/` | Pranchetas: Estudando agora acima das miniaturas (`StudyingNow`, até 6, cor da prioridade, setas; saiu do Perfil na 1.84), canvas (`BoardView`, gestos e hi-res), tela e importação. |
 | `sites/` | Navegador interno (`SitesScreen`), coletor de imagens, seletor de imagens e adblock por site. |
 | `colors/` | Roda de cores/harmonias e mesclas (1.88: 8 opções nas harmonias de 3/4 cores, 7 proporções na Complementar), paletas, material e página própria de coleta a partir de foto (`ImagePaletteScreen`, 1.88: foto grande p/ analisar, até 20 cores únicas — `PaletteExtractor.MAX_COLORS=20`, frequência + distância 42/24 — e até 20 cartões de mistura sem duplicar; entrada de Cores e segurar imagem → "Gerar paleta da imagem" pelo menu único `core/ImageActions`/`Host.openImagePalette`, TOTAL onde o gesto aparece; salvar em Paletas do usuário é o `PaletteSaver` de sempre, intacto). |
 | `books/` | Livros (PDF): lista, capas (`PdfCoverCache`), abertura no leitor e leitor interno. |
-| `themes/` | Loja de Temas por página (`ThemeSections`): fontes, velocidades, cores de botões, foto de perfil, imagem inferior, blur das janelas (`PopupBlurSettings`), profundidade de campo (`DepthSettings`), pacotes de ícones (`IconPackSettings`, 1.98/1.99) e o Tema do usuário num lugar só (`UserThemeSettings`, 1.93) etc. |
+| `themes/` | Loja de Temas por página (`ThemeSections`): fontes, velocidades, cores de botões, foto de perfil, imagem inferior, blur das janelas (`PopupBlurSettings`), profundidade de campo (`DepthSettings`), pacotes de ícones (`IconPackSettings`, 1.98/1.99/2.00) e o Tema do usuário num lugar só (`UserThemeSettings`, 1.93) etc. |
 | `profile/` | Perfil (capa estendida até ~62%, fim de Tempo de estudo, alfa 0 no limite), estatísticas e aviso de pausa. |
 | `backup/` | Exportar/importar (`BackupUtil`, streaming, senha AES-GCM, lê VICTOR CRIA) e a página. 1.89: entrada de mídia única por arquivo (`mediaEntries`, antigo pelo nome-base), lixeira/marcas de vazia/tempo de estudo/adblock/página de PDF restauram, reimportar não duplica (nome determinístico). |
 | `extras/` | Aulas (com `LessonLauncher`: app externo escolhido), Inspiração, Museu de Bolso (1.92: acervo offline do Renascimento, `MuseumScreen`+`MuseumData`), Ajuda (uma seção por página atual, 1.89) e Sobre (versão + registro de mudanças por versão, 1.89). |
@@ -180,12 +180,19 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
 - `backup/BackupUtil.java`: formatos antigos e do VICTOR CRIA precisam
   continuar legíveis; tetos anti zip-bomb/traversal são intencionais.
 
-12. **Ícones e fundo pronto (1.98)**: ícone de função só nasce em
+12. **Ícones e fundo pronto (1.98/1.99/2.00)**: ícone de função só nasce em
    `core/Icons` (`iconFor` rótulo+glifo; `PinterestMenu` idem):
-   pacote Padrão = glifo em gradiente de sempre, Vidro Pastel =
-   `core/IconPack` (55 ícones aprovados, folha WebP base64,
-   chave `iconPack` no backup, tamanho pelo `iconScale` de
-   sempre); capa com foto/foto do usuário não é ícone. Fundo de
+   pacote Padrão = glifo em gradiente de sempre; Vidro Pastel,
+   Renascimento sem bordas e AMOLED Neon translúcido =
+   `core/IconPack` (55 ícones aprovados por pacote, folha WebP
+   base64, chave `iconPack` no backup, tamanho pelo
+   `iconScale` de sempre, nenhum atrelado a tema, nenhuma
+   borda desenhada em volta); capa com foto/foto do usuário
+   não é ícone. Atrás da placa de vidro do Neon vai o fundo
+   real da página desfocado 55% fixo (`core/IconBackdrop`:
+   pré-render fora da UI em cache por página/tema/ajustes,
+   recorte alinhado à posição real do ícone, scroll sem
+   custo de blur; blur do sistema é só entre janelas). Fundo de
    página só pelo caminho preparado: `MainActivity.applyBackground`
    aplica `Depth.applyPrepared` no mesmo quadro (antes do
    crossfade); `Renaissance.preloadAll`/`ThemeIdentity.preloadBoth`

@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-30, base 1.99/100.
+Ultima sincronizacao: 2026-12-30, base 2.00/101.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -369,7 +369,7 @@ Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
 lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
-### Temas — feito (1.99)
+### Temas — feito (2.00)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
 configuracoes dedicadas a cada pagina.
@@ -466,6 +466,33 @@ nenhum contorno desenhado em volta do icone. Tamanho
 pelo iconScale de sempre, padrao com presenca. Backup
 guarda na mesma chave iconPack validada; antigo sem a
 chave mantem o atual. So o POCO confirma.
+
+Pedido executado na 2.00 ("Aprovado translucido, pode
+colocar no app" 2026-12-30 09:59, folha aprovada por
+ele): pacote de icones AMOLED NEON TRANSLUCIDO como
+quarto pacote A MAIS selecionavel em Temas > Icones, 55
+icones aprovados (squircle preto fosco de vidro com alfa
+parcial ~52% na placa, glifo em relevo, brilho neon
+vazando do canto, SEM borda alguma), nao atrelado a
+tema (vale nos quatro). Atras de cada icone, o fundo
+real da pagina desfocado em gaussiano de 55% fixo
+atraves do vidro — nao e PNG fingido: blur do sistema
+so existe entre janelas, entao o fundo final da pagina
+e pre-desfocado fora da UI e guardado em cache por
+pagina/tema/ajustes, e cada icone recorta a regiao
+alinhada a posicao real dele (rolar nao desfoca nada,
+so recorta; parallax/profundidade intactos; dentro de
+janela o recorte ganha o veu dela). Padrao, Vidro
+Pastel e Renascimento sem bordas preservados
+exatamente; trocar/voltar em 1 toque, previa dos
+quatro. TOTAL pelo caminho unico: menu do +/Funcoes,
+Temas/secoes, Perfil, Backup, botao + flutuante, capas
+vazias, placeholders e acoes/janelas, nenhum contorno
+desenhado em volta. Capas com foto/miniaturas intactas.
+Tamanho pelo iconScale de sempre, padrao com presenca.
+Backup guarda na mesma chave iconPack validada
+(amoled-neon); antigo sem a chave mantem o atual. So o
+POCO confirma fluidez/efeito.
 
 ### Backup — feito (1.89)
 Exportar total/parcial, importar backup do DRAWING V e do VICTOR CRIA,

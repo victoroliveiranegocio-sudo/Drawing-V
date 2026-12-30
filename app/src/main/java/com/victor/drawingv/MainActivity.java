@@ -440,6 +440,7 @@ public class MainActivity extends Activity implements Host{
     :identity?(theme.dark?ThemeIdentity.cachedDark()
       :ThemeIdentity.cachedLight()):bgBitmap;
    if(src!=null){bgBitmap=src;bgSourceStamp=stamp;} // fonte p/ previa
+   IconBackdrop.sync(bgView,theme,stamp,identity); // 2.00 vidro neon
    return;}
   // Ainda nao preparado (primeira vez / ajuste acabou de
   // mudar / cache podado): neutro do tema ativo na hora —
@@ -453,24 +454,28 @@ public class MainActivity extends Activity implements Host{
    bgView.setScaleX(1f);bgView.setScaleY(1f);
    bgView.setTranslationY(0f);
    BackgroundBlur.clearEffect(bgView);}
+  IconBackdrop.sync(bgView,theme,stamp,identity); // 2.00 neutro real
   final String want=stamp;
   if(rena){
    Renaissance.loadPrepared(this,currentTitle,theme,bmp->{
     if(bmp!=null&&want.equals(bgPath)){
      Bitmap src=Renaissance.cachedSource(currentTitle);
      if(src!=null){bgBitmap=src;bgSourceStamp=want;}
-     Depth.applyPrepared(bgView,want,theme,true);}});
+     Depth.applyPrepared(bgView,want,theme,true);
+     IconBackdrop.sync(bgView,theme,want,true);}});
    preloadBackgrounds();}
   else if(identity){
    ThemeIdentity.loadPrepared(this,theme.dark,theme,bmp->{
     if(bmp!=null&&want.equals(bgPath)){
      bgBitmap=theme.dark?ThemeIdentity.cachedDark()
       :ThemeIdentity.cachedLight();bgSourceStamp=want;
-     Depth.applyPrepared(bgView,want,theme,true);}});
+     Depth.applyPrepared(bgView,want,theme,true);
+     IconBackdrop.sync(bgView,theme,want,true);}});
    preloadBackgrounds();}
   else ImageLoader.load(path,1200,bmp->{
    if(bmp!=null&&want.equals(bgPath)){bgBitmap=bmp;bgSourceStamp=want;
-    Depth.applyBackground(bgView,bmp,theme,false,want);}});
+    Depth.applyBackground(bgView,bmp,theme,false,want);
+    IconBackdrop.sync(bgView,theme,want,false);}});
  }
  /** Fundo e foto do usuario? (previas de regulador, 1.93) */
  boolean userPhotoActive(){
@@ -480,16 +485,18 @@ public class MainActivity extends Activity implements Host{
   theme.bgSharpness=Math.max(0,Math.min(100,sharpness));
   // 1.90: previa pelo plano distante (com depth=0 e o caminho
   // anterior exato; foto propria segue a barra de nitidez).
-  if(bgView!=null&&bgBitmap!=null&&bgPath.equals(bgSourceStamp))
+  if(bgView!=null&&bgBitmap!=null&&bgPath.equals(bgSourceStamp)){
    Depth.applyBackground(bgView,bgBitmap,theme,!userPhotoActive(),bgPath);
+   IconBackdrop.sync(bgView,theme,bgPath,!userPhotoActive());}
  }
  /** 1.90: previa ao vivo da profundidade ao arrastar o
   *  regulador em Temas, sem reconstruir a pagina debaixo do
   *  dedo; gravar/reconstruir acontece ao soltar a barra. */
  public void previewDepth(int depth){
   theme.depth=Depth.clamp(depth);
-  if(bgView!=null&&bgBitmap!=null&&bgPath.equals(bgSourceStamp))
+  if(bgView!=null&&bgBitmap!=null&&bgPath.equals(bgSourceStamp)){
    Depth.applyBackground(bgView,bgBitmap,theme,!userPhotoActive(),bgPath);
+   IconBackdrop.sync(bgView,theme,bgPath,!userPhotoActive());}
  }
  void refreshChrome(){ // tema novo: recria so o + com a cor do tema
   if(plusFab==null)return;ViewGroup parent=(ViewGroup)plusFab.getParent();
