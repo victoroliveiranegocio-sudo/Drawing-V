@@ -1953,4 +1953,6 @@ if grep -q "fundo antigo fica ate o novo chegar" "$RN"; then echo "1.98 obra ant
 grep -q "1.98" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.98 Ajuda/Sobre sem a versao"; exit 1; }
 grep -q "App inteiro — feito (1.98)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.98"; exit 1; }
 grep -q "Temas — feito (1.98)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.98"; exit 1; }
+grep -q "temas-a-primavera\";" "$RN" || { echo "1.98 subpagina de Temas fora da Primavera"; exit 1; }
+grep -q "title.startsWith(\"Temas\")" "$RN" || { echo "1.98 secao de Temas sem heranca"; exit 1; }
 echo "verificar: OK 1.98"

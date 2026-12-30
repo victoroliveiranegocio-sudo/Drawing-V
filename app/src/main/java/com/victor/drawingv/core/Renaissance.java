@@ -70,7 +70,17 @@ public final class Renaissance{
    if(title.startsWith("Mesclar"))return "cores-capela-sistina";
    if(title.startsWith("Estatísticas"))return "perfil-homem-vitruviano";
    if(title.startsWith("Gradiente")||title.startsWith("Imagem inferior")
-     ||title.startsWith("Gerar com IA"))return "inicio-criacao-de-adao";
+     ||title.startsWith("Gerar com IA")
+     ||title.equals("Capa da inicial"))return "inicio-criacao-de-adao";
+   // 1.98: subpaginas de Temas herdam A Primavera (antes
+   // caiam no padrao Escola de Atenas: fundo pronto, mas
+   // da area errada — conferido na varredura pagina a pagina).
+   if(title.startsWith("Temas")||title.equals("Ícones")
+     ||title.equals("Animações e transições")
+     ||title.equals("Janelas flutuantes")
+     ||title.equals("Menu e tamanhos")
+     ||title.equals("Profundidade de campo")
+     ||title.equals("Fontes"))return "temas-a-primavera";
    if(title.equals("Compartilhado"))return "sites-torre-de-babel";
   }
   // Pasta aberta/visualizador e secoes de Temas: herdam a obra
