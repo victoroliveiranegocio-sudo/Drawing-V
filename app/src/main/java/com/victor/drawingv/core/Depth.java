@@ -1,7 +1,9 @@
 package com.victor.drawingv.core;
-import android.graphics.*;import android.os.Build;import android.view.*;
+import android.content.Context;import android.graphics.*;
+import android.os.Build;import android.view.*;
 import android.widget.*;
-import java.lang.ref.WeakReference;
+import java.io.*;import java.lang.ref.WeakReference;
+import java.util.*;
 /** Profundidade de campo (1.90, aprovado 2026-12-28): tres
  *  planos de foto valendo TOTAL onde ha fundo/card/janela.
  *  1) Fundo distante: a imagem de fundo (identidade claro/
@@ -34,6 +36,23 @@ public final class Depth{
  // ---------- plano distante: fundo pre-calculado ----------
  private static Bitmap cachedSrc,cachedOut;
  private static String cachedKey="",wantedKey="";
+ // 1.98: fundos PREPARADOS (bitmap final do plano distante,
+ // ja dimensionado) por pagina/tema/ajustes. Causa do fundo
+ // Renascimento atrasado em todo o app: cache de so 3 obras
+ // cheias (12 paginas = despejo e re-decode a cada troca),
+ // decode assincrono na fila IO atras das miniaturas e um
+ // SEGUNDO salto assincrono aqui (render do plano distante
+ // com cache de 1 entrada) — a pagina aparecia com o fundo
+ // anterior/neutro e a obra surgia depois. Agora o final de
+ // cada pagina fica pronto em cache (memoria, teto em bytes)
+ // + disco, pre-carregado fora da UI; apresentar a pagina
+ // aplica o fundo certo no mesmo quadro, sem decode nem
+ // render no caminho. Profundidade/parallax/blur intactos:
+ // o bitmap preparado e exatamente o render de sempre.
+ static final long PREPARED_MAX_BYTES=28L*1024*1024;
+ private static final LinkedHashMap<String,Bitmap> PREPARED=
+  new LinkedHashMap<String,Bitmap>(16,0.75f,true);
+ private static long preparedBytes=0;
  // 1.91: previa de regulador em tempo real — ultimo valor vence.
  // Antes: faixa de 5 em 5 + fila IO compartilhada com decodes,
  // render velho rodando ate o fim e o novo esperando atras: a
@@ -49,7 +68,124 @@ public final class Depth{
  private static WeakReference<ImageView> bgRef;
  private static int parallaxDepth=DEFAULT;
  static{ActionNet.registerCache("depth-bg",level->{
-  cachedOut=null;cachedKey="";});}
+  cachedOut=null;cachedKey="";
+  synchronized(PREPARED){PREPARED.clear();preparedBytes=0;}});}
+ /** Chave do fundo preparado: pagina/tema (stamp do
+  *  MainActivity) + nitidez efetiva + profundidade + modo. */
+ public static String preparedKey(String stamp,Theme t,
+   boolean identity){
+  int sharp=t.depth<=0?(identity?100:t.bgSharpness)
+   :effectiveSharpness(t,identity);
+  return stamp+"|"+sharp+"|"+clamp(t.depth)
+   +"|"+(t.dark?"d":"l");}
+ public static Bitmap prepared(String stamp,Theme t,
+   boolean identity){
+  if(stamp==null)return null;
+  synchronized(PREPARED){
+   Bitmap b=PREPARED.get(preparedKey(stamp,t,identity));
+   return b!=null&&!b.isRecycled()?b:null;}}
+ public static void putPrepared(String stamp,Theme t,
+   boolean identity,Bitmap bmp){
+  if(stamp==null||bmp==null||bmp.isRecycled())return;
+  putPreparedKey(preparedKey(stamp,t,identity),bmp);}
+ static void putPreparedKey(String key,Bitmap bmp){
+  if(key==null||bmp==null||bmp.isRecycled())return;
+  synchronized(PREPARED){
+   Bitmap old=PREPARED.put(key,bmp);
+   if(old!=null&&old!=bmp)
+    preparedBytes-=old.getByteCount();
+   if(old!=bmp)preparedBytes+=bmp.getByteCount();
+   // Teto em bytes: despeja o menos recente (nunca o que
+   // acabou de entrar). No padrao (55%) as 12 obras do
+   // Renascimento preparadas somam ~11MB e cabem todas.
+   Iterator<Map.Entry<String,Bitmap>> it=
+    PREPARED.entrySet().iterator();
+   while(preparedBytes>PREPARED_MAX_BYTES&&it.hasNext()){
+    Map.Entry<String,Bitmap> e=it.next();
+    if(e.getKey().equals(key))continue;
+    preparedBytes-=e.getValue().getByteCount();it.remove();}}}
+ /** Prepara o final fora da UI (chamador em lane de fundo):
+  *  profundidade>0 = render distante de sempre; 0 = a fonte
+  *  exata (visual anterior, sem reduzir). Guarda e devolve. */
+ public static Bitmap prepareSync(String stamp,Bitmap src,
+   Theme t,boolean identity){
+  if(src==null)return null;
+  Bitmap hit=prepared(stamp,t,identity);
+  if(hit!=null)return hit;
+  Bitmap out;
+  if(t.depth<=0)out=src;
+  else{
+   int sharp=effectiveSharpness(t,identity);
+   synchronized(Depth.class){
+    out=render(baseFor(src),sharp,clamp(t.depth),t.dark);}}
+  if(out!=null)putPrepared(stamp,t,identity,out);
+  return out;}
+ /** Aplica o fundo preparado no mesmo quadro (sem decode,
+  *  sem render): true se estava pronto. Parallax/zoom os
+  *  mesmos do caminho de sempre. */
+ public static boolean applyPrepared(ImageView view,
+   String stamp,Theme t,boolean identity){
+  if(view==null||stamp==null)return false;
+  Bitmap bmp=prepared(stamp,t,identity);
+  if(bmp==null)return false;
+  bgRef=new WeakReference<>(view);
+  parallaxDepth=clamp(t.depth);
+  wantedKey=preparedKey(stamp,t,identity);
+  view.setBackgroundColor(t.bg());
+  if(t.depth<=0){
+   view.setTranslationY(0f);
+   BackgroundBlur.apply(view,bmp,identity?100:t.bgSharpness);
+   return true;}
+  view.setAlpha(1f);
+  float zoom=1.14f*(1f+0.07f*strength(t.depth));
+  view.setScaleX(zoom);view.setScaleY(zoom);
+  BackgroundBlur.clearEffect(view);
+  view.setImageBitmap(bmp);
+  return true;}
+ // Cache persistente do preparado (so profundidade>0: o
+ // bitmap distante dimensionado; 0% e a obra cheia exata e
+ // nao vai p/ disco). Primeira abertura prepara e grava;
+ // as seguintes pre-carregam do disco, sem re-decodificar
+ // a obra cheia nem re-renderizar pagina por pagina.
+ static File diskFile(Context c,String stamp,Theme t,
+   boolean identity){
+  try{
+   String key=preparedKey(stamp,t,identity);
+   byte[] hash=java.security.MessageDigest
+    .getInstance("SHA-256").digest(key.getBytes("UTF-8"));
+   StringBuilder hex=new StringBuilder();
+   for(byte b:hash)hex.append(String.format("%02x",b));
+   File dir=new File(c.getApplicationContext().getFilesDir(),
+    "bg-prepared");dir.mkdirs();
+   return new File(dir,hex+".img");
+  }catch(Exception e){return null;}}
+ public static Bitmap loadDisk(Context c,String stamp,
+   Theme t,boolean identity){
+  if(c==null||t.depth<=0)return null;
+  Bitmap hit=prepared(stamp,t,identity);
+  if(hit!=null)return hit;
+  File f=diskFile(c,stamp,t,identity);
+  if(f==null||!f.isFile()||f.length()<=0)return null;
+  try{
+   Bitmap bmp=BitmapFactory.decodeFile(f.getAbsolutePath());
+   if(bmp!=null)putPrepared(stamp,t,identity,bmp);
+   return bmp;
+  }catch(Throwable e){return null;}}
+ public static void storeDisk(Context c,String stamp,
+   Theme t,boolean identity,Bitmap bmp){
+  if(c==null||bmp==null||t.depth<=0)return;
+  File f=diskFile(c,stamp,t,identity);if(f==null)return;
+  File tmp=new File(f.getParentFile(),f.getName()+".tmp");
+  try(OutputStream out=new BufferedOutputStream(
+    new FileOutputStream(tmp))){
+   Bitmap.CompressFormat fmt=Build.VERSION.SDK_INT>=30
+    ?Bitmap.CompressFormat.WEBP_LOSSLESS
+    :Bitmap.CompressFormat.PNG;
+   if(bmp.compress(fmt,100,out)){
+    out.flush();out.close();
+    if(!tmp.renameTo(f))tmp.delete();
+   }else tmp.delete();
+  }catch(Exception e){try{tmp.delete();}catch(Exception x){}}}
 
  /** Nitidez efetiva do fundo: a profundidade desfoca leve
   *  (teto 100-0.35*depth); foto propria ja mais desfocada
@@ -62,7 +198,12 @@ public final class Depth{
   *  caminho anterior sem tocar em nada (visual exato). */
  public static void applyBackground(ImageView view,Bitmap src,
    Theme t,boolean identity){
+  applyBackground(view,src,t,identity,null);}
+ public static void applyBackground(ImageView view,Bitmap src,
+   Theme t,boolean identity,String stamp){
   if(view==null)return;
+  if(stamp!=null&&applyPrepared(view,stamp,t,identity))
+   return;
   bgRef=new WeakReference<>(view);
   parallaxDepth=clamp(t.depth);
   if(t.depth<=0){
@@ -74,7 +215,8 @@ public final class Depth{
   if(src==null){view.setImageBitmap(null);
    BackgroundBlur.clearEffect(view);return;}
   int sharp=effectiveSharpness(t,identity);
-  String key=System.identityHashCode(src)+":"+sharp
+  String key=stamp!=null?preparedKey(stamp,t,identity)
+   :System.identityHashCode(src)+":"+sharp
    +":"+clamp(t.depth)+":"+(t.dark?"d":"l");
   wantedKey=key;
   // Zoom estavel durante o arrasto da nitidez (1.91): margem
@@ -106,6 +248,7 @@ public final class Depth{
    Bitmap out;
    synchronized(Depth.class){
     out=src==null?null:render(baseFor(src),sharp,depth,dark);}
+   if(out!=null)putPreparedKey(key,out);
    if(out!=null)ActionNet.ui(null,()->{
     if(!key.equals(wantedKey))return; // troca mais nova venceu
     cachedSrc=src;cachedOut=out;cachedKey=key;

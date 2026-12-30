@@ -1,0 +1,297 @@
+package com.victor.drawingv.core;
+import android.content.Context;import android.graphics.*;
+import android.graphics.drawable.Drawable;
+import java.io.*;import java.util.*;
+
+/** Pacotes de icones (1.98, tema Vidro Pastel aprovado por
+ *  ele em 2026-12-30): o pacote PADRAO e o de sempre (glifo
+ *  em gradiente de core/Icons, intocado); o VIDRO PASTEL e
+ *  um pacote A MAIS, selecionavel em Temas > Icones, com os
+ *  55 icones aprovados (squircle vidro pastel em degrade,
+ *  glifo branco em relevo) cobrindo TODAS as ocorrencias
+ *  mapeadas do app. Trocar e voltar e um toque; o padrao
+ *  continua sendo o atual (nada e imposto nem apagado).
+ *  Os 55 viajam numa folha unica WebP com alfa em base64
+ *  (assets/icones-vidro-pastel.webp.b64, celula 256px,
+ *  grade 8x7, ~269KB — mesmo caminho dos fundos 1.83/1.92),
+ *  decodificada uma vez e guardada em cache; cada icone e
+ *  recortado da folha. Capas de pasta/prancheta/livro e
+ *  fotos do usuario NAO sao icones e nao entram aqui: so
+ *  a capa VAZIA (sem foto) usa o icone da funcao, como ja
+ *  usava o glifo. Tamanho: o mesmo controle de sempre
+ *  (Temas > Menu e tamanhos > Tamanho dos icones, chave
+ *  iconScale); no tamanho padrao o squircle ocupa a caixa
+ *  do icone inteira (presenca da referencia, nada minusculo
+ *  nem encolhido dentro de tile/caixa extra). */
+public final class IconPack{
+ private IconPack(){}
+ public static final String KEY="iconPack";
+ public static final String PADRAO="padrao";
+ public static final String VIDRO_PASTEL="vidro-pastel";
+ public static String valid(String v){
+  return VIDRO_PASTEL.equals(v)?VIDRO_PASTEL:PADRAO;}
+ public static boolean pastel(Theme t){
+  return t!=null&&VIDRO_PASTEL.equals(t.iconPack);}
+ // Pacote vigente p/ chamada so com glifo (capa vazia,
+ // placeholder de livro): Theme atualiza a cada leitura.
+ static volatile String current=PADRAO;
+ public static void setCurrent(String v){current=valid(v);}
+ public static boolean pastelCurrent(){
+  return VIDRO_PASTEL.equals(current);}
+ // Ordem da folha (grade 8 colunas x 7 linhas, celula 256):
+ // os 55 icones aprovados, um por funcao semantica.
+ static final String[] KEYS={
+  "inicio","pastas","pranchetas","cores","livros","aulas",
+  "inspiracao","sites","museu","ajuda","temas","backup",
+  "perfil","adicionar","buscar","ordenar","selecionar",
+  "limpar-selecao","importar","importar-pastas","excluir",
+  "lixeira","conectar","enquadrar","zoom-normal",
+  "girar-recarregar","avancar","retornar","copiar-link",
+  "abrir-externo","voltar-padrao","tirar","favorito",
+  "fonte","senha","drive","mini-player","acessibilidade",
+  "limpar-cache","tempo-estudo","animacoes","menu-tamanhos",
+  "janelas","profundidade","mesclar","paletas","galeria",
+  "imagem-inferior","claro","escuro","grade",
+  "configuracoes","quadrada","arredondada","sobre"};
+ static final int COLS=8,CELL=256;
+ public static int count(){return KEYS.length;}
+ static int indexOf(String key){
+  for(int i=0;i<KEYS.length;i++)if(KEYS[i].equals(key))return i;
+  return -1;}
+
+ private static Bitmap sheet;
+ private static Context appCtx;
+ static{ActionNet.registerCache("icon-pack",level->{
+  synchronized(IconPack.class){sheet=null;}});}
+ /** Contexto p/ ler a folha (MainActivity/Theme registram). */
+ public static void init(Context c){
+  if(c!=null)appCtx=c.getApplicationContext();}
+ /** Prepara a folha fora da UI (abrir Temas > Icones ou
+  *  ligar o pacote): trocar nao espera decode. */
+ public static void preload(Context c){
+  init(c);
+  if(sheet!=null)return;
+  ActionNet.interactive("iconpack:sheet",()->sheet());}
+ static Bitmap sheet(){
+  Bitmap s=sheet;if(s!=null&&!s.isRecycled())return s;
+  synchronized(IconPack.class){
+   if(sheet!=null&&!sheet.isRecycled())return sheet;
+   Context c=appCtx;if(c==null)return null;
+   try(InputStream in=c.getAssets().open(
+     "icones-vidro-pastel.webp.b64")){
+    ByteArrayOutputStream txt=new ByteArrayOutputStream();
+    byte[] buf=new byte[8192];int n;
+    while((n=in.read(buf))>0)txt.write(buf,0,n);
+    byte[] webp=android.util.Base64.decode(txt.toByteArray(),
+     android.util.Base64.DEFAULT);
+    sheet=BitmapFactory.decodeByteArray(webp,0,webp.length);
+   }catch(Exception ignored){sheet=null;}
+   return sheet;}}
+ /** Drawable do icone da chave, ocupando a caixa inteira
+  *  (o squircle ja tem respiro proprio na arte aprovada).
+  *  Folha indisponivel = null e quem chama cai no glifo
+  *  padrao (nunca icone em branco). */
+ public static Drawable drawable(final String key){
+  final int idx=indexOf(key);if(idx<0)return null;
+  if(sheet()==null)return null;
+  return new Drawable(){
+   public void draw(Canvas c){
+    Bitmap s=sheet();if(s==null)return;
+    Rect b=getBounds();if(b.width()<=0||b.height()<=0)return;
+    int sx=(idx%COLS)*CELL,sy=(idx/COLS)*CELL;
+    Paint p=new Paint(Paint.ANTI_ALIAS_FLAG
+     |Paint.FILTER_BITMAP_FLAG);
+    c.drawBitmap(s,new Rect(sx,sy,sx+CELL,sy+CELL),b,p);}
+   public void setAlpha(int a){}
+   public void setColorFilter(ColorFilter f){}
+   public int getOpacity(){return PixelFormat.TRANSLUCENT;}};}
+
+ /** Chave do pacote p/ um rotulo+glifo do app. O rotulo
+  *  manda (funcao semantica); o glifo e a reserva p/ rotulo
+  *  dinamico (nome de pasta/site/aula/artista/obra) e p/
+  *  chamada so com glifo (capa vazia, placeholder, +).
+  *  Retorna null so p/ glifo desconhecido sem rotulo
+  *  conhecido — ai o glifo padrao continua (nao e funcao
+  *  mapeada). */
+ public static String keyFor(String label,String glyph){
+  String l=label==null?"":label.trim();
+  if(l.startsWith("✓ "))l=l.substring(2).trim();
+  String s=l.toLowerCase(Locale.ROOT);
+  if(!s.isEmpty()){
+   // especificos primeiro: a palavra forte da funcao
+   if(has(s,"museu"))return "museu";
+   if(has(s,"com senha"))return "senha";
+   if(has(s,"drive"))return "drive";
+   if(has(s,"mini player"))return "mini-player";
+   if(has(s,"acessibilidade"))return "acessibilidade";
+   if(has(s,"limpar cache"))return "limpar-cache";
+   if(has(s,"tempo de estudo"))return "tempo-estudo";
+   if(has(s,"animações")||has(s,"animacoes"))return "animacoes";
+   if(has(s,"janelas flutuantes"))return "janelas";
+   if(has(s,"profundidade"))return "profundidade";
+   if(has(s,"mesclar"))return "mesclar";
+   if(has(s,"imagem inferior")||has(s,"usar como inferior")
+     ||has(s,"usar imagem lida como inferior")
+     ||has(s,"regular gradiente")||has(s,"gradiente da"))
+    return "imagem-inferior";
+   if(has(s,"menu e tamanhos"))return "menu-tamanhos";
+   if(has(s,"conectar"))return "conectar";
+   if(has(s,"enquadrar"))return "enquadrar";
+   if(has(s,"zoom normal"))return "zoom-normal";
+   if(has(s,"girar")||has(s,"recarregar"))
+    return "girar-recarregar";
+   if(has(s,"avançar")||has(s,"avancar"))return "avancar";
+   if(has(s,"copiar link"))return "copiar-link";
+   if(has(s,"abrir no navegador")||has(s,"abrir o link")
+     ||has(s,"abrir fora"))return "abrir-externo";
+   if(has(s,"voltar ao padrão")||has(s,"voltar ao padrao"))
+    return "voltar-padrao";
+   if(has(s,"retornar")||has(s,"voltar ao começo")
+     ||has(s,"voltar ao comeco"))return "retornar";
+   if(has(s,"tirar selecionada"))return "tirar";
+   if(has(s,"favorit"))return "favorito";
+   if(has(s,"lixeira"))return "lixeira";
+   if(has(s,"excluir"))return "excluir";
+   if(has(s,"selecionar todas")||has(s,"selecionar tudo"))
+    return "selecionar";
+   if(has(s,"limpar seleção")||has(s,"limpar selecao")
+     ||has(s,"limpar busca")||has(s,"limpar escolha")
+     ||s.equals("neutro"))return "limpar-selecao";
+   if(has(s,"ordenar"))return "ordenar";
+   if(has(s,"buscar"))return "buscar";
+   if(has(s,"adicionar das pastas")
+     ||has(s,"importar selecionadas"))return "importar-pastas";
+   if(has(s,"copiar para pasta")||has(s,"mover para pasta"))
+    return "pastas";
+   if(has(s,"enviar para prancheta"))return "pranchetas";
+   if(has(s,"baixar fonte")||has(s,"site de fontes")
+     ||s.equals("fonte")||s.equals("fontes")
+     ||has(s,"instalar da memória")
+     ||has(s,"instalar da memoria"))return "fonte";
+   if(has(s,"baixar")||has(s,"exportar"))return "backup";
+   if(has(s,"importar imagens"))return "adicionar";
+   if(has(s,"importar"))return "importar";
+   if(has(s,"nova pasta")||has(s,"nova prancheta")
+     ||has(s,"nova inspiração")||has(s,"adicionar")
+     ||has(s,"salvar site"))return "adicionar";
+   if(has(s,"remover"))return "tirar";
+   if(has(s,"como usar")||s.equals("ajuda"))return "ajuda";
+   if(s.equals("sobre")||has(s,"sobre o drawing"))
+    return "sobre";
+   if(has(s,"ver na inicial")||has(s,"ver inicial")
+     ||s.equals("início")||s.equals("inicio"))return "inicio";
+   if(has(s,"claro")||has(s,"textos pretos"))return "claro";
+   if(has(s,"escuro")||has(s,"textos brancos"))
+    return "escuro";
+   if(has(s,"quadrada"))return "quadrada";
+   if(has(s,"arredondada")||has(s,"redonda")
+     ||has(s,"círculo")||has(s,"circulo")||has(s,"oval")
+     ||has(s,"squircle"))return "arredondada";
+   if(has(s,"panorâmica")||has(s,"panoramica"))
+    return "imagem-inferior";
+   if(has(s,"detalhada")||s.equals("lista")
+     ||has(s,"pinterest (lista)")||s.equals("só texto")
+     ||s.equals("so texto"))return "menu-tamanhos";
+   if(has(s,"grade")||has(s,"organização")
+     ||has(s,"organizacao")||has(s,"miniaturas")
+     ||has(s,"ir para a página")||has(s,"ir para a pagina")
+     ||s.equals("só ícones")||s.equals("so icones")
+     ||has(s,"pinterest (padrão)")
+     ||has(s,"pinterest (padrao)"))return "grade";
+   if(has(s,"paleta do app")||has(s,"cores dos botões")
+     ||has(s,"cores dos botoes")||has(s,"extrair paleta")
+     ||has(s,"gerar paleta")||has(s,"harmonia"))
+    return "cores";
+   if(has(s,"paleta"))return "paletas";
+   if(has(s,"estilo das"))return "grade";
+   if(has(s,"foto de perfil"))return "perfil";
+   if(has(s,"galeria")||has(s,"trocar foto")
+     ||has(s,"escolher foto")||has(s,"trocar capa")
+     ||has(s,"capa da inicial")||has(s,"imagem de fundo"))return "galeria";
+   if(has(s,"tema do usuário")||has(s,"tema do usuario")
+     ||has(s,"perfil")||has(s,"nome e foco"))
+    return "perfil";
+   if(has(s,"gerar com ia")||has(s,"app inteiro")
+     ||has(s,"inspiração")||has(s,"inspiracao"))
+    return "inspiracao";
+   if(has(s,"aula")||has(s,"youtube"))return "aulas";
+   if(has(s,"livros")||has(s,"leitor")||has(s,"pdf"))
+    return "livros";
+   if(has(s,"prancheta"))return "pranchetas";
+   if(has(s,"pasta"))return "pastas";
+   if(has(s,"cores")||s.equals("cor"))return "cores";
+   if(has(s,"site")||has(s,"redes")
+     ||has(s,"bancos referência")
+     ||has(s,"bancos referencia"))return "sites";
+   if(has(s,"backup"))return "backup";
+   if(has(s,"temas")||has(s,"editar")||has(s,"renomear")
+     ||has(s,"notas")||has(s,"material")
+     ||has(s,"tema em uso"))return "temas";
+   if(has(s,"configurar")||has(s,"configurações")
+     ||has(s,"configuracoes")||s.equals("ícones")
+     ||s.equals("icones"))return "configuracoes";
+  }
+  return keyForGlyph(glyph);}
+ static boolean has(String s,String part){return s.contains(part);}
+ /** Reserva pelo glifo atual: cada glifo do app cai na
+  *  funcao dele no pacote (capa vazia de pasta ▦ =
+  *  pastas, de prancheta ▣ = pranchetas, placeholder de
+  *  livro ▤ = livros, + flutuante ＋ = adicionar...). */
+ public static String keyForGlyph(String glyph){
+  if(glyph==null)return null;
+  switch(glyph){
+   case "⌂":return "inicio";
+   case "▦":return "pastas";
+   case "▣":return "pranchetas";
+   case "◐":return "cores";
+   case "▤":return "livros";
+   case "▶":return "aulas";
+   case "✦":return "inspiracao";
+   case "◎":return "sites";
+   case "🏛":return "museu";
+   case "?":return "ajuda";
+   case "✎":return "temas";
+   case "⬇":return "backup";
+   case "◉":return "perfil";
+   case "＋":case "+":return "adicionar";
+   case "⌕":return "buscar";
+   case "⇅":return "ordenar";
+   case "✓":return "selecionar";
+   case "○":return "limpar-selecao";
+   case "⬆":return "importar";
+   case "📥":return "importar-pastas";
+   case "🗑":return "excluir";
+   case "♻":return "lixeira";
+   case "🔗":return "conectar";
+   case "⌖":return "enquadrar";
+   case "⟳":return "girar-recarregar";
+   case "→":return "avancar";
+   case "↩":return "retornar";
+   case "⧉":return "copiar-link";
+   case "↗":return "abrir-externo";
+   case "↺":return "voltar-padrao";
+   case "−":case "✕":return "tirar";
+   case "★":return "favorito";
+   case "Aa":return "fonte";
+   case "🔒":return "senha";
+   case "☁":return "drive";
+   case "♪":return "mini-player";
+   case "♿":return "acessibilidade";
+   case "🧹":return "limpar-cache";
+   case "◷":return "tempo-estudo";
+   case "☰":return "menu-tamanhos";
+   case "▭":return "imagem-inferior";
+   case "☀":return "claro";
+   case "☾":return "escuro";
+   default:return null;}}
+ /** Rotulo de exibicao no pacote: tira o glifo solto que
+  *  alguns rotulos carregam no texto (ex.: "⟳ Recarregar
+  *  página" do site aberto) p/ nao vazar icone antigo ao
+  *  lado do Vidro Pastel. No padrao, texto intacto. */
+ public static String displayLabel(String label,Theme t){
+  if(label==null||!pastel(t))return label;
+  String[] pre={"▭ ","⟳ ","→ ","⧉ ","↗ ","↩ ","🏛 ","⬇ ","← "};
+  for(String p:pre)if(label.startsWith(p))
+   return label.substring(p.length());
+  return label;}
+}

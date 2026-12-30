@@ -13,6 +13,7 @@ public class Theme{
  public int depth=Depth.DEFAULT; // 1.90: profundidade de campo (0-100, 0=visual anterior exato)
  public static int clampPopupBlur(int v){return Math.max(0,Math.min(100,v));}
  public String menuStyle="pinterest";
+ public String iconPack=IconPack.PADRAO; // 1.98 pacote de icones (Temas > Icones)
  public String buttonColorMode=ButtonColors.FUNDO; public int[] buttonPalette;
  // Foto de perfil (1.70, Temas > Foto de perfil): formato, tamanho e
  // borda opcional valem na inicial E no perfil. Chaves Store:
@@ -22,7 +23,7 @@ public class Theme{
  public int buttonColor(int idx){return buttonPalette[Math.floorMod(idx,buttonPalette.length)];}
  public int buttonColor2(int idx){return buttonPalette[Math.floorMod(idx+1,buttonPalette.length)];} public int buttonScale=100,iconScale=100,textScale=100; // organizacao/tamanhos do menu (1.31)
  public Theme(Store st){store=st;mode=ThemeModes.resolve(st);renaissance=ThemeModes.RENASCIMENTO.equals(mode);userTheme=ThemeModes.USUARIO.equals(mode);
-  dark=ThemeModes.darkFor(mode,st);font=st.s("font","Padrão");a11y=st.b("a11y",false);accent=st.i("accent",renaissance?Renaissance.paletteFor(null)[0]:ThemeIdentity.palette(dark)[0]);accent2=st.i("accent2",renaissance?Renaissance.paletteFor(null)[1]:ThemeIdentity.palette(dark)[1]);bgSharpness=Math.max(0,Math.min(100,st.i("bgsharp",st.i("bgop",55))));menuStyle=st.s("menuStyle","pinterest");
+  dark=ThemeModes.darkFor(mode,st);font=st.s("font","Padrão");a11y=st.b("a11y",false);accent=st.i("accent",renaissance?Renaissance.paletteFor(null)[0]:ThemeIdentity.palette(dark)[0]);accent2=st.i("accent2",renaissance?Renaissance.paletteFor(null)[1]:ThemeIdentity.palette(dark)[1]);bgSharpness=Math.max(0,Math.min(100,st.i("bgsharp",st.i("bgop",55))));menuStyle=st.s("menuStyle","pinterest");iconPack=IconPack.valid(st.s(IconPack.KEY,IconPack.PADRAO));IconPack.setCurrent(iconPack);IconPack.init(st.ctx);
   if(!st.b("menuStyleV135",false)){ // migra uma vez p/ o layout Pinterest,
    // preservando estilo diferente que ele ja tenha escolhido de proposito
    if("grade2".equals(menuStyle)){menuStyle="pinterest";st.putS("menuStyle",menuStyle);}

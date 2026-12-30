@@ -1,12 +1,44 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **1.97 / versionCode 98** (29/12/2026).
+Snapshot completo do app em **1.98 / versionCode 99** (30/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 1.96:
+Mudanças desde o snapshot 1.97:
+- **1.98**: (1) **Ícones Vidro Pastel** (`core/IconPack` +
+  `themes/IconPackSettings`, Temas > Ícones): pacote A MAIS
+  selecionável com os 55 ícones aprovados (folha única WebP
+  com alfa em base64, `assets/icones-vidro-pastel.webp.b64`,
+  célula 256px grade 8×7), valendo TOTAL pelo caminho único
+  `Icons.iconFor`/`PinterestMenu` (rótulo manda, glifo é
+  reserva p/ rótulo dinâmico e chamada só com glifo: capa
+  vazia, placeholder, + flutuante). Pacote **Padrão** é o
+  glifo em gradiente de sempre, preservado exatamente e
+  continua sendo o atual; trocar/voltar em 1 toque. Tamanho
+  pelo `iconScale` de sempre; squircle ocupa a caixa inteira.
+  Chave `iconPack` no backup (validada; antigo mantém).
+  **Não volte** ícone de função fora de `Icons`/`IconPack`,
+  pacote novo apagando/homogeneizando o padrão nem capa com
+  foto/foto do usuário virando ícone. (2) **Fundo
+  Renascimento atrasado corrigido na raiz**: era cache de 3
+  obras cheias p/ 12 páginas + decode na fila IO + render
+  distante assíncrono depois de apresentar. Agora fundo
+  final de cada página **preparado antes** (`Depth`
+  PREPARED memória com teto em bytes + disco
+  `files/bg-prepared` sem perda; `Renaissance.preloadAll`/
+  `ThemeIdentity.preloadBoth` fora da UI ao abrir/trocar/
+  mudar ajuste; `MainActivity.applyBackground` aplica o
+  preparado no mesmo quadro, antes do crossfade; não
+  preparado nasce no neutro do tema ativo e prepara na lane
+  prioritária, nunca obra da página anterior). Quatro temas,
+  profundidade/parallax e composta 1.97 intactos (vazamento
+  da composta que ele deixou pra lá **não** reabrir).
+  **Não volte** fundo de página decodificando/renderizando
+  depois de apresentar nem cache pequeno de obras cheias
+  como caminho de exibição.
+Mudanças 1.97:
 - **1.97**: **vazamento lateral da composta fechado** (print dele
   na 1.96: braço/orelha da inferior na lateral esquerda por
   cima da capa, fora da faixa de dissolução). Causa: o
@@ -397,7 +429,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 1.97, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 1.98, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -509,7 +541,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→1.97 (causas e correções)
+README.md                  histórico completo 1.0→1.98 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```

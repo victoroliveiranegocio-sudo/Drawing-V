@@ -45,7 +45,7 @@ public class BackgroundBlur{
    view.setImageBitmap(r<1f?bitmap:fallback(bitmap,sharpness,r));
   }
  }
- static void clearEffect(ImageView view){
+ public static void clearEffect(ImageView view){
   if(Build.VERSION.SDK_INT>=31)BackgroundBlur31.apply(view,0f);
  }
  /** Android antigo: reduz, aplica box blur separavel e devolve para

@@ -14,8 +14,14 @@ import java.util.*;
  *  a foto propria guardada so aparece no Tema do usuario. Pagina sem obra propria herda a mais
  *  proxima coerente (mapa abaixo). Imagens viajam em base64 em
  *  assets (repositorio so aceita texto, mesmo caminho das
- *  identidades 1.83), decode fora da UI, cache pequeno (3 fundos
- *  cheios) p/ nao atrasar abertura nem rolagem (1.91 intacta). */
+ *  identidades 1.83), decode fora da UI. 1.98: o fundo de
+ *  cada pagina e PREPARADO antes (final distante dimensionado
+ *  em core/Depth, memoria+disco, as 12 obras) e pre-carregado
+ *  ao abrir/trocar p/ o tema — apresentar a pagina aplica o
+ *  fundo certo no mesmo quadro. Era: cache de 3 obras cheias
+ *  + decode na fila IO + render distante depois = obra
+ *  surgindo atrasada em todo o app. O cache de 3 fontes cheias
+ *  fica so p/ composta da inicial/Museu/previa de regulador. */
 public final class Renaissance{
  private Renaissance(){}
  public static final String MODE="renascimento";
@@ -101,20 +107,89 @@ public final class Renaissance{
     return size()>3;}};
  static{ActionNet.registerCache("renaissance-bg",level->{
   synchronized(CACHE){CACHE.clear();}});}
- /** Fundo cheio da pagina fora da UI (cache de 3); devolve ja
-  *  se estiver em memoria. Fundo antigo fica ate o novo chegar:
-  *  trocar de pagina nunca pisca nem trava (1.91). */
+ /** Fundo cheio da pagina fora da UI (cache de 3 fontes);
+  *  devolve ja se estiver em memoria. */
  public static void loadBackground(Context c,String title,
   java.util.function.Consumer<Bitmap> cb){
   final String art=artFor(title);
   synchronized(CACHE){Bitmap hit=CACHE.get(art);
    if(hit!=null){cb.accept(hit);return;}}
   final Context app=c.getApplicationContext();
-  ActionNet.io("renaissance:"+art,()->{
+  ActionNet.interactive("renaissance:"+art,()->{
    Bitmap b=decodeAsset(app,art,0);
    if(b!=null)synchronized(CACHE){CACHE.put(art,b);}
    final Bitmap out=b;
    ActionNet.ui(null,()->cb.accept(out));});}
+ public static String stampFor(String title){
+  return "renascimento:"+artFor(title);}
+ public static Bitmap cachedSource(String title){
+  synchronized(CACHE){return CACHE.get(artFor(title));}}
+ /** Todas as obras unicas, na ordem das paginas. */
+ static List<String> allArts(){
+  List<String> out=new ArrayList<>();
+  for(String[] p:PAGE_ART)if(!out.contains(p[1]))out.add(p[1]);
+  return out;}
+ /** Prepara o fundo final da pagina (disco -> decode ->
+  *  render distante) fora da UI, na lane prioritaria: e o
+  *  caminho de quem chegou numa pagina ainda nao preparada
+  *  (primeira vez), sem fila IO atras de miniatura. */
+ public static void loadPrepared(Context c,String title,
+   Theme t,java.util.function.Consumer<Bitmap> cb){
+  final String stamp=stampFor(title);
+  Bitmap hit=Depth.prepared(stamp,t,true);
+  if(hit!=null){cb.accept(hit);return;}
+  final Context app=c.getApplicationContext();
+  final String art=artFor(title);
+  ActionNet.interactive("rena-prepared:"+stamp+"|"+t.depth,()->{
+   Bitmap out=prepareArt(app,art,t);
+   ActionNet.ui(null,()->cb.accept(out));});}
+ static Bitmap prepareArt(Context app,String art,Theme t){
+  String stamp="renascimento:"+art;
+  Bitmap hit=Depth.prepared(stamp,t,true);
+  if(hit!=null)return hit;
+  Bitmap disk=Depth.loadDisk(app,stamp,t,true);
+  if(disk!=null)return disk;
+  Bitmap src;
+  synchronized(CACHE){src=CACHE.get(art);}
+  if(src==null){
+   src=decodeAsset(app,art,0);
+   if(src!=null)synchronized(CACHE){CACHE.put(art,src);}}
+  if(src==null)return null;
+  Bitmap out=Depth.prepareSync(stamp,src,t,true);
+  if(out!=null)Depth.storeDisk(app,stamp,t,true,out);
+  return out;}
+ /** Pre-carrega os fundos preparados de TODAS as paginas
+  *  fora da UI (uma thread da lane IO, pagina atual primeiro):
+  *  ao abrir com Renascimento ativo, ao trocar p/ ele e ao
+  *  mudar profundidade/nitidez. Depois disso, trocar de
+  *  pagina e voltar nao decodifica nem renderiza nada — o
+  *  fundo ja esta pronto quando a pagina aparece. Em
+  *  profundidade 0 (obra cheia exata, ~9,8MB cada) prepara
+  *  so atual/Inicio/Temas e as recentes ficam em cache;
+  *  primeira visita as demais decodifica na lane prioritaria. */
+ public static void preloadAll(Context c,Theme t,
+   String currentTitle){
+  if(c==null||t==null||!t.renaissance)return;
+  final Context app=c.getApplicationContext();
+  final String first=artFor(currentTitle);
+  String key="rena-preload:"+t.depth+"|"+t.bgSharpness
+   +"|"+(t.dark?"d":"l")+"|"+first;
+  ActionNet.io(key,()->{
+   List<String> arts=allArts();
+   arts.remove(first);arts.add(0,first);
+   if(t.depth<=0){
+    for(String art:new String[]{"inicio-criacao-de-adao",
+      "temas-a-primavera",first}) // atual por ultimo: nao despeja
+     prepareArt(app,art,t);
+    return;}
+   for(String art:arts)prepareArt(app,art,t);
+   // Fontes de Temas/Inicio pinadas p/ previa de regulador
+   // e composta (cache de 3; o resto vive no preparado).
+   for(String art:new String[]{"temas-a-primavera",
+     "inicio-criacao-de-adao"}){
+    synchronized(CACHE){if(CACHE.containsKey(art))continue;}
+    Bitmap b=decodeAsset(app,art,0);
+    if(b!=null)synchronized(CACHE){CACHE.put(art,b);}}});}
  /** Miniatura da obra p/ os cards do Museu (decode amostrado,
   *  fora da UI, sem guardar bitmap cheio). */
  public static void loadThumb(Context c,String art,int maxPx,

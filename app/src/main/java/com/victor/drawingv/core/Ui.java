@@ -32,7 +32,7 @@ public class Ui{
  public static Button pill(Context c,Theme t,String s,View.OnClickListener cb){
   return pill(c,t,s,cb,0,true);}
  public static Button pill(Context c,Theme t,String s,View.OnClickListener cb,int idx,boolean selected){
-  Button b=new Button(c);b.setText(s);b.setAllCaps(false);
+  Button b=new Button(c);b.setText(IconPack.displayLabel(s,t));b.setAllCaps(false); // 1.98 sem glifo solto no Vidro Pastel
   b.setGravity(Gravity.CENTER);b.setMinWidth(0);b.setMaxLines(3);
   readableShadow(b,t);b.setTypeface(t.typeface(true));
   b.setTextSize(t.scaledText(15));b.setMinHeight(t.scaled(t.a11y?132:96,t.buttonScale));

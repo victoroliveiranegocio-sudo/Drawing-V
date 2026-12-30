@@ -1,0 +1,113 @@
+package com.victor.drawingv.themes;
+import android.content.*;import android.view.*;import android.widget.*;
+import com.victor.drawingv.core.*;import java.util.*;
+/** Temas > Icones (1.98): pacote de icones selecionavel na
+ *  Loja de temas. PADRAO = glifos em gradiente de sempre,
+ *  preservados exatamente; VIDRO PASTEL = pacote a mais
+ *  aprovado por ele (squircle vidro pastel, glifo branco em
+ *  relevo) valendo em todas as paginas/ocorrencias mapeadas.
+ *  Trocar e voltar em um toque, sem impor o novo: o padrao
+ *  continua sendo o atual. Tamanho pelo controle de sempre
+ *  (iconScale, o mesmo de Menu e tamanhos), com previa dos
+ *  dois pacotes lado a lado no tamanho escolhido. */
+public class IconPackSettings{
+ public static View build(Host h){
+  Context c=h.activity();Theme t=h.theme();Store st=h.store();
+  IconPack.preload(c); // folha pronta antes de trocar
+  LinearLayout col=Ui.col(c);
+  col.addView(Ui.text(c,t,"Ícones",28,true));
+  boolean pastel=IconPack.pastel(t);
+  col.addView(Ui.sub(c,t,"Pacote em uso: "
+   +(pastel?"Vidro Pastel":"Padrão")
+   +". O Padrão são os glifos em gradiente de sempre; o "
+   +"Vidro Pastel é um pacote a mais, com squircle de vidro "
+   +"pastel e glifo branco em relevo, valendo para todas as "
+   +"páginas e funções. Trocar e voltar é um toque — nada "
+   +"do pacote atual é apagado. Capas com foto e suas "
+   +"imagens não mudam. Arraste da borda para voltar."));
+  col.addView(Ui.text(c,t,"Pacote de ícones",19,true));
+  List<View> packs=new ArrayList<>();
+  packs.add(packTile(h,IconPack.PADRAO,"Padrão","✎","Temas",
+   !pastel,0));
+  packs.add(packTile(h,IconPack.VIDRO_PASTEL,"Vidro Pastel",
+   "✎","Temas",pastel,1));
+  Ui.grid(c,col,packs,2);
+  col.addView(Ui.text(c,t,"Prévia",19,true));
+  col.addView(Ui.sub(c,t,"Os dois pacotes no tamanho "
+   +"escolhido abaixo. A prévia do Vidro Pastel já nasce "
+   +"com presença: o squircle ocupa a caixa do ícone "
+   +"inteira, sem encolher dentro de caixa extra."));
+  String[][] sample={{"⌂","Início"},{"▦","Pastas"},
+   {"▣","Pranchetas"},{"◐","Cores"},{"▤","Livros"},
+   {"◎","Sites"},{"🏛","Museu de Bolso"},{"◉","Perfil"}};
+  col.addView(Ui.text(c,t,"Padrão",17,true));
+  col.addView(previewRow(h,sample,IconPack.PADRAO));
+  col.addView(Ui.text(c,t,"Vidro Pastel",17,true));
+  col.addView(previewRow(h,sample,IconPack.VIDRO_PASTEL));
+  col.addView(Ui.text(c,t,"Tamanho dos ícones",19,true));
+  col.addView(Ui.sub(c,t,"Mesmo controle de Menu e "
+   +"tamanhos: vale para os dois pacotes, menu do +, "
+   +"páginas, janelas e o botão + flutuante."));
+  final TextView tv=Ui.text(c,t,
+   "Tamanho dos ícones: "+t.iconScale+"%",17,true);
+  col.addView(tv);
+  SeekBar sb=Ui.seek(c,t);sb.setMax(90); // 70% a 160%
+  sb.setProgress(Theme.clampScale(t.iconScale)-70);
+  sb.setContentDescription("Tamanho dos ícones");
+  sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+   public void onProgressChanged(SeekBar s,int p,boolean u){
+    if(!u)return;
+    tv.setText("Tamanho dos ícones: "
+     +Theme.clampScale(p+70)+"%");}
+   public void onStartTrackingTouch(SeekBar s){}
+   public void onStopTrackingTouch(SeekBar s){
+    // 1.91: grava sem reconstruir/pular; volta atualizada.
+    h.store().putIQuiet("iconScale",
+     Theme.clampScale(s.getProgress()+70));
+    h.sliderSaved();h.rebuild();}});
+  col.addView(sb);
+  col.addView(Ui.sub(c,t,"Esquerda: menor • Direita: maior"));
+  h.setPlusOptions(PlusOption.page("Temas","✎",
+   ()->h.go("Temas")));
+  return Ui.scroll(c,col);}
+ static View packTile(Host h,String pack,String name,
+   String glyph,String sampleLabel,boolean active,int idx){
+  Context c=h.activity();Theme t=h.theme();
+  LinearLayout l=new LinearLayout(c);
+  l.setOrientation(LinearLayout.VERTICAL);
+  l.setGravity(Gravity.CENTER);
+  int pad=t.scaled(14,t.buttonScale);
+  l.setPadding(t.scaled(10,t.buttonScale),pad,
+   t.scaled(10,t.buttonScale),pad);
+  l.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+  l.setContentDescription(name+(active?" (em uso)":""));
+  l.setMinimumHeight(t.scaled(t.a11y?180:120,t.buttonScale));
+  ImageView iv=new ImageView(c);
+  iv.setImageDrawable(Icons.iconForced(pack,sampleLabel,
+   glyph,idx,t));
+  int icon=t.scaled(110,t.iconScale);
+  l.addView(iv,new LinearLayout.LayoutParams(icon,icon));
+  TextView tv=Ui.text(c,t,(active?"✓ ":"")+name,14,true);
+  tv.setGravity(Gravity.CENTER);l.addView(tv);
+  l.setOnClickListener(v->{
+   if(active)return;
+   h.store().putS(IconPack.KEY,pack);
+   h.toast("Ícones: "+name);h.rebuild();});
+  return l;}
+ static View previewRow(Host h,String[][] sample,String pack){
+  Context c=h.activity();Theme t=h.theme();
+  LinearLayout row=Ui.row(c);
+  for(int i=0;i<sample.length;i++){
+   ImageView iv=new ImageView(c);
+   iv.setImageDrawable(Icons.iconForced(pack,sample[i][1],
+    sample[i][0],i,t));
+   iv.setContentDescription(sample[i][1]);
+   int icon=t.scaled(92,t.iconScale);
+   LinearLayout.LayoutParams lp=
+    new LinearLayout.LayoutParams(icon,icon);
+   lp.setMargins(6,6,6,6);row.addView(iv,lp);}
+  // Linha rolavel na horizontal: previa inteira sem apertar.
+  HorizontalScrollView hs=new HorizontalScrollView(c);
+  hs.setHorizontalScrollBarEnabled(false);hs.addView(row);
+  return hs;}
+}

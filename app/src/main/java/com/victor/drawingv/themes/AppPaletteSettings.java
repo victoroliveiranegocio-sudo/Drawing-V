@@ -44,7 +44,7 @@ public class AppPaletteSettings{
     LinearLayout preview=Ui.row(c);
     for(int j=0;j<3;j++){
      ImageView iv=new ImageView(c);
-     iv.setImageDrawable(Icons.icon("✦",j,t.dark,smart));
+     iv.setImageDrawable(Icons.sampleIcon("✦",j,t.dark,smart));
      int icon=t.scaled(84,t.iconScale);
      LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(icon,icon);
      lp.setMargins(6,0,6,0);preview.addView(iv,lp);}

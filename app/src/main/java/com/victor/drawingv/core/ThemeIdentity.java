@@ -57,11 +57,45 @@ public final class ThemeIdentity{
   Bitmap hit=dark?cachedDark:cachedLight;
   if(hit!=null){cb.accept(hit);return;}
   final Context app=c.getApplicationContext();
-  ActionNet.io(null,()->{
+  ActionNet.interactive("identity:"+(dark?"escuro":"claro"),()->{
    Bitmap out=decodeBackgroundSync(app,dark);
    ActionNet.ui(null,()->cb.accept(out));
   });
  }
+ public static Bitmap cachedLight(){return cachedLight;}
+ public static Bitmap cachedDark(){return cachedDark;}
+ public static String stampFor(boolean dark){
+  return "tema:"+(dark?"escuro":"claro");}
+ /** 1.98: fundo final preparado (Depth) da identidade,
+  *  disco -> decode -> render, fora da UI prioritaria. */
+ public static void loadPrepared(Context c,boolean dark,
+   Theme t,java.util.function.Consumer<Bitmap> cb){
+  final String stamp=stampFor(dark);
+  Bitmap hit=Depth.prepared(stamp,t,true);
+  if(hit!=null){cb.accept(hit);return;}
+  final Context app=c.getApplicationContext();
+  ActionNet.interactive("identity-prepared:"+stamp+"|"+t.depth,()->{
+   Bitmap out=prepareOne(app,dark,t);
+   ActionNet.ui(null,()->cb.accept(out));});}
+ static Bitmap prepareOne(Context app,boolean dark,Theme t){
+  String stamp=stampFor(dark);
+  Bitmap hit=Depth.prepared(stamp,t,true);
+  if(hit!=null)return hit;
+  Bitmap disk=Depth.loadDisk(app,stamp,t,true);
+  if(disk!=null)return disk;
+  Bitmap src=decodeBackgroundSync(app,dark);
+  if(src==null)return null;
+  Bitmap out=Depth.prepareSync(stamp,src,t,true);
+  if(out!=null)Depth.storeDisk(app,stamp,t,true,out);
+  return out;}
+ /** Pre-carrega claro E escuro preparados: trocar entre
+  *  eles tambem nasce pronto, sem fundo surgindo depois. */
+ public static void preloadBoth(Context c,Theme t){
+  if(c==null||t==null)return;
+  final Context app=c.getApplicationContext();
+  ActionNet.io("identity-preload:"+t.depth+"|"+t.bgSharpness,()->{
+   prepareOne(app,t.dark,t);
+   prepareOne(app,!t.dark,t);});}
  /** 1.95: decode sincrono p/ a montagem da composta unica
   *  (ja fora da UI); mesmo cache por modo. */
  public static Bitmap decodeBackgroundSync(Context c,

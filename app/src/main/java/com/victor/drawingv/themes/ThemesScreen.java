@@ -42,6 +42,9 @@ public class ThemesScreen{
    v->UserThemeSettings.open(h)));
   aparencia.add(Icons.menuTile(c,t,"🏛","Museu de Bolso",4,
    v->h.go("Museu de Bolso")));
+  aparencia.add(Icons.menuTile(c,t,"✎","Ícones",7,
+   v->h.show(IconPackSettings.build(h),"Ícones",
+    ()->IconPackSettings.build(h))));
   aparencia.add(Icons.menuTile(c,t,"◎","Profundidade de campo",6,
    v->h.show(DepthSettings.build(h),"Profundidade de campo",
     ()->DepthSettings.build(h))));

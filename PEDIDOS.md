@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-29, base 1.97/98.
+Ultima sincronizacao: 2026-12-30, base 1.98/99.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -42,7 +42,7 @@ Ultima sincronizacao: 2026-12-29, base 1.97/98.
 
 ## Paginas
 
-### App inteiro — feito (1.97)
+### App inteiro — feito (1.98)
 Vale para todas as paginas: navegacao e retorno, botao + flutuante,
 fade entre telas, tela toda no POCO M6 Pro, segurar imagem abre opcoes.
 Pedido executado na 1.70: animacoes sincronizadas sem atrasos/falhas,
@@ -138,7 +138,36 @@ rolagem, sem salto; total nos reguladores irmaos
 (profundidade, desfoque das janelas, tamanhos, foto de
 perfil, gradiente da inferior).
 
-### Inicio — feito (1.97)
+Correcao executada na 1.98 ("Pode fazer" 2026-12-30,
+relato dele: imagens de fundo do tema Renascimento
+surgindo atrasadas nas paginas, em todo o app): causas
+provadas no codigo — cache de so 3 obras cheias p/ 12
+paginas (despejo e re-decode a cada troca de pagina),
+decode assincrono na fila IO atras das miniaturas e um
+segundo salto assincrono no render do plano distante da
+profundidade (cache de 1 entrada), com a pagina
+aparecendo sobre o fundo anterior/neutro e a obra
+trocando depois. Agora o fundo final de cada pagina fica
+preparado antes (memoria com teto em bytes + disco sem
+perda, pre-carregado fora da UI ao abrir/trocar p/ o
+tema/mudar profundidade ou nitidez, pagina atual
+primeiro) e apresentar a pagina aplica o fundo certo no
+mesmo quadro, antes da transicao, sem decode nem render
+no caminho. Total: Inicio, Pastas e dentro, Pranchetas/
+board, Sites, Cores/paleta, Livros/leitor, Aulas,
+Inspiracao, Temas/secoes, Perfil, Backup, Ajuda/Sobre,
+Funcoes e Museu de Bolso, nos quatro temas (claro+escuro
+preparados juntos, foto do usuario igual, composta da
+inicial 1.97 intacta). Pagina ainda nao preparada
+(primeira vez apos atualizar/mudar ajuste, alguns
+segundos de preparacao em segundo plano) nasce no neutro
+do tema ativo, nunca com a obra da pagina anterior, e
+prepara na lane prioritaria. Profundidade 0% mantem a
+obra cheia exata (atual/Inicio/Temas preparadas, recentes
+em cache). Profundidade/parallax/janelas blur real/
+Museu/backup/fluidez intactos. So o POCO confirma.
+
+### Inicio — feito (1.98)
 Tela inicial: capa, foto de perfil, nome e foco, atalhos para as paginas.
 Correcao aplicada na 1.82 (atualizacao TOTAL do pedido do
 Perfil): capa, imagem inferior e foto de perfil em alta
@@ -340,7 +369,7 @@ Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
 lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
-### Temas — feito (1.97)
+### Temas — feito (1.98)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
 configuracoes dedicadas a cada pagina.
@@ -396,6 +425,27 @@ acervo offline do Renascimento — movimento/virada de
 chave, linha do tempo, 14 artistas com ficha, obras com
 imagem reusando os 12 fundos + fichas, para estudar hoje
 ligando as paginas do app, busca no acervo.
+
+Pedido executado na 1.98 ("Pode fazer" 2026-12-30,
+folha de contato aprovada por ele): tema de icones
+VIDRO PASTEL entra como pacote A MAIS selecionavel na
+Loja de temas (Temas > Icones e Temas - App inteiro >
+Icones), com os 55 icones aprovados (squircle vidro
+pastel em degrade, glifo branco em relevo) valendo TOTAL
+em todas as ocorrencias mapeadas: menu do +/Funcoes,
+Temas e secoes, Perfil, Backup, botao + flutuante, capas
+vazias de pasta/prancheta, placeholder de livro/site e
+acoes de cada pagina. Icones atuais preservados
+exatamente como pacote Padrao, que continua sendo o
+atual (nada imposto/apagado/homogeneizado); trocar e
+voltar em 1 toque, com previa dos dois pacotes. Tamanho
+pelo controle de sempre (Tamanho dos icones em Menu e
+tamanhos, tambem na pagina de Icones); no padrao o
+squircle ocupa a caixa do icone inteira, com presenca,
+sem encolher em tile/caixa extra. Capas com foto,
+miniaturas e fotos do usuario nao mudam. Backup guarda
+a escolha (backup antigo sem a chave mantem o pacote
+atual; tamanho ja viajava). So o POCO confirma.
 
 ### Backup — feito (1.89)
 Exportar total/parcial, importar backup do DRAWING V e do VICTOR CRIA,

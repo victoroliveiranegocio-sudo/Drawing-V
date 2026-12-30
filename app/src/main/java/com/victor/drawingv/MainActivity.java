@@ -9,7 +9,7 @@ import com.victor.drawingv.themes.*;import com.victor.drawingv.extras.*;import j
 public class MainActivity extends Activity implements Host{
  Store store;Theme theme;Nav nav=new Nav();FrameLayout content;
  List<PlusOption> plusOptions;
- String currentTitle="Início";int themeGen=0;ImageView bgView;Bitmap bgBitmap;String bgPath="\0";
+ String currentTitle="Início";int themeGen=0;ImageView bgView;Bitmap bgBitmap;String bgPath="\0";String bgSourceStamp=""; // 1.98 fonte do fundo p/ previa, nunca de outra pagina
  List<PlusOption> pendingPlus;java.util.function.BooleanSupplier pendingBack;
  View plusFab;float edgeDownX=-1,edgeDownY;
  long lastRebuildAt=0;boolean netRebuildQueued=false;
@@ -147,6 +147,11 @@ public class MainActivity extends Activity implements Host{
   // direito, presente em todas, abrindo as opcoes da pagina + Inicio.
   plusFab=fab("＋",1,36,v->openPlusMenu());root.addView(plusFab);
   setContentView(root);
+  // 1.98: fundos preparados de todas as paginas (Renascimento)
+  // /claro+escuro e folha de icones, fora da UI, ja na abertura:
+  // trocar de pagina nasce com o fundo certo, sem surgir depois.
+  preloadBackgrounds();
+  if(IconPack.pastel(theme))IconPack.preload(this);
   go("Início"); // sempre comeca na inicial; dai a pilha manda
   // 1.68: capas de Livros pre-aquecidas (disco->memoria, fila
   // limitada) p/ a miniatura ja estar pronta ao abrir a pagina,
@@ -313,6 +318,7 @@ public class MainActivity extends Activity implements Host{
   // 1.95: regulador solto (profundidade/nitidez/gradiente)
   // remonta a composta fora da UI; antiga fica ate a nova.
   HomeComposite.refreshAsync(this,store,theme);
+  preloadBackgrounds(); // 1.98 fundos repreparados no ajuste novo
   Nav.Entry e=nav.top();
   if(e!=null){e.themeGen=themeGen;snapshotGens(e);}
   lastRebuildAt=System.currentTimeMillis();
@@ -392,6 +398,17 @@ public class MainActivity extends Activity implements Host{
   Nav.Entry e=nav.top();if(e==null)return;
   if(e.factory!=null){rebuildEntry(e);swapInstant(e.view);plusOptions=e.plusOptions;currentTitle=e.title;updateChrome(e);ImageLoader.wake();}
  }
+ /** 1.98: pre-carrega os fundos preparados do tema ativo
+  *  (todas as obras do Renascimento; claro+escuro; foto do
+  *  usuario e uma so e prepara no applyBackground). Fora da
+  *  UI, dedupe pela rede: chamar de novo sem mudar ajuste
+  *  nao refaz nada (cache preparado responde). */
+ void preloadBackgrounds(){
+  if(theme==null)return;
+  if(theme.renaissance)
+   Renaissance.preloadAll(this,theme,currentTitle);
+  else if(!userPhotoActive())
+   ThemeIdentity.preloadBoth(this,theme);}
  void applyBackground(){
   if(bgView==null)return;
   String path=store.s("bgphoto","");
@@ -404,23 +421,56 @@ public class MainActivity extends Activity implements Host{
   boolean userPhoto=theme.userTheme&&!path.isEmpty();
   boolean identity=!userPhoto;
   boolean rena=theme.renaissance;
-  String stamp=rena?("renascimento:"+Renaissance.artFor(currentTitle))
-   :identity?("tema:"+(theme.dark?"escuro":"claro"))
+  String stamp=rena?Renaissance.stampFor(currentTitle)
+   :identity?ThemeIdentity.stampFor(theme.dark)
    :path+"|"+new java.io.File(path).lastModified();
-  if(!stamp.equals(bgPath)){bgPath=stamp;
-   final String want=stamp; // decode fora da UI, fundo antigo fica
-   if(rena)Renaissance.loadBackground(this,currentTitle,bmp->{
-     if(bmp!=null&&want.equals(bgPath)){bgBitmap=bmp;applyBackground();}});
-   else if(identity)ThemeIdentity.loadBackground(this,theme.dark,bmp->{
-     if(bmp!=null&&want.equals(bgPath)){bgBitmap=bmp;applyBackground();}});
-   else ImageLoader.load(path,1200,bmp->{
-     if(bmp!=null&&want.equals(bgPath)){bgBitmap=bmp;applyBackground();}});}
+  boolean changed=!stamp.equals(bgPath);
+  bgPath=stamp;
   bgView.setBackgroundColor(theme.bg());
-  // 1.90: plano distante (desfoque leve + vinheta pre-calculados,
-  // parallax) valendo p/ identidade e foto propria; depth=0
-  // delega ao caminho anterior exato (identidade nitida, foto
-  // propria com a nitidez regulavel).
-  Depth.applyBackground(bgView,bgBitmap,theme,identity);
+  // 1.98: fundo preparado aplica no MESMO quadro, antes da
+  // pagina aparecer (present chama aqui antes do crossfade):
+  // sem decode, sem render, sem obra surgindo depois nem
+  // fundo da pagina anterior por baixo. Vale TOTAL: Inicio,
+  // Pastas e dentro, Pranchetas, Sites, Cores, Livros,
+  // Aulas, Inspiracao, Temas/secoes, Perfil, Backup,
+  // Ajuda/Sobre, Funcoes e Museu — todos passam por aqui
+  // com o titulo da pagina (subpagina herda a obra dela).
+  if(Depth.applyPrepared(bgView,stamp,theme,identity)){
+   Bitmap src=rena?Renaissance.cachedSource(currentTitle)
+    :identity?(theme.dark?ThemeIdentity.cachedDark()
+      :ThemeIdentity.cachedLight()):bgBitmap;
+   if(src!=null){bgBitmap=src;bgSourceStamp=stamp;} // fonte p/ previa
+   return;}
+  // Ainda nao preparado (primeira vez / ajuste acabou de
+  // mudar / cache podado): neutro do tema ativo na hora —
+  // nunca a obra da pagina anterior — e prepara na lane
+  // prioritaria, fora da fila IO das miniaturas; o lote de
+  // todas as paginas entra junto p/ as proximas ja nascerem
+  // prontas. Primeira preparacao leva alguns segundos em
+  // segundo plano; depois, memoria+disco respondem.
+  if(changed){
+   bgView.setImageBitmap(null);
+   bgView.setScaleX(1f);bgView.setScaleY(1f);
+   bgView.setTranslationY(0f);
+   BackgroundBlur.clearEffect(bgView);}
+  final String want=stamp;
+  if(rena){
+   Renaissance.loadPrepared(this,currentTitle,theme,bmp->{
+    if(bmp!=null&&want.equals(bgPath)){
+     Bitmap src=Renaissance.cachedSource(currentTitle);
+     if(src!=null){bgBitmap=src;bgSourceStamp=want;}
+     Depth.applyPrepared(bgView,want,theme,true);}});
+   preloadBackgrounds();}
+  else if(identity){
+   ThemeIdentity.loadPrepared(this,theme.dark,theme,bmp->{
+    if(bmp!=null&&want.equals(bgPath)){
+     bgBitmap=theme.dark?ThemeIdentity.cachedDark()
+      :ThemeIdentity.cachedLight();bgSourceStamp=want;
+     Depth.applyPrepared(bgView,want,theme,true);}});
+   preloadBackgrounds();}
+  else ImageLoader.load(path,1200,bmp->{
+   if(bmp!=null&&want.equals(bgPath)){bgBitmap=bmp;bgSourceStamp=want;
+    Depth.applyBackground(bgView,bmp,theme,false,want);}});
  }
  /** Fundo e foto do usuario? (previas de regulador, 1.93) */
  boolean userPhotoActive(){
@@ -430,16 +480,16 @@ public class MainActivity extends Activity implements Host{
   theme.bgSharpness=Math.max(0,Math.min(100,sharpness));
   // 1.90: previa pelo plano distante (com depth=0 e o caminho
   // anterior exato; foto propria segue a barra de nitidez).
-  if(bgView!=null&&bgBitmap!=null)
-   Depth.applyBackground(bgView,bgBitmap,theme,!userPhotoActive());
+  if(bgView!=null&&bgBitmap!=null&&bgPath.equals(bgSourceStamp))
+   Depth.applyBackground(bgView,bgBitmap,theme,!userPhotoActive(),bgPath);
  }
  /** 1.90: previa ao vivo da profundidade ao arrastar o
   *  regulador em Temas, sem reconstruir a pagina debaixo do
   *  dedo; gravar/reconstruir acontece ao soltar a barra. */
  public void previewDepth(int depth){
   theme.depth=Depth.clamp(depth);
-  if(bgView!=null)
-   Depth.applyBackground(bgView,bgBitmap,theme,!userPhotoActive());
+  if(bgView!=null&&bgBitmap!=null&&bgPath.equals(bgSourceStamp))
+   Depth.applyBackground(bgView,bgBitmap,theme,!userPhotoActive(),bgPath);
  }
  void refreshChrome(){ // tema novo: recria so o + com a cor do tema
   if(plusFab==null)return;ViewGroup parent=(ViewGroup)plusFab.getParent();

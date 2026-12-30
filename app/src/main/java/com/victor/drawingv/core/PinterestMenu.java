@@ -19,11 +19,11 @@ public class PinterestMenu{
   l.setBackgroundColor(android.graphics.Color.TRANSPARENT); // sem tile/borda (1.70)
   l.setOnClickListener(cb);l.setContentDescription(label);
   l.setMinimumHeight(t.scaled(t.a11y?196:152,t.buttonScale));
-  ImageView iv=new ImageView(ctx);iv.setImageDrawable(Icons.icon(glyph,idx,t));
+  ImageView iv=new ImageView(ctx);iv.setImageDrawable(Icons.iconFor(label,glyph,idx,t));
   int icon=t.scaled(92,t.iconScale);
   LinearLayout.LayoutParams il=new LinearLayout.LayoutParams(icon,icon);
   il.setMargins(0,0,t.scaled(28,t.buttonScale),0);l.addView(iv,il);
-  TextView tv=Ui.text(ctx,t,label,17,false);
+  TextView tv=Ui.text(ctx,t,IconPack.displayLabel(label,t),17,false);
   tv.setGravity(Gravity.CENTER_VERTICAL);
   l.addView(tv,new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
   TextView chev=Ui.sub(ctx,t,"›");chev.setTextSize(t.scaledText(26));

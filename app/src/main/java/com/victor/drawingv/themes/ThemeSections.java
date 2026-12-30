@@ -58,6 +58,9 @@ public class ThemeSections{
     items.add(tile(h,"▭","Janelas flutuantes",9,
      ()->h.show(PopupBlurSettings.build(h),"Janelas flutuantes",
       ()->PopupBlurSettings.build(h))));
+    items.add(tile(h,"✎","Ícones",12,
+     ()->h.show(IconPackSettings.build(h),"Ícones",
+      ()->IconPackSettings.build(h))));
     items.add(tile(h,"◎","Profundidade de campo",10,
      ()->h.show(DepthSettings.build(h),"Profundidade de campo",
       ()->DepthSettings.build(h))));

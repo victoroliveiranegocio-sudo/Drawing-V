@@ -6,15 +6,44 @@ import android.content.Context;import android.graphics.*;import android.graphics
  *  sombra difusa de 50% de opacidade e aspecto 3D (luz no topo,
  *  corpo em gradiente, sombra colorida difusa embaixo). Vale
  *  para menu do +, Temas, Perfil, Backup, flutuante e previas:
- *  todos nascem aqui. */
+ *  todos nascem aqui. 1.98: com o pacote Vidro Pastel ativo
+ *  (Temas > Icones), o mesmo caminho unico entrega o icone
+ *  do pacote pela funcao (rotulo+glifo, core/IconPack) em
+ *  TODAS as ocorrencias; o glifo abaixo continua sendo o
+ *  pacote padrao, exatamente como era, e a reserva se a
+ *  folha do pacote nao carregar. */
 public class Icons{
  static int[] cols={0xFF06B6D4,0xFF8B5CF6,0xFFEC4899,0xFFF59E0B,0xFF22C55E,0xFF3B82F6,0xFFEF4444,0xFF14B8A6};
  public static final int SHADOW_ALPHA=128; // 50%
  public static Drawable icon(String glyph,int idx,Theme t){
-  return icon(glyph,idx,t.dark,t.buttonPalette);}
+  return iconFor(null,glyph,idx,t);}
+ /** Icone pela funcao (rotulo+glifo): pacote ativo manda,
+  *  padrao = glifo em gradiente de sempre. */
+ public static Drawable iconFor(String label,String glyph,
+   int idx,Theme t){
+  if(IconPack.pastel(t)){
+   Drawable d=IconPack.drawable(IconPack.keyFor(label,glyph));
+   if(d!=null)return d;}
+  return glyphIcon(glyph,idx,t.dark,t.buttonPalette);}
+ /** Previa forcada de um pacote (Temas > Icones mostra os
+  *  dois lado a lado sem trocar o ativo). */
+ public static Drawable iconForced(String pack,String label,
+   String glyph,int idx,Theme t){
+  if(IconPack.VIDRO_PASTEL.equals(pack)){
+   Drawable d=IconPack.drawable(IconPack.keyFor(label,glyph));
+   if(d!=null)return d;}
+  return glyphIcon(glyph,idx,t.dark,t.buttonPalette);}
  public static Drawable icon(String glyph,int idx,boolean dark){
-  return icon(glyph,idx,dark,cols);}
- public static Drawable icon(String glyph,int idx,boolean dark,int[] palette){
+  if(IconPack.pastelCurrent()){
+   Drawable d=IconPack.drawable(IconPack.keyForGlyph(glyph));
+   if(d!=null)return d;}
+  return glyphIcon(glyph,idx,dark,cols);}
+ /** Amostra de cor (previa de paleta): glifo sempre, nao e
+  *  icone de funcao — a cor da amostra e o assunto. */
+ public static Drawable sampleIcon(String glyph,int idx,
+   boolean dark,int[] palette){
+  return glyphIcon(glyph,idx,dark,palette);}
+ static Drawable glyphIcon(String glyph,int idx,boolean dark,int[] palette){
   final int ci=Math.floorMod(idx,palette.length),cj=Math.floorMod(idx+1,palette.length);
   final String g=glyph==null?"":glyph;
   return new Drawable(){
@@ -67,10 +96,10 @@ public class Icons{
   l.setOnClickListener(cb);l.setContentDescription(label);
   l.setMinimumHeight(t.scaled(t.a11y?180:120,t.buttonScale));
   if(!textOnly){ImageView iv=new ImageView(ctx);
-   iv.setImageDrawable(icon(glyph,idx,t));
+   iv.setImageDrawable(iconFor(label,glyph,idx,t));
    int icon=t.scaled(110,t.iconScale);
    l.addView(iv,new LinearLayout.LayoutParams(icon,icon));}
-  if(!iconOnly){TextView tv=Ui.text(ctx,t,label,list||textOnly?17:14,true);
+  if(!iconOnly){TextView tv=Ui.text(ctx,t,IconPack.displayLabel(label,t),list||textOnly?17:14,true);
    tv.setGravity(list||textOnly?android.view.Gravity.CENTER_VERTICAL:android.view.Gravity.CENTER);
    l.addView(tv);}
   return l;}

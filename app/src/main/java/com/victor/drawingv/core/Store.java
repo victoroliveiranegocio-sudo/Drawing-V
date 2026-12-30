@@ -63,7 +63,7 @@ public class Store{
   String topic;
   if(k.equals("dark")||k.equals("themeMode")||k.equals(ThemeModes.K_USER_DARK)||k.equals(ThemeModes.K_USER_SHARP)||k.equals("font")||k.equals("fonts")||k.equals("bgphoto")
    ||k.equals("bgsharp")||k.equals("bgop")||k.equals("popupBlur")||k.equals(Depth.KEY)||k.equals("accent")||k.equals("accent2")
-   ||k.equals("menuStyle")||k.equals("menuStyleV135")||k.equals("buttonScale")
+   ||k.equals("menuStyle")||k.equals("menuStyleV135")||k.equals(IconPack.KEY)||k.equals("buttonScale")
    ||k.equals("iconScale")||k.equals("textScale")||k.equals("a11y")
    ||k.equals("folderStyle")
    ||k.equals("boardStyle")||k.equals("coverScale")
