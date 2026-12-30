@@ -9,10 +9,16 @@ import com.victor.drawingv.core.*;import java.util.*;
  *  quarto pacote a mais, vidro preto com alfa parcial,
  *  neon vazando do canto, sem borda, com o fundo real da
  *  pagina desfocado 55% atras da placa (IconBackdrop).
+ *  NEUMORFICO BRANCO e NEUMORFICO PRETO AZULADO (2.01,
+ *  aprovado 2026-12-30 15:10 "Dois pacotes separados") =
+ *  quinto e sexto pacotes a mais, DOIS pacotes
+ *  independentes escolhidos manualmente (nunca um
+ *  adaptativo que troca sozinho), brilho difuso 50% +
+ *  sombra difusa 50% definindo a forma, sem borda alguma.
  *  Nenhum pacote e atrelado a tema. Trocar e voltar em um
  *  toque, sem impor o novo: quem esta num pacote continua
  *  nele. Tamanho pelo controle de sempre (iconScale, o
- *  mesmo de Menu e tamanhos), com previa dos quatro. */
+ *  mesmo de Menu e tamanhos), com previa dos seis. */
 public class IconPackSettings{
  public static View build(Host h){
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
@@ -20,19 +26,28 @@ public class IconPackSettings{
   LinearLayout col=Ui.col(c);
   col.addView(Ui.text(c,t,"Ícones",28,true));
   String active=IconPack.active(t);
-  String activeName=IconPack.AMOLED_NEON.equals(active)
+  String activeName=IconPack.NEUMORFICO_BRANCO.equals(active)
+   ?"Neumórfico Branco"
+   :IconPack.NEUMORFICO_PRETO_AZULADO.equals(active)
+   ?"Neumórfico Preto Azulado"
+   :IconPack.AMOLED_NEON.equals(active)
    ?"AMOLED Neon":IconPack.RENASCIMENTO.equals(active)
    ?"Renascimento":IconPack.VIDRO_PASTEL.equals(active)
    ?"Vidro Pastel":"Padrão";
   col.addView(Ui.sub(c,t,"Pacote em uso: "+activeName
    +". O Padrão são os glifos em gradiente de sempre; "
-   +"Vidro Pastel, Renascimento e AMOLED Neon são pacotes "
+   +"Vidro Pastel, Renascimento, AMOLED Neon, Neumórfico "
+   +"Branco e Neumórfico Preto Azulado são pacotes "
    +"a mais, valendo para todas as páginas e funções. O "
    +"Renascimento, sem bordas, acompanha o tema de mesmo "
    +"nome mas não é atrelado a ele. O AMOLED Neon é vidro "
    +"preto translúcido, sem borda, com brilho neon e o "
    +"fundo da página desfocado atrás do ícone; também não "
-   +"é atrelado a tema: funciona com qualquer um. Trocar "
+   +"é atrelado a tema: funciona com qualquer um. Os dois "
+   +"Neumórficos são pacotes separados, escolhidos por "
+   +"você (não trocam sozinhos): brilho difuso de um lado "
+   +"e sombra difusa do outro definem a forma, sem borda "
+   +"nenhuma, e também funcionam com qualquer tema. Trocar "
    +"e voltar é um toque — nada do pacote atual é apagado. "
    +"Capas com foto e suas imagens não mudam. Arraste da "
    +"borda para voltar."));
@@ -48,9 +63,15 @@ public class IconPackSettings{
   packs.add(packTile(h,IconPack.AMOLED_NEON,
    "AMOLED Neon","✎","Temas",
    IconPack.AMOLED_NEON.equals(active),3));
+  packs.add(packTile(h,IconPack.NEUMORFICO_BRANCO,
+   "Neumórfico Branco","✎","Temas",
+   IconPack.NEUMORFICO_BRANCO.equals(active),4));
+  packs.add(packTile(h,IconPack.NEUMORFICO_PRETO_AZULADO,
+   "Neumórfico Preto Azulado","✎","Temas",
+   IconPack.NEUMORFICO_PRETO_AZULADO.equals(active),5));
   Ui.grid(c,col,packs,2);
   col.addView(Ui.text(c,t,"Prévia",19,true));
-  col.addView(Ui.sub(c,t,"Os quatro pacotes no tamanho "
+  col.addView(Ui.sub(c,t,"Os seis pacotes no tamanho "
    +"escolhido abaixo. A prévia já nasce com presença: "
    +"o ícone ocupa a caixa inteira, sem encolher dentro "
    +"de caixa extra e sem borda em volta. No AMOLED Neon "
@@ -67,9 +88,15 @@ public class IconPackSettings{
   col.addView(previewRow(h,sample,IconPack.RENASCIMENTO));
   col.addView(Ui.text(c,t,"AMOLED Neon translúcido",17,true));
   col.addView(previewRow(h,sample,IconPack.AMOLED_NEON));
+  col.addView(Ui.text(c,t,"Neumórfico Branco",17,true));
+  col.addView(previewRow(h,sample,
+   IconPack.NEUMORFICO_BRANCO));
+  col.addView(Ui.text(c,t,"Neumórfico Preto Azulado",17,true));
+  col.addView(previewRow(h,sample,
+   IconPack.NEUMORFICO_PRETO_AZULADO));
   col.addView(Ui.text(c,t,"Tamanho dos ícones",19,true));
   col.addView(Ui.sub(c,t,"Mesmo controle de Menu e "
-   +"tamanhos: vale para os quatro pacotes, menu do +, "
+   +"tamanhos: vale para os seis pacotes, menu do +, "
    +"páginas, janelas e o botão + flutuante."));
   final TextView tv=Ui.text(c,t,
    "Tamanho dos ícones: "+t.iconScale+"%",17,true);

@@ -36,7 +36,18 @@ import java.io.*;import java.util.*;
  *  fundo real da pagina desfocado em gaussiano de 55%
  *  fixo (core/IconBackdrop, recorte alinhado em cache —
  *  nunca PNG fingido). Padrao, Vidro Pastel e Renascimento
- *  preservados exatamente. */
+ *  preservados exatamente. 2.01: NEUMORFICO BRANCO e
+ *  NEUMORFICO PRETO AZULADO (aprovado 2026-12-30 15:10
+ *  "Dois pacotes separados") como quinto e sexto pacotes
+ *  A MAIS, DOIS pacotes independentes selecionaveis
+ *  manualmente (nunca um adaptativo que troca sozinho),
+ *  nao atrelados a tema: 55 icones aprovados em cada um,
+ *  desenhos elaborados com identidade, degrade de cor
+ *  unica por icone, brilho difuso 50% numa extremidade +
+ *  sombra difusa 50% na oposta definindo a forma, SEM
+ *  borda/contorno algum e sem particulas. Padrao, Vidro
+ *  Pastel, Renascimento sem bordas e AMOLED Neon
+ *  translucido preservados exatamente. */
 public final class IconPack{
  private IconPack(){}
  public static final String KEY="iconPack";
@@ -44,10 +55,17 @@ public final class IconPack{
  public static final String VIDRO_PASTEL="vidro-pastel";
  public static final String RENASCIMENTO="renascimento";
  public static final String AMOLED_NEON="amoled-neon"; // 2.00
+ public static final String NEUMORFICO_BRANCO=
+  "neumorfico-branco"; // 2.01 pacote separado
+ public static final String NEUMORFICO_PRETO_AZULADO=
+  "neumorfico-preto-azulado"; // 2.01 pacote separado
  public static String valid(String v){
   return VIDRO_PASTEL.equals(v)?VIDRO_PASTEL
    :RENASCIMENTO.equals(v)?RENASCIMENTO
-   :AMOLED_NEON.equals(v)?AMOLED_NEON:PADRAO;}
+   :AMOLED_NEON.equals(v)?AMOLED_NEON
+   :NEUMORFICO_BRANCO.equals(v)?NEUMORFICO_BRANCO
+   :NEUMORFICO_PRETO_AZULADO.equals(v)
+   ?NEUMORFICO_PRETO_AZULADO:PADRAO;}
  /** Pacote translucido 2.00: placa de vidro, backdrop
   *  blur real 55% atras (core/IconBackdrop). */
  public static boolean neon(Theme t){
@@ -105,13 +123,18 @@ public final class IconPack{
   init(c);
   ActionNet.interactive("iconpack:sheet",()->{
    sheet(VIDRO_PASTEL);sheet(RENASCIMENTO);
-   sheet(AMOLED_NEON);});
+   sheet(AMOLED_NEON);sheet(NEUMORFICO_BRANCO);
+   sheet(NEUMORFICO_PRETO_AZULADO);});
   IconBackdrop.prepare();}
  static String assetFor(String pack){
   return RENASCIMENTO.equals(pack)
    ?"icones-renascimento.webp.b64"
    :AMOLED_NEON.equals(pack)
    ?"icones-amoled-neon.webp.b64"
+   :NEUMORFICO_BRANCO.equals(pack)
+   ?"icones-neumorfico-branco.webp.b64"
+   :NEUMORFICO_PRETO_AZULADO.equals(pack)
+   ?"icones-neumorfico-preto-azulado.webp.b64"
    :"icones-vidro-pastel.webp.b64";}
  static Bitmap sheet(String pack){
   String p=valid(pack);if(PADRAO.equals(p))return null;

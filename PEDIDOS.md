@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-30, base 2.00/101.
+Ultima sincronizacao: 2026-12-30, base 2.01/102.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -369,7 +369,7 @@ Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
 lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
-### Temas — feito (2.00)
+### Temas — feito (2.01)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
 configuracoes dedicadas a cada pagina.
@@ -493,6 +493,34 @@ Tamanho pelo iconScale de sempre, padrao com presenca.
 Backup guarda na mesma chave iconPack validada
 (amoled-neon); antigo sem a chave mantem o atual. So o
 POCO confirma fluidez/efeito.
+
+Pedido executado na 2.01 ("Dois pacotes separados"
+2026-12-30 15:10, folhas aprovadas por ele): icones
+NEUMORFICOS entram como DOIS pacotes independentes A
+MAIS selecionaveis em Temas > Icones, "Neumorfico
+Branco" e "Neumorfico Preto Azulado", cada um com 55
+icones aprovados (desenhos elaborados com identidade,
+degrade de cor unica por icone, brilho difuso 50% numa
+extremidade + sombra difusa 50% na oposta definindo a
+forma, SEM borda/contorno algum, sem particulas).
+Nao e um pacote adaptativo que troca sozinho: sao duas
+opcoes separadas escolhidas manualmente, nao atreladas
+a tema (funcionam com Claro, Escuro, Renascimento e
+Tema do usuario). Padrao, Vidro Pastel, Renascimento
+sem bordas e AMOLED Neon translucido preservados
+exatamente; nada apagado/homogeneizado/imposto, quem
+estava num pacote continua nele; trocar/voltar em 1
+toque, previa dos seis pacotes. TOTAL pelo caminho
+unico: menu do +/Funcoes, Temas/secoes, Perfil, Backup,
+botao + flutuante, capas vazias, placeholders e
+acoes/janelas, nenhum icone antigo vazando nem
+contorno desenhado em volta. Capas com foto/miniaturas
+intactas. Tamanho pelo iconScale de sempre, padrao com
+presenca, sem caixa/borda extra. Backup guarda na
+mesma chave iconPack validada (neumorfico-branco e
+neumorfico-preto-azulado); antigo sem a chave mantem o
+atual; valor desconhecido nao quebra. So o POCO
+confirma.
 
 ### Backup — feito (1.89)
 Exportar total/parcial, importar backup do DRAWING V e do VICTOR CRIA,
