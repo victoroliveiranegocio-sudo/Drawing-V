@@ -16,27 +16,34 @@ public class IconPackSettings{
   IconPack.preload(c); // folha pronta antes de trocar
   LinearLayout col=Ui.col(c);
   col.addView(Ui.text(c,t,"Ícones",28,true));
-  boolean pastel=IconPack.pastel(t);
-  col.addView(Ui.sub(c,t,"Pacote em uso: "
-   +(pastel?"Vidro Pastel":"Padrão")
-   +". O Padrão são os glifos em gradiente de sempre; o "
-   +"Vidro Pastel é um pacote a mais, com squircle de vidro "
-   +"pastel e glifo branco em relevo, valendo para todas as "
-   +"páginas e funções. Trocar e voltar é um toque — nada "
-   +"do pacote atual é apagado. Capas com foto e suas "
-   +"imagens não mudam. Arraste da borda para voltar."));
+  String active=IconPack.active(t);
+  String activeName=IconPack.RENASCIMENTO.equals(active)
+   ?"Renascimento":IconPack.VIDRO_PASTEL.equals(active)
+   ?"Vidro Pastel":"Padrão";
+  col.addView(Ui.sub(c,t,"Pacote em uso: "+activeName
+   +". O Padrão são os glifos em gradiente de sempre; "
+   +"Vidro Pastel e Renascimento são pacotes a mais, "
+   +"valendo para todas as páginas e funções. O "
+   +"Renascimento, sem bordas, acompanha o tema de mesmo "
+   +"nome mas não é atrelado a ele: funciona com qualquer "
+   +"tema. Trocar e voltar é um toque — nada do pacote "
+   +"atual é apagado. Capas com foto e suas imagens não "
+   +"mudam. Arraste da borda para voltar."));
   col.addView(Ui.text(c,t,"Pacote de ícones",19,true));
   List<View> packs=new ArrayList<>();
   packs.add(packTile(h,IconPack.PADRAO,"Padrão","✎","Temas",
-   !pastel,0));
+   IconPack.PADRAO.equals(active),0));
   packs.add(packTile(h,IconPack.VIDRO_PASTEL,"Vidro Pastel",
-   "✎","Temas",pastel,1));
-  Ui.grid(c,col,packs,2);
+   "✎","Temas",IconPack.VIDRO_PASTEL.equals(active),1));
+  packs.add(packTile(h,IconPack.RENASCIMENTO,
+   "Renascimento","✎","Temas",
+   IconPack.RENASCIMENTO.equals(active),2));
+  Ui.grid(c,col,packs,3);
   col.addView(Ui.text(c,t,"Prévia",19,true));
-  col.addView(Ui.sub(c,t,"Os dois pacotes no tamanho "
-   +"escolhido abaixo. A prévia do Vidro Pastel já nasce "
-   +"com presença: o squircle ocupa a caixa do ícone "
-   +"inteira, sem encolher dentro de caixa extra."));
+  col.addView(Ui.sub(c,t,"Os três pacotes no tamanho "
+   +"escolhido abaixo. A prévia já nasce com presença: "
+   +"o ícone ocupa a caixa inteira, sem encolher dentro "
+   +"de caixa extra e sem borda em volta."));
   String[][] sample={{"⌂","Início"},{"▦","Pastas"},
    {"▣","Pranchetas"},{"◐","Cores"},{"▤","Livros"},
    {"◎","Sites"},{"🏛","Museu de Bolso"},{"◉","Perfil"}};
@@ -44,9 +51,11 @@ public class IconPackSettings{
   col.addView(previewRow(h,sample,IconPack.PADRAO));
   col.addView(Ui.text(c,t,"Vidro Pastel",17,true));
   col.addView(previewRow(h,sample,IconPack.VIDRO_PASTEL));
+  col.addView(Ui.text(c,t,"Renascimento",17,true));
+  col.addView(previewRow(h,sample,IconPack.RENASCIMENTO));
   col.addView(Ui.text(c,t,"Tamanho dos ícones",19,true));
   col.addView(Ui.sub(c,t,"Mesmo controle de Menu e "
-   +"tamanhos: vale para os dois pacotes, menu do +, "
+   +"tamanhos: vale para os três pacotes, menu do +, "
    +"páginas, janelas e o botão + flutuante."));
   final TextView tv=Ui.text(c,t,
    "Tamanho dos ícones: "+t.iconScale+"%",17,true);

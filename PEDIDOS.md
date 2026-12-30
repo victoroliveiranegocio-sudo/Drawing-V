@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-30, base 1.98/99.
+Ultima sincronizacao: 2026-12-30, base 1.99/100.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -369,7 +369,7 @@ Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
 lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
-### Temas — feito (1.98)
+### Temas — feito (1.99)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
 configuracoes dedicadas a cada pagina.
@@ -446,6 +446,26 @@ sem encolher em tile/caixa extra. Capas com foto,
 miniaturas e fotos do usuario nao mudam. Backup guarda
 a escolha (backup antigo sem a chave mantem o pacote
 atual; tamanho ja viajava). So o POCO confirma.
+
+Pedido executado na 1.99 ("Aprovado sem bordas, pode
+colocar no app" 2026-12-30, folha aprovada por ele;
+antes: "os icones do renascimento estao perfeitos,
+mantem a estetica porem removendo as bordas porque eu
+odeio bordas em qualquer coisa"): pacote de icones
+RENASCIMENTO SEM BORDAS como terceiro pacote A MAIS
+selecionavel em Temas > Icones, 55 icones aprovados
+(placa de afresco ate a beirada, sem moldura/rosetas/
+filetes, glifo marfim-dourado), acompanhando o tema
+Renascimento mas NAO atrelado a ele (vale nos quatro
+temas). Padrao e Vidro Pastel preservados exatamente,
+nada apagado/homogeneizado; trocar/voltar em 1 toque,
+previa dos tres. TOTAL pelo caminho unico: menu do +/
+Funcoes, Temas/secoes, Perfil, Backup, botao +
+flutuante, capas vazias, placeholders e acoes/janelas,
+nenhum contorno desenhado em volta do icone. Tamanho
+pelo iconScale de sempre, padrao com presenca. Backup
+guarda na mesma chave iconPack validada; antigo sem a
+chave mantem o atual. So o POCO confirma.
 
 ### Backup — feito (1.89)
 Exportar total/parcial, importar backup do DRAWING V e do VICTOR CRIA,

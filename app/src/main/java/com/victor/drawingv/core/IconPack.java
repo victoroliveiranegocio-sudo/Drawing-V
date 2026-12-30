@@ -22,22 +22,39 @@ import java.io.*;import java.util.*;
  *  (Temas > Menu e tamanhos > Tamanho dos icones, chave
  *  iconScale); no tamanho padrao o squircle ocupa a caixa
  *  do icone inteira (presenca da referencia, nada minusculo
- *  nem encolhido dentro de tile/caixa extra). */
+ *  nem encolhido dentro de tile/caixa extra). 1.99:
+ *  RENASCIMENTO sem bordas (aprovado 2026-12-30, ele
+ *  odeia bordas em qualquer coisa) como terceiro pacote
+ *  A MAIS, nao atrelado ao tema Renascimento, mesma
+ *  folha/mapa/tamanho; nenhum contorno/moldura e
+ *  desenhado em volta do icone no app. */
 public final class IconPack{
  private IconPack(){}
  public static final String KEY="iconPack";
  public static final String PADRAO="padrao";
  public static final String VIDRO_PASTEL="vidro-pastel";
+ public static final String RENASCIMENTO="renascimento";
  public static String valid(String v){
-  return VIDRO_PASTEL.equals(v)?VIDRO_PASTEL:PADRAO;}
+  return VIDRO_PASTEL.equals(v)?VIDRO_PASTEL
+   :RENASCIMENTO.equals(v)?RENASCIMENTO:PADRAO;}
  public static boolean pastel(Theme t){
   return t!=null&&VIDRO_PASTEL.equals(t.iconPack);}
+ /** Pacote de arte ativo (Vidro Pastel ou Renascimento
+  *  1.99, sem bordas, nao atrelado ao tema): vale TOTAL
+  *  pelo mesmo caminho unico; PADRAO = glifo de sempre. */
+ public static boolean art(Theme t){
+  return t!=null&&!PADRAO.equals(valid(t.iconPack));}
+ public static String active(Theme t){
+  return t==null?PADRAO:valid(t.iconPack);}
  // Pacote vigente p/ chamada so com glifo (capa vazia,
  // placeholder de livro): Theme atualiza a cada leitura.
  static volatile String current=PADRAO;
  public static void setCurrent(String v){current=valid(v);}
  public static boolean pastelCurrent(){
   return VIDRO_PASTEL.equals(current);}
+ public static boolean artCurrent(){
+  return !PADRAO.equals(current);}
+ public static String currentPack(){return current;}
  // Ordem da folha (grade 8 colunas x 7 linhas, celula 256):
  // os 55 icones aprovados, um por funcao semantica.
  static final String[] KEYS={
@@ -59,10 +76,11 @@ public final class IconPack{
   for(int i=0;i<KEYS.length;i++)if(KEYS[i].equals(key))return i;
   return -1;}
 
- private static Bitmap sheet;
+ private static final java.util.Map<String,Bitmap> sheets=
+  new java.util.HashMap<>();
  private static Context appCtx;
  static{ActionNet.registerCache("icon-pack",level->{
-  synchronized(IconPack.class){sheet=null;}});}
+  synchronized(IconPack.class){sheets.clear();}});}
  /** Contexto p/ ler a folha (MainActivity/Theme registram). */
  public static void init(Context c){
   if(c!=null)appCtx=c.getApplicationContext();}
@@ -70,33 +88,42 @@ public final class IconPack{
   *  ligar o pacote): trocar nao espera decode. */
  public static void preload(Context c){
   init(c);
-  if(sheet!=null)return;
-  ActionNet.interactive("iconpack:sheet",()->sheet());}
- static Bitmap sheet(){
-  Bitmap s=sheet;if(s!=null&&!s.isRecycled())return s;
+  ActionNet.interactive("iconpack:sheet",()->{
+   sheet(VIDRO_PASTEL);sheet(RENASCIMENTO);});}
+ static String assetFor(String pack){
+  return RENASCIMENTO.equals(pack)
+   ?"icones-renascimento.webp.b64"
+   :"icones-vidro-pastel.webp.b64";}
+ static Bitmap sheet(String pack){
+  String p=valid(pack);if(PADRAO.equals(p))return null;
   synchronized(IconPack.class){
-   if(sheet!=null&&!sheet.isRecycled())return sheet;
+   Bitmap s=sheets.get(p);
+   if(s!=null&&!s.isRecycled())return s;
    Context c=appCtx;if(c==null)return null;
-   try(InputStream in=c.getAssets().open(
-     "icones-vidro-pastel.webp.b64")){
+   try(InputStream in=c.getAssets().open(assetFor(p))){
     ByteArrayOutputStream txt=new ByteArrayOutputStream();
     byte[] buf=new byte[8192];int n;
     while((n=in.read(buf))>0)txt.write(buf,0,n);
     byte[] webp=android.util.Base64.decode(txt.toByteArray(),
      android.util.Base64.DEFAULT);
-    sheet=BitmapFactory.decodeByteArray(webp,0,webp.length);
-   }catch(Exception ignored){sheet=null;}
-   return sheet;}}
+    s=BitmapFactory.decodeByteArray(webp,0,webp.length);
+    if(s!=null)sheets.put(p,s);
+   }catch(Exception ignored){s=null;}
+   return s;}}
  /** Drawable do icone da chave, ocupando a caixa inteira
   *  (o squircle ja tem respiro proprio na arte aprovada).
   *  Folha indisponivel = null e quem chama cai no glifo
   *  padrao (nunca icone em branco). */
- public static Drawable drawable(final String key){
+ public static Drawable drawable(String key){
+  return drawable(current,key);}
+ public static Drawable drawable(final String pack,
+   final String key){
   final int idx=indexOf(key);if(idx<0)return null;
-  if(sheet()==null)return null;
+  final String p=valid(pack);
+  if(PADRAO.equals(p)||sheet(p)==null)return null;
   return new Drawable(){
    public void draw(Canvas c){
-    Bitmap s=sheet();if(s==null)return;
+    Bitmap s=sheet(p);if(s==null)return;
     Rect b=getBounds();if(b.width()<=0||b.height()<=0)return;
     int sx=(idx%COLS)*CELL,sy=(idx/COLS)*CELL;
     Paint p=new Paint(Paint.ANTI_ALIAS_FLAG
@@ -289,7 +316,7 @@ public final class IconPack{
   *  página" do site aberto) p/ nao vazar icone antigo ao
   *  lado do Vidro Pastel. No padrao, texto intacto. */
  public static String displayLabel(String label,Theme t){
-  if(label==null||!pastel(t))return label;
+  if(label==null||!art(t))return label;
   String[] pre={"▭ ","⟳ ","→ ","⧉ ","↗ ","↩ ","🏛 ","⬇ ","← "};
   for(String p:pre)if(label.startsWith(p))
    return label.substring(p.length());

@@ -21,21 +21,24 @@ public class Icons{
   *  padrao = glifo em gradiente de sempre. */
  public static Drawable iconFor(String label,String glyph,
    int idx,Theme t){
-  if(IconPack.pastel(t)){
-   Drawable d=IconPack.drawable(IconPack.keyFor(label,glyph));
+  if(IconPack.art(t)){
+   Drawable d=IconPack.drawable(IconPack.active(t),
+    IconPack.keyFor(label,glyph));
    if(d!=null)return d;}
   return glyphIcon(glyph,idx,t.dark,t.buttonPalette);}
  /** Previa forcada de um pacote (Temas > Icones mostra os
   *  dois lado a lado sem trocar o ativo). */
  public static Drawable iconForced(String pack,String label,
    String glyph,int idx,Theme t){
-  if(IconPack.VIDRO_PASTEL.equals(pack)){
-   Drawable d=IconPack.drawable(IconPack.keyFor(label,glyph));
+  if(!IconPack.PADRAO.equals(IconPack.valid(pack))){
+   Drawable d=IconPack.drawable(pack,
+    IconPack.keyFor(label,glyph));
    if(d!=null)return d;}
   return glyphIcon(glyph,idx,t.dark,t.buttonPalette);}
  public static Drawable icon(String glyph,int idx,boolean dark){
-  if(IconPack.pastelCurrent()){
-   Drawable d=IconPack.drawable(IconPack.keyForGlyph(glyph));
+  if(IconPack.artCurrent()){
+   Drawable d=IconPack.drawable(IconPack.currentPack(),
+    IconPack.keyForGlyph(glyph));
    if(d!=null)return d;}
   return glyphIcon(glyph,idx,dark,cols);}
  /** Amostra de cor (previa de paleta): glifo sempre, nao e

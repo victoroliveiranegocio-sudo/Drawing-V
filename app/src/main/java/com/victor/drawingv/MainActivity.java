@@ -151,7 +151,7 @@ public class MainActivity extends Activity implements Host{
   // /claro+escuro e folha de icones, fora da UI, ja na abertura:
   // trocar de pagina nasce com o fundo certo, sem surgir depois.
   preloadBackgrounds();
-  if(IconPack.pastel(theme))IconPack.preload(this);
+  if(IconPack.art(theme))IconPack.preload(this);
   go("Início"); // sempre comeca na inicial; dai a pilha manda
   // 1.68: capas de Livros pre-aquecidas (disco->memoria, fila
   // limitada) p/ a miniatura ja estar pronta ao abrir a pagina,
