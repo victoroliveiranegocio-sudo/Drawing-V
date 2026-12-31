@@ -37,17 +37,30 @@ public final class ButtonColors{
   return paletteFor(st,valid(st==null?FUNDO:st.s(KEY,FUNDO)),dark,accent,accent2);}
  public static int[] paletteFor(Store st,String mode,boolean dark,int accent,int accent2){
   mode=valid(mode);
+  // 2.05: tema fosco ativo = paleta fosco nos acentos/botoes
+  // (antes caia na paleta roxa do claro/escuro antigo). A
+  // paleta salva pelo usuario continua dele, so o contraste
+  // passa a medir contra o fundo fosco.
+  String themeMode=st==null?"":st.s("themeMode","");
+  boolean fosco=ThemeModes.fosco(themeMode);
   if(NEUTRO.equals(mode)){
-   int base=dark?ThemeIdentity.SUB_DARK:ThemeIdentity.TEXT_LIGHT; // lavanda / preto
+   int base=fosco?(dark?ThemeIdentity.SUB_DARK_FOSCO
+     :ThemeIdentity.TEXT_LIGHT_FOSCO)
+    :dark?ThemeIdentity.SUB_DARK:ThemeIdentity.TEXT_LIGHT; // lavanda / preto
    return new int[]{base,base,base};}
   if(PALETA.equals(mode)&&st!=null){
-   int[] smart=smartPalette(parseHexList(st.s(PALETTE_COLORS_KEY,"")),dark);
+   int[] smart=smartPalette(parseHexList(st.s(PALETTE_COLORS_KEY,"")),dark,
+    ThemeIdentity.bgForMode(themeMode,dark));
    if(smart!=null)return smart;
-   return themePalette(accent,accent2,dark);} // sem snapshot: acentos
-  if(TEMA.equals(mode)||st==null)return themePalette(accent,accent2,dark);
+   return fosco?ThemeIdentity.paletteForMode(themeMode,dark)
+    :themePalette(accent,accent2,dark);} // sem snapshot: acentos
+  if(TEMA.equals(mode)||st==null)
+   return fosco?ThemeIdentity.paletteForMode(themeMode,dark)
+    :themePalette(accent,accent2,dark);
   // 1.93: foto guardada NAO vaza p/ outro tema. Fora do Tema do
   // usuario, o grading e o do tema ativo (identidade/obra).
-  if(!ThemeModes.isUser(st))return ThemeIdentity.palette(dark);
+  if(!ThemeModes.isUser(st))
+   return ThemeIdentity.paletteForMode(themeMode,dark);
   return userPalette(st,dark,accent,accent2);
  }
  /** Cores nascidas da foto do Tema do usuario (previa na pagina
@@ -165,17 +178,18 @@ public final class ButtonColors{
   *  analogas da principal quando a paleta e monocromatica.
   *  Devolve null sem nenhuma cor valida (quem chama cai no tema). */
  public static int[] smartPalette(List<Integer> colors,boolean dark){
+  return smartPalette(colors,dark,ThemeIdentity.bg(dark));}
+ public static int[] smartPalette(List<Integer> colors,boolean dark,int bg){
   if(colors==null||colors.isEmpty())return null;
   List<Integer> cand=new ArrayList<>();
   for(int c:colors)if(!cand.contains(c))cand.add(c);
   // Presenca: saturacao e distancia do fundo do modo mandam;
   // cor quase igual ao fundo nao vira botao invisivel.
-  int bg=ThemeIdentity.bg(dark);
   cand.sort((a,b)->Double.compare(presence(b,bg),presence(a,bg)));
   List<Integer> picked=new ArrayList<>();
   for(int c:cand){
    if(picked.size()>=3)break;
-   int adj=adjustForMode(c,dark);
+   int adj=adjustForMode(c,dark,bg);
    boolean far=true;
    for(int o:picked)if(distance(adj,o)<48){far=false;break;}
    if(far)picked.add(adj);}
@@ -186,7 +200,7 @@ public final class ButtonColors{
    int col=Color.HSVToColor(new float[]{(hsv[0]+shift+360)%360,
     Math.max(.45f,Math.min(.9f,hsv[1])),
     Math.max(.45f,Math.min(.9f,hsv[2]))});
-   col=adjustForMode(col,dark);
+   col=adjustForMode(col,dark,bg);
    if(!picked.contains(col))picked.add(col);}
   int[] out=new int[3];
   for(int i=0;i<3;i++)out[i]=picked.get(Math.min(i,picked.size()-1));
@@ -197,9 +211,9 @@ public final class ButtonColors{
    +(1-Math.abs(hsv[2]-0.58))*0.35;}
  /** Ajusta brilho/saturacao ao modo ate contraste >= ~2,4:1 com o
   *  fundo do modo (botao/icone legivel sem virar outra cor). */
- static int adjustForMode(int col,boolean dark){
+ static int adjustForMode(int col,boolean dark,int bg){
   int out=vivid(col,dark);
-  double bgLum=luminance(ThemeIdentity.bg(dark));
+  double bgLum=luminance(bg);
   for(int i=0;i<12;i++){
    double l=luminance(out);
    double ratio=(Math.max(l,bgLum)+0.05)/(Math.min(l,bgLum)+0.05);

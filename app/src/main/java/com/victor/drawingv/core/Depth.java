@@ -64,7 +64,7 @@ public final class Depth{
  private static String pendingKey="";
  private static Bitmap pendingSrc;
  private static int pendingSharp,pendingDepth;
- private static boolean pendingDark,rendering=false;
+ private static boolean pendingDark,pendingFosco,rendering=false;
  private static WeakReference<ImageView> bgRef;
  private static int parallaxDepth=DEFAULT;
  static{ActionNet.registerCache("depth-bg",level->{
@@ -117,7 +117,7 @@ public final class Depth{
   else{
    int sharp=effectiveSharpness(t,identity);
    synchronized(Depth.class){
-    out=render(baseFor(src),sharp,clamp(t.depth),t.dark);}}
+    out=render(baseFor(src),sharp,clamp(t.depth),t.dark,t.fosco);}}
   if(out!=null)putPrepared(stamp,t,identity,out);
   return out;}
  /** Aplica o fundo preparado no mesmo quadro (sem decode,
@@ -234,6 +234,7 @@ public final class Depth{
   synchronized(Depth.class){
    pendingKey=key;pendingSrc=src;pendingSharp=sharp;
    pendingDepth=clamp(t.depth);pendingDark=t.dark;
+   pendingFosco=t.fosco;
    if(rendering)return;
    rendering=true;}
   ActionNet.interactive(null,Depth::renderLoop);
@@ -241,13 +242,13 @@ public final class Depth{
  private static void renderLoop(){
   while(true){
    final String key;final Bitmap src;
-   final int sharp,depth;final boolean dark;
+   final int sharp,depth;final boolean dark,fosco;
    synchronized(Depth.class){
     key=pendingKey;src=pendingSrc;sharp=pendingSharp;
-    depth=pendingDepth;dark=pendingDark;}
+    depth=pendingDepth;dark=pendingDark;fosco=pendingFosco;}
    Bitmap out;
    synchronized(Depth.class){
-    out=src==null?null:render(baseFor(src),sharp,depth,dark);}
+    out=src==null?null:render(baseFor(src),sharp,depth,dark,fosco);}
    if(out!=null)putPreparedKey(key,out);
    if(out!=null)ActionNet.ui(null,()->{
     if(!key.equals(wantedKey))return; // troca mais nova venceu
@@ -265,9 +266,12 @@ public final class Depth{
   *  inicial — mesmo render (desfoque + vinheta), fora da UI. */
  public static Bitmap renderDistant(Bitmap src,int sharp,
    int depth,boolean dark){
+  return renderDistant(src,sharp,depth,dark,false);}
+ public static Bitmap renderDistant(Bitmap src,int sharp,
+   int depth,boolean dark,boolean fosco){
   if(src==null)return null;
   synchronized(Depth.class){
-   return render(baseFor(src),sharp,depth,dark);}}
+   return render(baseFor(src),sharp,depth,dark,fosco);}}
  /** Base reduzida do fundo (lado maior 720) em cache por fonte:
   *  o render da previa parte dela, nao da foto inteira a cada
   *  evento do dedo. O bitmap final continua o mesmo tamanho. */
@@ -291,6 +295,9 @@ public final class Depth{
   *  (formas suaves, sem detalhe) + vinheta radial nas bordas.
   *  Tamanho pequeno de proposito: a vista amplia com filtro. */
  static Bitmap render(Bitmap src,int sharp,int depth,boolean dark){
+  return render(src,sharp,depth,dark,false);}
+ static Bitmap render(Bitmap src,int sharp,int depth,boolean dark,
+   boolean fosco){
   try{
    float radius=BackgroundBlur.radius(sharp);
    float scale=1f/(1f+radius/16f);
@@ -310,9 +317,12 @@ public final class Depth{
    // Vinheta suave: centro limpo, bordas escurecem (escuro)
    // ou ganham violeta profundo (claro) sem lavar o texto —
    // o conteudo nitido fica por cima, fora do bitmap.
+   // 2.05 fosco: borda azul-noite/cinza-azulada fria, o
+   // violeta do claro antigo nao vaza p/ o tecido.
    float s=strength(depth);
    int edgeAlpha=Math.round((dark?72:46)*s);
-   int edge=(edgeAlpha<<24)|(dark?0x000000:0x2A1450);
+   int edge=(edgeAlpha<<24)|(fosco?(dark?0x01040A:0x2A3D52)
+    :dark?0x000000:0x2A1450);
    Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
    float cx=out.getWidth()/2f,cy=out.getHeight()/2f;
    float rad=Math.max(out.getWidth(),out.getHeight())*0.72f;
@@ -326,15 +336,20 @@ public final class Depth{
 
  // ---------- plano do meio: cards flutuando ----------
  public static void card(View v,Theme t,float radiusPx){
-  card(v,t==null?DEFAULT:t.depth,t!=null&&t.dark,radiusPx,false);}
+  card(v,t==null?DEFAULT:t.depth,t!=null&&t.dark,radiusPx,false,
+   t!=null&&t.fosco);}
  public static void card(View v,Theme t,float radiusPx,boolean oval){
-  card(v,t==null?DEFAULT:t.depth,t!=null&&t.dark,radiusPx,oval);}
+  card(v,t==null?DEFAULT:t.depth,t!=null&&t.dark,radiusPx,oval,
+   t!=null&&t.fosco);}
  /** Sombra macia de elevacao no card que ja existe (sem
   *  tile/caixa nova). depth=0: elevacao 0, nada muda. O
   *  outline segue o canto que o card ja tem (radiusPx/oval
   *  declarados por quem chama, igual ao recorte dele). */
  public static void card(View v,int depth,boolean dark,
    final float radiusPx,final boolean oval){
+  card(v,depth,dark,radiusPx,oval,false);}
+ public static void card(View v,int depth,boolean dark,
+   final float radiusPx,final boolean oval,boolean fosco){
   if(v==null)return;
   if(depth<=0){v.setElevation(0f);return;}
   float dens=v.getResources().getDisplayMetrics().density;
@@ -347,7 +362,8 @@ public final class Depth{
   v.setElevation(dens*(4f+14f*s)); // 55% ~11.7dp, 100% 18dp
   if(Build.VERSION.SDK_INT>=28){
    int alpha=Math.round(90+90*s);
-   int col=(alpha<<24)|(dark?0x000000:0x2A1450);
+   int col=(alpha<<24)|(fosco?(dark?0x01040A:0x2A3D52)
+    :dark?0x000000:0x2A1450); // 2.05 sombra fria no fosco
    v.setOutlineAmbientShadowColor(col);
    v.setOutlineSpotShadowColor(col);}
   // 1.91: NAO desligar o recorte do pai. A 1.90 punha

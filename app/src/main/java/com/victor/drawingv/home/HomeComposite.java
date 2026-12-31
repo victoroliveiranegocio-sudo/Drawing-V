@@ -219,7 +219,11 @@ public final class HomeComposite{
    +"|inferior="+stamp(lowerPath)
    +"|foto="+(userPhoto?stamp(bgPath):"-")
    +"|grad="+grad.format+","+grad.intensity+","+grad.top
-   +","+grad.bottom+","+grad.left+","+grad.right;
+   +","+grad.bottom+","+grad.left+","+grad.right
+   // 2.05: estampa fosco nova nao reaproveita a composta
+   // da 2.04 em cache (RENDERER_V fica: temas antigos
+   // mantem o cache deles intacto).
+   +(t.fosco?"|estampa=205":"");
   return new Spec(width,screenH,viewportH,heroH,wavesH,infoH,lowerTop,
    lowerH,totalH,hasLower,userPhoto,t.dark,depth,sharp,
    t.bg(),t.accent,t.accent2,t.mode,coverPath,lowerPath,
@@ -411,7 +415,7 @@ public final class HomeComposite{
    // Plano distante 1.90: mesmo render pre-calculado
    // (desfoque leve + vinheta) e mesmo zoom estavel.
    Bitmap distant=Depth.renderDistant(bgSrc,s.sharp,
-    s.depth,s.dark);
+    s.depth,s.dark,ThemeModes.fosco(s.mode));
    if(distant!=null){bmp=distant;owned=true;}
    zoom=1.14f*(1f+0.07f*(s.depth/100f));
   }else if(s.sharp<100){
@@ -445,6 +449,11 @@ public final class HomeComposite{
     if(bl!=null){drawCrop(cv,bl,0,0,s.width,s.heroH,1.04f,paint);bl.recycle();}
     Paint pa=new Paint(paint);pa.setAlpha(205);
     drawCrop(cv,coverSrc,0,0,s.width,s.heroH,1f,pa);
+    // 2.05: trama do tecido POR CIMA da capa (estampa
+    // impressa/gasta) + veu fosco fundindo ao fundo;
+    // dentro da camada, dissolve junto na mascara abaixo.
+    ThemeIdentity.drawStamp(cv,
+     new RectF(0,0,s.width,s.heroH),s.dark);
    }else drawCrop(cv,coverSrc,0,0,s.width,s.heroH,1f,paint);}
   else{Paint fill=new Paint();fill.setColor(s.accent);
    cv.drawRect(0,0,s.width,s.heroH,fill);}
@@ -477,7 +486,14 @@ public final class HomeComposite{
    if(ambient!=null){drawLowerLayer(cv,s,ambient,2,paint);
     if(ThemeModes.fosco(s.mode))drawLowerLayer(cv,s,ambient,2,paint);}
    if(blurred!=null)drawLowerLayer(cv,s,blurred,1,paint);
-   drawLowerLayer(cv,s,lowerSrc,0,paint);
+   if(ThemeModes.fosco(s.mode)){
+    // 2.05: a inferior tambem e estampa — nitida com alfa
+    // parcial sobre a copia desfocada (difusao, sem corte
+    // duro) e trama/veu por cima dentro da camada dela
+    // (drawLowerLayer), dissolvendo no gradiente de sempre.
+    Paint pa=new Paint(paint);pa.setAlpha(212);
+    drawLowerLayer(cv,s,lowerSrc,0,pa);
+   }else drawLowerLayer(cv,s,lowerSrc,0,paint);
   }finally{
    if(soft!=null)soft.recycle();
    if(blurred!=null)blurred.recycle();
@@ -511,6 +527,11 @@ public final class HomeComposite{
   // 1.97: destino exato do retangulo da inferior, origem
   // recortada — o excesso ancorado na base nem e desenhado.
   drawExact(cv,bmp,0,top,s.width,h,scale,dl,dt,paint);
+  // 2.05 fosco: trama/veu so na camada nitida (ambiente e
+  // blur ja sao a difusao dela), antes da mascara.
+  if(layerKind==0&&ThemeModes.fosco(s.mode))
+   ThemeIdentity.drawStamp(cv,
+    new RectF(0,top,s.width,top+h),s.dark);
   // Mascara de alfa real igual a da vista antiga.
   boolean sides=s.gradient.leftExtent()>0.001f
    ||s.gradient.rightExtent()>0.001f;

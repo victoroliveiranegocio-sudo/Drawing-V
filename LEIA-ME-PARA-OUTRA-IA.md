@@ -1,12 +1,43 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **2.04 / versionCode 105** (31/12/2026).
+Snapshot completo do app em **2.05 / versionCode 106** (31/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças 2.04: temas Claro/Escuro Fosco tecido fosco sem imagem fundo, textos foscos, entrada estampas blur/difusão, 4 estilos ícones foscos 55 claro/escuro. Não volte borda/placa nem homogeneizar pacotes.
+Mudanças 2.05:
+- **2.05**: **lote Tecido Fosco refeito na amostra aprovada**
+  por ele em 2026-12-31. A 2.04 foi commitada enxuta/
+  apressada depois do limite da conversa e a arte **não**
+  batia com o aprovado (ícone glossy por cima do tecido em
+  vez de por baixo, Estilo 3 violeta, Coringa com placa sem
+  tecido), o Escuro Fosco era preto neutro (não azul
+  profundo), janelas/cartões/acentos vazavam o roxo antigo,
+  a entrada era só parcial e preload/Ajuda ficaram
+  desatualizados. Na 2.05: ícone **por baixo do tecido** nos
+  4 estilos (Relevo emergindo, Estilo 1 Pastas, Estilo 3
+  Livros, Coringa chapado), 55 cada, folha clara/escura
+  adaptando ao Claro/Escuro Fosco, tecido dobrando com
+  volume fosco e suave, luz/sombra difusas desenhando a
+  forma, sem placa/borda e sem brilho duro; **grading fosco
+  total sem roxo** (Claro Fosco branco frio fosco, Escuro
+  Fosco preto/azul profundo fosco; janelas, cartões,
+  acentos e textos no tecido, textos mais foscos e
+  definidos); nesses temas **não entra imagem/foto de
+  fundo** — a textura do tecido é o fundo; entrada completa
+  em **estampa mesclada** (capa e imagem inferior com blur/
+  difusão, sem corte duro, foto/nome/foco por cima com o
+  mesmo volume fosco); **preload fosco** (claro-fosco/
+  escuro-fosco preparados antes, como os outros temas).
+  Agora são **seis temas** (Claro, Escuro, Renascimento,
+  Tema do usuário, Claro Fosco, Escuro Fosco) e **doze
+  pacotes** de ícones; temas/pacotes anteriores preservados
+  como opção a mais. **Não volte** ícone por cima do tecido
+  com brilho glossy, Estilo 3 violeta, Coringa com placa,
+  Escuro Fosco preto neutro, roxo vazando no grading fosco,
+  foto de fundo nos temas fosco nem entrada com corte duro.
+Mudanças 2.04: temas Claro/Escuro Fosco tecido fosco sem imagem fundo, textos foscos, entrada estampas blur/difusão, 4 estilos ícones foscos 55 claro/escuro (versão enxuta/apressada; arte e grading refeitos na 2.05, ver acima). Não volte borda/placa nem homogeneizar pacotes.
 Mudanças desde o snapshot 2.02:
 - **2.03**: **Ícones Coringa Tecido** (aprovado
   2026-12-31, amostra tecido/peso + símbolo chapado
@@ -521,7 +552,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 2.03, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 2.05, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -633,7 +664,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→2.03 (causas e correções)
+README.md                  histórico completo 1.0→2.05 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```
@@ -674,7 +705,10 @@ IDEIAS.md                  especificação original ditada pelo dono
    em gradiente com sombra difusa de 50%, cores do fundo/tema/paleta
    (`core/ButtonColors`). Seleção por cor/negrito/escala contida.
 8. **Textos**: cor fixa por modo (preto no claro pastel, branco no
-   escuro roxo — identidades 1.83 em `core/ThemeIdentity`) +
+   escuro roxo — identidades 1.83 em `core/ThemeIdentity`; nos
+   temas fosco, grading total sem roxo: Claro Fosco branco
+   frio, Escuro Fosco azul profundo, textos mais foscos e
+   definidos, janelas/cartões/acentos no tecido) +
    sombra difusa 50% abaixo. **Sem texto adaptativo** (removido a pedido;
    vivia trocando de cor). Único contraste dinâmico: texto sobre o
    gradiente sólido do próprio botão pill.

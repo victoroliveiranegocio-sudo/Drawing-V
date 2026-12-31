@@ -18,7 +18,7 @@ public class ProfilePhotoView extends View{
  private String shape="quadrada";
  private int borderHue=-1,borderWidth=0;
  private int[] palette={ThemeIdentity.PALETTE_LIGHT[0],ThemeIdentity.PALETTE_LIGHT[1]}; // reserva; tema manda
- private boolean dark;
+ private boolean dark;private boolean fosco;
  private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
  // 1.71: pincel PROPRIO da sombra (alfa 50%). Antes a sombra e a
  // foto dividiam o mesmo Paint: o alfa 128 da sombra vazava p/
@@ -36,7 +36,7 @@ public class ProfilePhotoView extends View{
   if(t==null)return;
   shape=validShape(t.profileShape);
   borderHue=t.profileBorderHue;borderWidth=t.profileBorderWidth;
-  palette=t.buttonPalette.clone();dark=t.dark;
+  palette=t.buttonPalette.clone();dark=t.dark;fosco=t.fosco;
   invalidate();}
  public void setImageBitmap(Bitmap b){bitmap=b;invalidate();}
  public Bitmap bitmap(){return bitmap;}
@@ -67,10 +67,23 @@ public class ProfilePhotoView extends View{
   // Sombra difusa 50% nas cores do fundo/tema (paleta dos botoes),
   // no pincel proprio: o alfa dela nunca alcanca a foto.
   shadowPaint.setStyle(Paint.Style.FILL);shadowPaint.setShader(null);
-  shadowPaint.setColor(ButtonColors.withAlpha(
+  if(fosco){
+   // 2.05 volume fosco sobre o tecido: luz fria difusa
+   // acima e sombra azul-noite (escuro) / cinza-azulada
+   // (claro) abaixo, ambas suaves — a foto emerge do
+   // tecido, sem brilho duro nem sombra preta chapada.
+   shadowPaint.setColor(dark?0x59BED7F0:0xA6FFFFFF);
+   shadowPaint.setMaskFilter(new BlurMaskFilter(
+    Math.max(12f,Math.min(w,h)*0.09f),BlurMaskFilter.Blur.NORMAL));
+   c.save();c.translate(-Math.max(2f,w*0.012f),
+    -Math.max(4f,h*0.022f));
+   c.drawPath(path,shadowPaint);c.restore();
+   shadowPaint.setColor(dark?0x8C01040A:0x702A3D52);
+  }else shadowPaint.setColor(ButtonColors.withAlpha(
    ButtonColors.blend(palette[0],dark?0xFF000000:0xFF1B2A3A,.30f),128));
   shadowPaint.setMaskFilter(new BlurMaskFilter(
-   Math.max(10f,Math.min(w,h)*0.07f),BlurMaskFilter.Blur.NORMAL));
+   Math.max(10f,Math.min(w,h)*(fosco?0.09f:0.07f)),
+   BlurMaskFilter.Blur.NORMAL));
   c.save();c.translate(0,Math.max(5f,h*0.028f));
   c.drawPath(path,shadowPaint);c.restore();
   shadowPaint.setMaskFilter(null);

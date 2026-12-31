@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-31, base 2.04/105.
+Ultima sincronizacao: 2026-12-31, base 2.05/106.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -369,8 +369,8 @@ Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
 lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
-### Temas — feito (2.03)
-### Temas Fosco — feito (2.04)
+### Temas — feito (2.05)
+### Temas Fosco — feito (2.05)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
 configuracoes dedicadas a cada pagina.
@@ -564,6 +564,43 @@ rascunhado/Tema do usuario na paleta da foto), 55 por
 tema. Sete pacotes anteriores preservados, tamanho
 iconScale, backup iconPack validada.
 
+Pedido aprovado do lote TECIDO FOSCO (conversas de
+2026-12-31 + amostra aprovada por ele, referencia: Cores
+no Preto Fosco circulado em amarelo): temas Claro Fosco
+(branco frio fosco) e Escuro Fosco (preto/azul profundo
+fosco, sem roxo mandando), textura de tecido dobrando
+com volume fosco e suave, luz/sombra difusas desenhando
+a forma, icone como se estivesse POR BAIXO do tecido,
+nos 4 estilos (Relevo emergindo, Estilo 1 Pastas,
+Estilo 3 Livros e Coringa chapado), 55 icones por
+estilo adaptando claro/escuro, sem placa/borda e sem
+brilho duro; nesses temas nao entra imagem/foto de
+fundo, a textura do tecido e o fundo; textos mais
+foscos e definidos; entrada com capa e imagem inferior
+como estampas mescladas ao tecido com blur/difusao, sem
+corte duro, foto/nome/foco por cima com o mesmo volume
+fosco; temas e pacotes anteriores preservados como
+opcao a mais (seis temas, doze pacotes).
+Registro da 2.04 corrigido: ela foi commitada as 11:39,
+depois do limite das 11:31 da conversa, em versao
+enxuta/apressada — a estrutura batia (temas, pacotes,
+55 icones, adaptacao claro/escuro), mas a arte nao
+batia com o aprovado (icones glossy por cima do tecido
+em vez de sob o tecido, Estilo 3 violeta, Coringa com
+placa sem tecido), o Escuro Fosco era preto neutro e
+nao azul profundo, janelas/cartoes e acentos vazavam o
+roxo antigo, a entrada era so parcial e preload/Ajuda
+ficaram desatualizados; o registro dela aqui era raso
+(uma linha solta no Perfil). Historico mantido.
+Pedido executado na 2.05 (lote completo aprovado por
+ele): arte fosco refeita na amostra aprovada (icone
+por baixo do tecido, 55x4 estilos claro/escuro),
+grading fosco total sem roxo (azul profundo no escuro,
+branco frio no claro, janelas/cartoes/acentos/textos
+no tecido), entrada em estampa mesclada completa,
+preload fosco (claro-fosco/escuro-fosco preparados
+antes) e Ajuda/Sobre/ARQUITETURA atualizados p/ seis
+temas e doze pacotes. So o POCO confirma.
 
 ### Backup — feito (1.89)
 Exportar total/parcial, importar backup do DRAWING V e do VICTOR CRIA,
@@ -598,3 +635,6 @@ Pranchetas). Capa mantem ~62% medido no fim de Tempo de
 estudo; resto do Perfil intacto.
 
 Pedido executado na 2.04: Tecido Fosco completo.
+(Linha solta da 2.04, fora da pagina certa e rasa;
+registro completo do lote aprovado, correcao do
+registro e execucao na 2.05 em Temas/Temas Fosco.)

@@ -1,21 +1,29 @@
 
 package com.victor.drawingv.themes;
-/** Página Temas: quatro temas exclusivos (1.93) + seções por página (ThemeSections). */
+/** Página Temas: seis temas exclusivos (1.93 + Claro/Escuro
+ *  Fosco 2.04/2.05) + seções por página (ThemeSections). */
 import android.content.*;import android.graphics.*;import android.view.*;import android.widget.*;
 import com.victor.drawingv.core.*;import java.util.*;
 public class ThemesScreen{
  public static View build(Host h){
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
   LinearLayout col=Ui.col(c);col.addView(Ui.text(c,t,"Temas",28,true));
-  // 1.93: quatro temas mutuamente exclusivos — o escolhido e o
-  // que aparece no app inteiro (fundo e cores nascidos dele).
+  // 1.93/2.05: seis temas mutuamente exclusivos — o escolhido
+  // e o que aparece no app inteiro (fundo e cores nascidos
+  // dele). Fosco: tecido e o fundo, sem foto de fundo, grading
+  // total sem roxo (branco frio / azul profundo).
   // A foto propria e o Tema do usuario, com tudo dele num lugar
   // so (UserThemeSettings); trocar nao apaga foto nem ajustes.
   String activeName=t.userTheme?"Tema do usuário"
    :t.renaissance?"Renascimento":ThemeModes.CLARO_FOSCO.equals(t.mode)?"Claro Fosco":ThemeModes.ESCURO_FOSCO.equals(t.mode)?"Escuro Fosco":t.dark?"Escuro":"Claro";
   col.addView(Ui.sub(c,t,"Tema ativo: "+activeName
    +". Claro é branco com rosa e azul pastel, textos pretos. "
-   +"Escuro é roxo profundo, textos brancos. Renascimento traz "
+   +"Escuro é roxo profundo, textos brancos. Claro Fosco é "
+   +"tecido fosco branco frio e Escuro Fosco é tecido fosco "
+   +"preto/azul profundo, sem roxo mandando: nos dois, a "
+   +"textura do tecido é o fundo (sem foto de fundo), com "
+   +"janelas, cartões, acentos e textos no tecido e a "
+   +"entrada em estampa mesclada. Renascimento traz "
    +"uma obra por página. Tema do usuário é a sua foto "
    +"predominando, com as cores nascendo dela."));
   java.util.List<View> aparencia=new ArrayList<>();

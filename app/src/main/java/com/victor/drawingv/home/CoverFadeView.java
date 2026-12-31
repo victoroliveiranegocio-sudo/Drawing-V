@@ -1,5 +1,6 @@
 package com.victor.drawingv.home;
 import android.content.Context;import android.graphics.*;import android.widget.ImageView;
+import com.victor.drawingv.core.*;
 /**
  * Foto de capa com mascara de gradiente e transparencia REAL na parte de
  * baixo: a capa esmaece ate alfa 0 e o fundo desfocado do app aparece por
@@ -11,6 +12,14 @@ public class CoverFadeView extends ImageView{
  private final Paint maskPaint=new Paint(Paint.ANTI_ALIAS_FLAG);
  private final Paint fillPaint=new Paint();
  private Shader mask;private int fallbackColor;
+ // 2.05: nos temas fosco a capa (Perfil/previas; a inicial
+ // assa na composta) e estampa no tecido: trama/veu por
+ // cima, dissolvendo junto na mascara. Lido na criacao —
+ // trocar de tema reconstroi a pagina e a vista renasce.
+ private final boolean fosco,dark;
+ {String m=new Store(getContext()).s("themeMode","");
+  fosco=ThemeModes.fosco(m);
+  dark=ThemeModes.ESCURO_FOSCO.equals(m);}
  public CoverFadeView(Context c){super(c);setScaleType(ScaleType.CENTER_CROP);
   // 1.91: camada de hardware (mascara composta uma vez, reusada
   // ao rolar; saveLayer por quadro custava na rolagem).
@@ -38,7 +47,8 @@ public class CoverFadeView extends ImageView{
   int w=getWidth(),h=getHeight();if(w==0||h==0)return;
   int layer=cv.saveLayer(0,0,w,h,null);
   if(getDrawable()==null){fillPaint.setColor(fallbackColor);cv.drawRect(0,0,w,h,fillPaint);}
-  else super.onDraw(cv);
+  else{super.onDraw(cv);
+   if(fosco)ThemeIdentity.drawStamp(cv,new RectF(0,0,w,h),dark);}
   maskPaint.setShader(mask);
   maskPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
   cv.drawRect(0,0,w,h,maskPaint);

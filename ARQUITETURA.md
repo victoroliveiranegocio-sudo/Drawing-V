@@ -22,14 +22,14 @@ precisam bater com ela (a trava confere).
 | Pacote | Responsabilidade |
 |---|---|
 | (raiz) `MainActivity` | Hospeda navegação/chrome, seletores de arquivo/imagem, intents e o botão +. Não contém tela. |
-| `core/` | Infraestrutura comum: `ActionNet` (eventos + lanes de trabalho + governador), `Store` (dados), `Nav`/`Host` (pilha de telas e contrato com as telas), `Motion` (relógio único de animação e janelas), `Theme`/`ThemeModes`/`ThemeIdentity`/`Ui`/`Icons`/`ButtonColors` (visual: quatro temas exclusivos 1.93 — claro pastel, escuro roxo, Renascimento, usuário — um caminho só de fundo/grading), `ImageLoader` (carregador único, incl. hi-res da prancheta), `GlassPopup`/`PopupBackdrop` (janelas flutuantes e blur), `Renaissance` (tema Renascimento 1.92: obra por página, grading da obra; 1.98: fundos finais preparados de todas as páginas em `Depth` memória+disco, pré-carregados fora da UI, aplicados no mesmo quadro ao apresentar), `IconPack` (1.98/1.99/2.00/2.01/2.02/2.03: pacotes de ícones Padrão/Vidro Pastel/Renascimento sem bordas/AMOLED Neon translúcido/Neumórfico Branco/Neumórfico Preto Azulado/Xiaomi Desenhados um a um/Coringa Tecido adaptativo — os dois neumórficos são pacotes separados manuais; o Coringa é o adaptativo que troca a folha com o tema ativo via `setMode` — pelo caminho único de `Icons`, 55 ícones por pacote em folha WebP base64), `IconBackdrop` (2.00: fundo real da página pré-desfocado em gaussiano 55% fixo fora da UI, cache por página/tema/ajustes, recorte alinhado atrás da placa de vidro do Neon — scroll só drawBitmap, sem blur por quadro), `ThemeModes` (1.93: fonte única do tema ativo, migração e ajustes guardados do usuário), `Depth` (profundidade de campo 1.90: fundo distante pré-calculado+vinheta, sombra de elevação dos cards, borda luminosa da janela, parallax), `DeviceProfile` (POCO), `PhantomItems`, `VirtualGrid`, `CrashReport`, `Fullscreen`, arquivos/pastas do aparelho. |
-| `home/` | Tela inicial limpa: **composta única** pré-montada (`HomeComposite`, 1.95/1.96/1.97: fundo do tema ativo + capa dissolvendo + inferior fundidos num bitmap dimensionado à janela real, recorte exato por camada sem vazamento, cache persistente sem perda, nascimento pronto segurando o primeiro quadro sem cache, remontagem invisível; segurar capa/inferior não abre menu de arquivo — configuração em Temas > Início, incl. `themes/HomeCoverSettings`), ondas, foto de perfil, gradiente regulável. A capa do Perfil reusa `CoverFadeView`. |
+| `core/` | Infraestrutura comum: `ActionNet` (eventos + lanes de trabalho + governador), `Store` (dados), `Nav`/`Host` (pilha de telas e contrato com as telas), `Motion` (relógio único de animação e janelas), `Theme`/`ThemeModes`/`ThemeIdentity`/`Ui`/`Icons`/`ButtonColors` (visual: seis temas exclusivos — claro pastel, escuro roxo, Renascimento, usuário (1.93), Claro Fosco branco frio e Escuro Fosco azul profundo sem roxo (2.04/2.05) — um caminho só de fundo/grading; grading fosco total: paletas/janelas/cartões/acentos/textos no tecido, sem foto de fundo nos temas fosco, a textura do tecido é o fundo), `ImageLoader` (carregador único, incl. hi-res da prancheta), `GlassPopup`/`PopupBackdrop` (janelas flutuantes e blur), `Renaissance` (tema Renascimento 1.92: obra por página, grading da obra; 1.98: fundos finais preparados de todas as páginas em `Depth` memória+disco, pré-carregados fora da UI, aplicados no mesmo quadro ao apresentar), `IconPack` (1.98/1.99/2.00/2.01/2.02/2.03/2.04/2.05: doze pacotes de ícones Padrão/Vidro Pastel/Renascimento sem bordas/AMOLED Neon translúcido/Neumórfico Branco/Neumórfico Preto Azulado/Xiaomi Desenhados um a um/Coringa Tecido adaptativo/Relevo Fosco/Estilo 1 Fosco/Estilo 3 Fosco/Coringa Fosco (2.05: ícone por baixo do tecido, luz/sombra difusas desenham a forma, sem placa/borda, folha clara/escura adaptando ao Claro/Escuro Fosco) — os dois neumórficos são pacotes separados manuais; o Coringa é o adaptativo que troca a folha com o tema ativo via `setMode` — pelo caminho único de `Icons`, 55 ícones por pacote em folha WebP base64), `IconBackdrop` (2.00: fundo real da página pré-desfocado em gaussiano 55% fixo fora da UI, cache por página/tema/ajustes, recorte alinhado atrás da placa de vidro do Neon — scroll só drawBitmap, sem blur por quadro), `ThemeModes` (1.93: fonte única do tema ativo, migração e ajustes guardados do usuário), `Depth` (profundidade de campo 1.90: fundo distante pré-calculado+vinheta, sombra de elevação dos cards, borda luminosa da janela, parallax), `DeviceProfile` (POCO), `PhantomItems`, `VirtualGrid`, `CrashReport`, `Fullscreen`, arquivos/pastas do aparelho. |
+| `home/` | Tela inicial limpa: **composta única** pré-montada (`HomeComposite`, 1.95/1.96/1.97: fundo do tema ativo + capa dissolvendo + inferior fundidos num bitmap dimensionado à janela real, recorte exato por camada sem vazamento, cache persistente sem perda, nascimento pronto segurando o primeiro quadro sem cache, remontagem invisível; nos temas fosco (2.05) capa/inferior entram como estampa mesclada ao tecido com blur/difusão, sem corte duro, foto/nome/foco por cima com volume fosco; segurar capa/inferior não abre menu de arquivo — configuração em Temas > Início, incl. `themes/HomeCoverSettings`), ondas, foto de perfil, gradiente regulável. A capa do Perfil reusa `CoverFadeView`. |
 | `folders/` | Pastas, pasta aberta, visualizador, mosaicos de capa e conexões. 1.89: proporções Pinterest em cache persistido com pré-aquecimento fora da UI e miniatura dimensionada à célula (pasta de 1000 medida). |
 | `board/` | Pranchetas: Estudando agora acima das miniaturas (`StudyingNow`, até 6, cor da prioridade, setas; saiu do Perfil na 1.84), canvas (`BoardView`, gestos e hi-res), tela e importação. |
 | `sites/` | Navegador interno (`SitesScreen`), coletor de imagens, seletor de imagens e adblock por site. |
 | `colors/` | Roda de cores/harmonias e mesclas (1.88: 8 opções nas harmonias de 3/4 cores, 7 proporções na Complementar), paletas, material e página própria de coleta a partir de foto (`ImagePaletteScreen`, 1.88: foto grande p/ analisar, até 20 cores únicas — `PaletteExtractor.MAX_COLORS=20`, frequência + distância 42/24 — e até 20 cartões de mistura sem duplicar; entrada de Cores e segurar imagem → "Gerar paleta da imagem" pelo menu único `core/ImageActions`/`Host.openImagePalette`, TOTAL onde o gesto aparece; salvar em Paletas do usuário é o `PaletteSaver` de sempre, intacto). |
 | `books/` | Livros (PDF): lista, capas (`PdfCoverCache`), abertura no leitor e leitor interno. |
-| `themes/` | Loja de Temas por página (`ThemeSections`): fontes, velocidades, cores de botões, foto de perfil, imagem inferior, blur das janelas (`PopupBlurSettings`), profundidade de campo (`DepthSettings`), pacotes de ícones (`IconPackSettings`, 1.98/1.99/2.00/2.01/2.02/2.03) e o Tema do usuário num lugar só (`UserThemeSettings`, 1.93) etc. |
+| `themes/` | Loja de Temas por página (`ThemeSections`): fontes, velocidades, cores de botões, foto de perfil, imagem inferior, blur das janelas (`PopupBlurSettings`), profundidade de campo (`DepthSettings`), pacotes de ícones (`IconPackSettings`, 1.98/1.99/2.00/2.01/2.02/2.03/2.04/2.05, doze pacotes) e o Tema do usuário num lugar só (`UserThemeSettings`, 1.93) etc. |
 | `profile/` | Perfil (capa estendida até ~62%, fim de Tempo de estudo, alfa 0 no limite), estatísticas e aviso de pausa. |
 | `backup/` | Exportar/importar (`BackupUtil`, streaming, senha AES-GCM, lê VICTOR CRIA) e a página. 1.89: entrada de mídia única por arquivo (`mediaEntries`, antigo pelo nome-base), lixeira/marcas de vazia/tempo de estudo/adblock/página de PDF restauram, reimportar não duplica (nome determinístico). |
 | `extras/` | Aulas (com `LessonLauncher`: app externo escolhido), Inspiração, Museu de Bolso (1.92: acervo offline do Renascimento, `MuseumScreen`+`MuseumData`), Ajuda (uma seção por página atual, 1.89) e Sobre (versão + registro de mudanças por versão, 1.89). |
@@ -101,7 +101,16 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
    ajustes guardados, voltar restaura; migração com foto →
    usuário ativo idêntico, sem foto → tema atual; backup novo
    guarda tema+ajustes, antigo com foto = usuário. Cor/fundo
-   fora do tema ativo reprova na trava.
+   fora do tema ativo reprova na trava. **Seis temas
+   (2.04/2.05)**: Claro/Escuro Fosco entram no mesmo caminho
+   único (`ThemeModes.CLARO_FOSCO`/`ESCURO_FOSCO`); grading
+   fosco total sem roxo (branco frio no claro, azul profundo
+   no escuro; paletas fosco de `ThemeIdentity` referenciadas
+   em `ButtonColors`/`ThemeModes`, superfícies de janela/
+   cartão no tecido em `Ui`/`GlassPopup`/`PopupBackdrop`),
+   sem imagem/foto de fundo nesses temas (a textura do
+   tecido é o fundo), entrada em estampa mesclada completa
+   e preload fosco junto dos outros temas.
 7. **Composta única e ordem de surgimento (1.95/1.96/1.97)**: a cena
    da inicial (fundo do tema ativo + capa + inferior) é
    pré-montada em `home/HomeComposite` num bitmap único
@@ -180,7 +189,7 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
 - `backup/BackupUtil.java`: formatos antigos e do VICTOR CRIA precisam
   continuar legíveis; tetos anti zip-bomb/traversal são intencionais.
 
-12. **Ícones e fundo pronto (1.98/1.99/2.00/2.01/2.02/2.03): ícone de função só nasce em
+12. **Ícones e fundo pronto (1.98/1.99/2.00/2.01/2.02/2.03/2.04/2.05): ícone de função só nasce em
    `core/Icons` (`iconFor` rótulo+glifo; `PinterestMenu` idem):
    pacote Padrão = glifo em gradiente de sempre; Vidro Pastel,
    Renascimento sem bordas, AMOLED Neon translúcido e os
@@ -189,7 +198,12 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
    `core/IconPack` (55 ícones aprovados por pacote, folha WebP
    base64, chave `iconPack` no backup, tamanho pelo
    `iconScale` de sempre, nenhum atrelado a tema, nenhuma
-   borda desenhada em volta); capa com foto/foto do usuário
+   borda desenhada em volta); os quatro fosco (Relevo/Estilo 1
+   Pastas/Estilo 3 Livros/Coringa chapado, 2.05) são o ícone
+   por baixo do tecido — tecido dobrando com volume fosco,
+   luz/sombra difusas desenhando a forma, sem placa/borda,
+   55 por estilo em folha clara/escura conforme o tema;
+   total: doze pacotes. Capa com foto/foto do usuário
    não é ícone. Atrás da placa de vidro do Neon vai o fundo
    real da página desfocado 55% fixo (`core/IconBackdrop`:
    pré-render fora da UI em cache por página/tema/ajustes,
@@ -198,7 +212,8 @@ quem chama decide pela versão, a classe 31 nunca é tocada abaixo dela.
    página só pelo caminho preparado: `MainActivity.applyBackground`
    aplica `Depth.applyPrepared` no mesmo quadro (antes do
    crossfade); `Renaissance.preloadAll`/`ThemeIdentity.preloadBoth`
-   preparam todas as páginas fora da UI (memória com teto em
+   preparam todas as páginas fora da UI, incl. claro-fosco/
+   escuro-fosco no preload (2.05; memória com teto em
    bytes + disco `files/bg-prepared`); não preparado nasce no
    neutro do tema ativo e prepara na lane prioritária — nunca
    obra da página anterior surgindo/trocando depois.

@@ -23,11 +23,18 @@ import com.victor.drawingv.core.*;import java.util.*;
  *  pacote a mais e o adaptativo: fundo-tecido deformado
  *  pelo peso, cava suave, simbolo simples em cor unica
  *  chapada, sem placa/borda; troca com o tema ativo.
- *  Os outros sete nao sao atrelados a tema. Trocar e
- *  voltar em um toque, sem impor o novo: quem esta num
- *  pacote continua nele. Tamanho pelo controle de
- *  sempre (iconScale, o mesmo de Menu e tamanhos), com
- *  previa dos oito pacotes. */
+ *  RELEVO FOSCO, ESTILO 1 FOSCO (Pastas), ESTILO 3 FOSCO
+ *  (Livros) e CORINGA FOSCO (chapado) (2.04/2.05, amostra
+ *  aprovada 2026-12-31) = nono a decimo segundo pacotes:
+ *  icone POR BAIXO do tecido, tecido dobrando com volume
+ *  fosco e suave, luz/sombra difusas desenhando a forma,
+ *  sem placa/borda e sem brilho duro, 55 cada adaptando
+ *  folha clara/escura ao Claro/Escuro Fosco (branco frio
+ *  / azul profundo sem roxo). Total: doze pacotes.
+ *  Trocar e voltar em um toque, sem impor o novo: quem
+ *  esta num pacote continua nele. Tamanho pelo controle
+ *  de sempre (iconScale, o mesmo de Menu e tamanhos),
+ *  com previa dos doze pacotes. */
 public class IconPackSettings{
  public static View build(Host h){
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
@@ -71,7 +78,16 @@ public class IconPackSettings{
    +"nem borda, e ele troca junto com o tema ativo "
    +"(Claro, Escuro em tons da noite, Renascimento "
    +"gasto e rascunhado e Tema do usuário na paleta "
-   +"da sua foto) para ficar imerso em cada um. Trocar "
+   +"da sua foto) para ficar imerso em cada um. Os "
+   +"quatro Tecido Fosco — Relevo Fosco, Estilo 1 Fosco "
+   +"(Pastas), Estilo 3 Fosco (Livros) e Coringa Fosco "
+   +"(chapado) — trazem o ícone por baixo do tecido: o "
+   +"tecido dobra com volume fosco e suave e a "
+   +"luz/sombra difusas desenham a forma, sem placa, "
+   +"sem borda e sem brilho duro, adaptando entre a "
+   +"folha clara e a escura conforme o tema (branco "
+   +"frio no Claro Fosco, azul profundo sem roxo no "
+   +"Escuro Fosco). Trocar "
    +"e voltar é um toque — nada do pacote atual é apagado. "
    +"Capas com foto e suas imagens não mudam. Arraste da "
    +"borda para voltar."));

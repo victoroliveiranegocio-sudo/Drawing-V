@@ -23,7 +23,13 @@ public class Theme{
  public int buttonColor(int idx){return buttonPalette[Math.floorMod(idx,buttonPalette.length)];}
  public int buttonColor2(int idx){return buttonPalette[Math.floorMod(idx+1,buttonPalette.length)];} public int buttonScale=100,iconScale=100,textScale=100; // organizacao/tamanhos do menu (1.31)
  public Theme(Store st){store=st;mode=ThemeModes.resolve(st);fosco=ThemeModes.fosco(mode);renaissance=ThemeModes.RENASCIMENTO.equals(mode);userTheme=ThemeModes.USUARIO.equals(mode);
-  dark=ThemeModes.darkFor(mode,st);font=st.s("font","Padrão");a11y=st.b("a11y",false);accent=st.i("accent",renaissance?Renaissance.paletteFor(null)[0]:ThemeIdentity.palette(dark)[0]);accent2=st.i("accent2",renaissance?Renaissance.paletteFor(null)[1]:ThemeIdentity.palette(dark)[1]);bgSharpness=Math.max(0,Math.min(100,st.i("bgsharp",st.i("bgop",55))));menuStyle=st.s("menuStyle","pinterest");iconPack=IconPack.valid(st.s(IconPack.KEY,IconPack.PADRAO));IconPack.setCurrent(iconPack);IconPack.setMode(mode);IconPack.init(st.ctx);
+  dark=ThemeModes.darkFor(mode,st);font=st.s("font","Padrão");a11y=st.b("a11y",false);accent=st.i("accent",renaissance?Renaissance.paletteFor(null)[0]:ThemeIdentity.paletteForMode(mode,dark)[0]);accent2=st.i("accent2",renaissance?Renaissance.paletteFor(null)[1]:ThemeIdentity.paletteForMode(mode,dark)[1]);
+  // 2.05: nos temas fosco o acento e o da paleta fosco, nao
+  // o roxo guardado do claro/escuro antigo (vazava em linha
+  // de prancheta, ondas, capa vazia). So no Theme: o Store
+  // nao muda, voltar ao tema antigo restaura o acento dele.
+  if(fosco){int[] fp=ThemeIdentity.paletteForMode(mode,dark);
+   accent=fp[0];accent2=fp[1];}bgSharpness=Math.max(0,Math.min(100,st.i("bgsharp",st.i("bgop",55))));menuStyle=st.s("menuStyle","pinterest");iconPack=IconPack.valid(st.s(IconPack.KEY,IconPack.PADRAO));IconPack.setCurrent(iconPack);IconPack.setMode(mode);IconPack.init(st.ctx);
   if(!st.b("menuStyleV135",false)){ // migra uma vez p/ o layout Pinterest,
    // preservando estilo diferente que ele ja tenha escolhido de proposito
    if("grade2".equals(menuStyle)){menuStyle="pinterest";st.putS("menuStyle",menuStyle);}
@@ -38,6 +44,23 @@ public class Theme{
   profileBorderWidth=Math.max(0,Math.min(28,st.i("profileBorderWidth",0)));
   popupBlur=clampPopupBlur(st.i("popupBlur",70));
   depth=Depth.value(st);}
+ /** Copia leve (2.05): o preload prepara o fundo do modo
+  *  ALVO com dark/modo/fosco dele — a chave do preparado
+  *  (Depth.preparedKey) inclui o dark, entao preparar o
+  *  modo oposto com o Theme ativo guardava sob chave que a
+  *  troca de tema nunca pedia (fundo surgindo depois). */
+ Theme(Theme o){store=o.store;dark=o.dark;fosco=o.fosco;
+  renaissance=o.renaissance;userTheme=o.userTheme;mode=o.mode;
+  font=o.font;a11y=o.a11y;accent=o.accent;accent2=o.accent2;
+  bgSharpness=o.bgSharpness;popupBlur=o.popupBlur;depth=o.depth;
+  menuStyle=o.menuStyle;iconPack=o.iconPack;
+  buttonColorMode=o.buttonColorMode;
+  buttonPalette=o.buttonPalette==null?null:o.buttonPalette.clone();
+  profileShape=o.profileShape;profileSize=o.profileSize;
+  profileBorderHue=o.profileBorderHue;
+  profileBorderWidth=o.profileBorderWidth;
+  buttonScale=o.buttonScale;iconScale=o.iconScale;
+  textScale=o.textScale;}
  public static int clampScale(int v){return Math.max(70,Math.min(160,v));}
  public int scaled(int base,int pct){return Math.max(1,Math.round(base*clampScale(pct)/100f));}
  public float scaledText(float sp){return sp*clampScale(textScale)/100f;}

@@ -28,9 +28,16 @@ public class LowerHomeImageView extends FrameLayout{
  static final float BLUR_TOP_FULL=0.40f,BLUR_BOTTOM_START=0.78f;
  static final float AMBIENT_TOP_FULL=0.24f,AMBIENT_BOTTOM_START=0.70f;
  private final FadeImageView sharp,blurred,ambient;
+ // 2.05 fosco (previas; a inicial assa na composta): a
+ // inferior e estampa — nitida com alfa parcial sobre a
+ // difusao + trama/veu, dissolvendo na mascara de sempre.
+ private final boolean fosco,dark;
  private final LowerGradientConfig config=new LowerGradientConfig();
  public LowerHomeImageView(Context c){
   super(c);
+  String m=new com.victor.drawingv.core.Store(c).s("themeMode","");
+  fosco=com.victor.drawingv.core.ThemeModes.fosco(m);
+  dark=com.victor.drawingv.core.ThemeModes.ESCURO_FOSCO.equals(m);
   ambient=new FadeImageView(c,2);blurred=new FadeImageView(c,1);
   sharp=new FadeImageView(c,0);
   addView(ambient,new LayoutParams(-1,-1));
@@ -144,7 +151,13 @@ public class LowerHomeImageView extends FrameLayout{
    int w=getWidth(),h=getHeight();
    if(w==0||h==0||getDrawable()==null||mask==null)return;
    int layer=cv.saveLayer(0,0,w,h,null);
-   super.onDraw(cv);
+   if(fosco&&layerKind==0){
+    // alfa parcial da nitida: a difusao de baixo aparece
+    int save=cv.saveLayerAlpha(0,0,w,h,212);
+    super.onDraw(cv);cv.restoreToCount(save);
+    com.victor.drawingv.core.ThemeIdentity.drawStamp(cv,
+     new RectF(0,0,w,h),dark);
+   }else super.onDraw(cv);
    maskPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
    cv.drawBitmap(mask,null,new RectF(0,0,w,h),maskPaint);
    maskPaint.setXfermode(null);

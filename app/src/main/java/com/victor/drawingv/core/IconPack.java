@@ -166,6 +166,17 @@ public final class IconPack{
  public static void preload(Context c){
   init(c);
   ActionNet.interactive("iconpack:sheet",()->{
+   // 2.05: a folha ATIVA primeiro (e o par claro/escuro
+   // dela em seguida, p/ trocar de tema sem esperar
+   // decode) — antes ela podia ser a ultima das 18.
+   // Todas continuam pre-carregadas (repetida responde
+   // do cache), mesmo comportamento.
+   String active=sheetKey(current);
+   if(!PADRAO.equals(active))sheet(active);
+   if(active.endsWith("-claro"))
+    sheet(active.substring(0,active.length()-5)+"escuro");
+   else if(active.endsWith("-escuro"))
+    sheet(active.substring(0,active.length()-6)+"claro");
    sheet(VIDRO_PASTEL);sheet(RENASCIMENTO);
    sheet(AMOLED_NEON);sheet(NEUMORFICO_BRANCO);
    sheet(NEUMORFICO_PRETO_AZULADO);
@@ -196,8 +207,12 @@ public final class IconPack{
   if(PADRAO.equals(p))return null;
   synchronized(IconPack.class){
    Bitmap s=sheets.get(p);
-   if(s!=null&&!s.isRecycled())return s;
-   Context c=appCtx;if(c==null)return null;
+   if(s!=null&&!s.isRecycled())return s;}
+  // 2.05: decode FORA do lock — o preload das 18 folhas
+  // segurava o monitor durante cada decode e um drawable()
+  // na UI esperava atras dele; agora so o mapa sincroniza.
+  Context c=appCtx;if(c==null)return null;
+  Bitmap s=null;
    try(InputStream in=c.getAssets().open(assetFor(p))){
     ByteArrayOutputStream txt=new ByteArrayOutputStream();
     byte[] buf=new byte[8192];int n;
@@ -212,9 +227,12 @@ public final class IconPack{
     s=BitmapFactory.decodeByteArray(webp,0,webp.length,opt);
     if(s==null)
      s=BitmapFactory.decodeByteArray(webp,0,webp.length);
-    if(s!=null)sheets.put(p,s);
    }catch(Exception ignored){s=null;}
-   return s;}}
+  if(s!=null)synchronized(IconPack.class){
+   Bitmap prev=sheets.get(p);
+   if(prev!=null&&!prev.isRecycled())return prev;
+   sheets.put(p,s);}
+  return s;}
  /** Drawable do icone da chave, ocupando a caixa inteira
   *  (o squircle ja tem respiro proprio na arte aprovada).
   *  Folha indisponivel = null e quem chama cai no glifo

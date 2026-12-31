@@ -71,7 +71,10 @@ public class HomeScreen{
    new android.graphics.drawable.GradientDrawable(
     android.graphics.drawable.GradientDrawable
      .Orientation.TOP_BOTTOM,
-    new int[]{t.dark?0x59000000:0x59FFFFFF,0x00000000}));
+    // 2.05 fosco: veu frio do tecido (azul-noite/branco
+    // frio), nao preto/branco duros sobre a estampa.
+    new int[]{t.fosco?(t.dark?0x59050A14:0x59F1F4F7)
+     :t.dark?0x59000000:0x59FFFFFF,0x00000000}));
   stage.addView(topScrim,new FrameLayout.LayoutParams(
    -1,Math.round(heroH*0.22f),Gravity.TOP));
   TextView appName=Ui.text(c,t,"DRAWING V",17,true);

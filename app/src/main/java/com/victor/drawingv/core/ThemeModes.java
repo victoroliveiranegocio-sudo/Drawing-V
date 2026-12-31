@@ -96,7 +96,7 @@ public final class ThemeModes{
    }else{
     int[] pal=RENASCIMENTO.equals(mode)
      ?Renaissance.paletteFor(null)
-     :ThemeIdentity.palette(darkFor(mode,st));
+     :ThemeIdentity.paletteForMode(mode,darkFor(mode,st));
     st.putI("accent",pal[0]);st.putI("accent2",pal[1]);}
   }
   if(USUARIO.equals(mode)&&!USUARIO.equals(cur)){

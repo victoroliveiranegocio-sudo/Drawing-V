@@ -7,7 +7,11 @@ public class Ui{
  // icone/botao (1.70: sem tile/borda). 1.83: claro branco/rosa
  // pastel, escuro roxo profundo, sem contorno.
  public static GradientDrawable glass(Theme t,int r){GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-  new int[]{t.renaissance?0xD93A2812:t.dark?0xD92A1450:0xE6FFFFFF,t.renaissance?0xB3140E08:t.dark?0xB30D0218:0xB3EFE6FF});g.setCornerRadius(r);return g;}
+  // 2.05 fosco: cartao azul profundo/branco frio do tecido,
+  // sem o gradiente roxo do escuro antigo nem lavanda no claro.
+  t.fosco?(t.dark?new int[]{0xD9142236,0xB3050A14}
+                 :new int[]{0xE6FFFFFF,0xB3E8EEF3})
+  :new int[]{t.renaissance?0xD93A2812:t.dark?0xD92A1450:0xE6FFFFFF,t.renaissance?0xB3140E08:t.dark?0xB30D0218:0xB3EFE6FF});g.setCornerRadius(r);return g;}
  // Texto FIXO pela cor do modo (1.66, pedido dele): a adaptatividade
  // trocava preto/branco conforme o trecho do fundo e incomodava.
  // Legibilidade sobre qualquer fundo vem da sombra difusa abaixo do
@@ -16,6 +20,11 @@ public class Ui{
  public static final int TEXT_SHADOW_ALPHA=128; // 50%
  public static void readableShadow(TextView v,Theme t){
   if(v==null||t==null)return;
+  // 2.05 fosco: sombra mais difusa e fria (azul-noite no
+  // escuro, branco frio no claro), texto definido sem
+  // brilho duro — volume do tecido, nao halo.
+  if(t.fosco){v.setShadowLayer(18f,0f,3f,
+   (110<<24)|(t.dark?0x01040A:0xFFFFFF));return;}
   v.setShadowLayer(14f,0f,4f,
    (TEXT_SHADOW_ALPHA<<24)|(t.dark?0x000000:0xFFFFFF));}
  public static TextView text(Context c,Theme t,String s,int sp,boolean bold){
@@ -54,9 +63,11 @@ public class Ui{
    b.setTextColor(col);
    b.setTypeface(t.typeface(true));
    b.setScaleX(1.05f);b.setScaleY(1.05f); // contida no layout
-   b.setShadowLayer(14f,0f,4f,ButtonColors.withAlpha(
-    ButtonColors.blend(col,t.dark?0xFF000000:0xFF1B2A3A,.30f),
-    TEXT_SHADOW_ALPHA));
+   b.setShadowLayer(t.fosco?18f:14f,0f,t.fosco?3f:4f,
+    ButtonColors.withAlpha(
+    ButtonColors.blend(col,t.fosco?(t.dark?0xFF01040A:0xFF33465C)
+     :t.dark?0xFF000000:0xFF1B2A3A,.30f),
+    t.fosco?110:TEXT_SHADOW_ALPHA));
   }else{
    b.setTextColor(t.sub());
    b.setTypeface(t.typeface(false));

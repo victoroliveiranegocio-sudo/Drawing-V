@@ -52,12 +52,20 @@ final class PopupBackdrop{
  static final int BACKDROP_TINT_DARK=0x590D0218;  // veu escuro 35% (roxo 1.83)
  static final int BACKDROP_TINT_LIGHT=0x80FBF7FF; // veu claro 50% (pastel 1.83)
  static final int BACKDROP_TINT_RENA=0x59140E08; // veu Renascimento 35% (marrom 1.92)
+ // 2.05 fosco: mesmo veu leve, na tinta do tecido (azul-
+ // noite 35% / branco frio 50%), sem o roxo/lavanda antigos.
+ static final int BACKDROP_TINT_DARK_FOSCO=0x59050A14;
+ static final int BACKDROP_TINT_LIGHT_FOSCO=0x80F1F4F7;
+ static int tintFor(Theme t){
+  return t.renaissance?BACKDROP_TINT_RENA
+   :t.fosco?(t.dark?BACKDROP_TINT_DARK_FOSCO:BACKDROP_TINT_LIGHT_FOSCO)
+   :t.dark?BACKDROP_TINT_DARK:BACKDROP_TINT_LIGHT;}
  private static final float FALLBACK_SCALE=0.5f;  // reserva a 1/2, sem esmagar
  private PopupBackdrop(){}
 
  /** Veu leve arredondado: fundo da janela sobre o blur real. */
  static Drawable veil(Theme t,float radiusPx){
-  return new VeilDrawable(t.renaissance?BACKDROP_TINT_RENA:t.dark?BACKDROP_TINT_DARK:BACKDROP_TINT_LIGHT,
+  return new VeilDrawable(tintFor(t),
    t.dark,radiusPx,Depth.windowEdgeColor(t.depth,t.dark));
  }
  /** Veu + brilho fosco dissolvendo do topo, cantos da janela. */
@@ -130,7 +138,7 @@ final class PopupBackdrop{
    decor.getLocationOnScreen(dl);behind.getLocationOnScreen(bl);
    int left=dl[0]-bl[0],top=dl[1]-bl[1];
    String key="fb"+left+","+top+" "+width+"x"+height
-    +(t.dark?"d":"l")+"b"+blur+"p"+Depth.clamp(t.depth);
+    +t.mode+"b"+blur+"p"+Depth.clamp(t.depth);
    if(key.equals(decor.getTag(0x64767732))){
     // Ja capturado: repinta o mesmo fundo (um apply() posterior
     // pode ter posto o veu por cima no caminho).
@@ -179,7 +187,7 @@ final class PopupBackdrop{
    oc.drawBitmap(blurred,new Rect(cx,cy,cx+cw,cy+ch),
     new RectF(0,0,cw,ch),p);
    blurred.recycle();
-   oc.drawColor(t.renaissance?BACKDROP_TINT_RENA:t.dark?BACKDROP_TINT_DARK:BACKDROP_TINT_LIGHT);
+   oc.drawColor(tintFor(t));
    Paint sheen=new Paint();
    int fh=ch;
    sheen.setShader(new LinearGradient(0,0,0,fh,
