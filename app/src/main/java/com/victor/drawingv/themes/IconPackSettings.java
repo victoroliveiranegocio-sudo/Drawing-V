@@ -19,10 +19,15 @@ import com.victor.drawingv.core.*;import java.util.*;
  *  setimo pacote a mais, 55 icones desenhados um a um
  *  como imagem, squircle degrade vivo com objeto 3D
  *  glossy, sem borda e sem particulas.
- *  Nenhum pacote e atrelado a tema. Trocar e voltar em um
- *  toque, sem impor o novo: quem esta num pacote continua
- *  nele. Tamanho pelo controle de sempre (iconScale, o
- *  mesmo de Menu e tamanhos), com previa dos sete. */
+ *  CORINGA TECIDO (2.03, aprovado 2026-12-31) = oitavo
+ *  pacote a mais e o adaptativo: fundo-tecido deformado
+ *  pelo peso, cava suave, simbolo simples em cor unica
+ *  chapada, sem placa/borda; troca com o tema ativo.
+ *  Os outros sete nao sao atrelados a tema. Trocar e
+ *  voltar em um toque, sem impor o novo: quem esta num
+ *  pacote continua nele. Tamanho pelo controle de
+ *  sempre (iconScale, o mesmo de Menu e tamanhos), com
+ *  previa dos oito pacotes. */
 public class IconPackSettings{
  public static View build(Host h){
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
@@ -30,7 +35,9 @@ public class IconPackSettings{
   LinearLayout col=Ui.col(c);
   col.addView(Ui.text(c,t,"Ícones",28,true));
   String active=IconPack.active(t);
-  String activeName=IconPack.XIAOMI_DESENHADOS.equals(active)
+  String activeName=IconPack.CORINGA_TECIDO.equals(active)
+   ?"Coringa Tecido"
+   :IconPack.XIAOMI_DESENHADOS.equals(active)
    ?"Xiaomi Desenhados"
    :IconPack.NEUMORFICO_BRANCO.equals(active)
    ?"Neumórfico Branco"
@@ -43,8 +50,8 @@ public class IconPackSettings{
   col.addView(Ui.sub(c,t,"Pacote em uso: "+activeName
    +". O Padrão são os glifos em gradiente de sempre; "
    +"Vidro Pastel, Renascimento, AMOLED Neon, Neumórfico "
-   +"Branco, Neumórfico Preto Azulado e Xiaomi "
-   +"Desenhados são pacotes "
+   +"Branco, Neumórfico Preto Azulado, Xiaomi "
+   +"Desenhados e Coringa Tecido são pacotes "
    +"a mais, valendo para todas as páginas e funções. O "
    +"Renascimento, sem bordas, acompanha o tema de mesmo "
    +"nome mas não é atrelado a ele. O AMOLED Neon é vidro "
@@ -57,7 +64,14 @@ public class IconPackSettings{
    +"nenhuma, e também funcionam com qualquer tema. O "
    +"Xiaomi Desenhados traz cada ícone desenhado um a "
    +"um, objeto 3D sobre degradê vivo, sem borda, e "
-   +"também funciona com qualquer tema. Trocar "
+   +"também funciona com qualquer tema. O Coringa "
+   +"Tecido é o adaptativo: o fundo vira tecido "
+   +"deformado pelo peso do botão, com cava suave e "
+   +"símbolo simples em cor única chapada, sem placa "
+   +"nem borda, e ele troca junto com o tema ativo "
+   +"(Claro, Escuro em tons da noite, Renascimento "
+   +"gasto e rascunhado e Tema do usuário na paleta "
+   +"da sua foto) para ficar imerso em cada um. Trocar "
    +"e voltar é um toque — nada do pacote atual é apagado. "
    +"Capas com foto e suas imagens não mudam. Arraste da "
    +"borda para voltar."));
@@ -82,9 +96,12 @@ public class IconPackSettings{
   packs.add(packTile(h,IconPack.XIAOMI_DESENHADOS,
    "Xiaomi Desenhados","✎","Temas",
    IconPack.XIAOMI_DESENHADOS.equals(active),6));
+  packs.add(packTile(h,IconPack.CORINGA_TECIDO,
+   "Coringa Tecido","✎","Temas",
+   IconPack.CORINGA_TECIDO.equals(active),7));
   Ui.grid(c,col,packs,2);
   col.addView(Ui.text(c,t,"Prévia",19,true));
-  col.addView(Ui.sub(c,t,"Os sete pacotes no tamanho "
+  col.addView(Ui.sub(c,t,"Os oito pacotes no tamanho "
    +"escolhido abaixo. A prévia já nasce com presença: "
    +"o ícone ocupa a caixa inteira, sem encolher dentro "
    +"de caixa extra e sem borda em volta. No AMOLED Neon "
@@ -110,9 +127,13 @@ public class IconPackSettings{
   col.addView(Ui.text(c,t,"Xiaomi Desenhados",17,true));
   col.addView(previewRow(h,sample,
    IconPack.XIAOMI_DESENHADOS));
+  col.addView(Ui.text(c,t,"Coringa Tecido (adaptativo)",
+   17,true));
+  col.addView(previewRow(h,sample,
+   IconPack.CORINGA_TECIDO));
   col.addView(Ui.text(c,t,"Tamanho dos ícones",19,true));
   col.addView(Ui.sub(c,t,"Mesmo controle de Menu e "
-   +"tamanhos: vale para os sete pacotes, menu do +, "
+   +"tamanhos: vale para os oito pacotes, menu do +, "
    +"páginas, janelas e o botão + flutuante."));
   final TextView tv=Ui.text(c,t,
    "Tamanho dos ícones: "+t.iconScale+"%",17,true);

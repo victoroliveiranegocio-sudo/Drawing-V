@@ -1,12 +1,29 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **2.02 / versionCode 103** (31/12/2026).
+Snapshot completo do app em **2.03 / versionCode 104** (31/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
-Mudanças desde o snapshot 2.01:
+Mudanças desde o snapshot 2.02:
+- **2.03**: **Ícones Coringa Tecido** (aprovado
+  2026-12-31, amostra tecido/peso + símbolo chapado
+  simples + cava perceptível no escuro): oitavo pacote
+  A MAIS em Temas > Ícones e o **adaptativo** pedido
+  por ele — fundo-tecido deformado pelo peso, cava
+  suave em baixo-relevo, símbolo simples em cor única
+  **chapada** (sem degradê), **SEM placa/borda**; a
+  folha troca com o tema ativo (quatro folhas
+  `assets/icones-coringa-tecido-*.webp.b64`, célula
+  256, grade 8×7; `IconPack.setMode` vindo do Theme).
+  Os sete pacotes anteriores preservados exatamente;
+  backup na mesma chave `iconPack` validada
+  (coringa-tecido), antigo mantém, desconhecido não
+  quebra. **Não volte** borda/placa em volta de ícone,
+  símbolo em degradê neste pacote nem homogeneizar/
+  apagar pacote anterior.
+Mudanças 2.02:
 - **2.02**: **Ícones Xiaomi Desenhados** (aprovado
   2026-12-31 08:55 "Aprovado, pode colocar no app",
   folha completa aprovada): sétimo pacote A MAIS em
@@ -503,7 +520,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 2.02, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 2.03, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -615,7 +632,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→2.02 (causas e correções)
+README.md                  histórico completo 1.0→2.03 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```

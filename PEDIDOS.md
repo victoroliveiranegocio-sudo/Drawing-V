@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-31, base 2.02/103.
+Ultima sincronizacao: 2026-12-31, base 2.03/104.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -369,7 +369,7 @@ Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
 lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
-### Temas — feito (2.02)
+### Temas — feito (2.03)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
 configuracoes dedicadas a cada pagina.
@@ -550,6 +550,19 @@ Backup guarda na mesma chave iconPack validada
 (xiaomi-desenhados); antigo sem a chave mantem o
 atual; valor desconhecido nao quebra. So o POCO
 confirma.
+
+Pedido executado na 2.03 (aprovado 2026-12-31,
+WhatsApp, referencia de cava/tecido dele): icones
+CORINGA TECIDO como oitavo pacote a mais em Temas >
+Icones, o adaptativo — fundo-tecido deformado pelo
+peso do botao, cava suave em baixo-relevo (perceptivel
+tambem no escuro, tons da noite), simbolo simples em
+cor unica chapada sem degrade, sem placa/borda; troca
+com o tema ativo (Claro/Escuro/Renascimento gasto e
+rascunhado/Tema do usuario na paleta da foto), 55 por
+tema. Sete pacotes anteriores preservados, tamanho
+iconScale, backup iconPack validada.
+
 
 ### Backup — feito (1.89)
 Exportar total/parcial, importar backup do DRAWING V e do VICTOR CRIA,

@@ -55,7 +55,17 @@ import java.io.*;import java.util.*;
  *  HyperOS — squircle degrade vivo mesclado com cor
  *  propria, objeto 3D glossy detalhado com sombra suave
  *  e brilho de vidro, SEM borda e sem particulas.
- *  Os seis pacotes anteriores preservados exatamente. */
+ *  Os seis pacotes anteriores preservados exatamente.
+ *  2.03: CORINGA TECIDO (aprovado 2026-12-31, amostra
+ *  "isso exatamente isso" + cava perceptivel no escuro)
+ *  como oitavo pacote A MAIS e o ADAPTATIVO pedido por
+ *  ele: fundo-tecido deformado pelo peso do botao, cava
+ *  suave em baixo-relevo, simbolo simples em cor unica
+ *  CHAPADA (sem degrade), sem placa e sem borda; a
+ *  folha troca com o tema ativo (claro/escuro noite/
+ *  renascimento afresco/usuario paleta da foto) p/
+ *  ficar imerso em cada um. Os sete anteriores
+ *  preservados exatamente. */
 public final class IconPack{
  private IconPack(){}
  public static final String KEY="iconPack";
@@ -69,6 +79,8 @@ public final class IconPack{
   "neumorfico-preto-azulado"; // 2.01 pacote separado
  public static final String XIAOMI_DESENHADOS=
   "xiaomi-desenhados"; // 2.02 desenhados um a um
+ public static final String CORINGA_TECIDO=
+  "coringa-tecido"; // 2.03 adaptativo ao tema ativo
  public static String valid(String v){
   return VIDRO_PASTEL.equals(v)?VIDRO_PASTEL
    :RENASCIMENTO.equals(v)?RENASCIMENTO
@@ -77,7 +89,8 @@ public final class IconPack{
    :NEUMORFICO_PRETO_AZULADO.equals(v)
    ?NEUMORFICO_PRETO_AZULADO
    :XIAOMI_DESENHADOS.equals(v)
-   ?XIAOMI_DESENHADOS:PADRAO;}
+   ?XIAOMI_DESENHADOS
+   :CORINGA_TECIDO.equals(v)?CORINGA_TECIDO:PADRAO;}
  /** Pacote translucido 2.00: placa de vidro, backdrop
   *  blur real 55% atras (core/IconBackdrop). */
  public static boolean neon(Theme t){
@@ -94,7 +107,18 @@ public final class IconPack{
  // Pacote vigente p/ chamada so com glifo (capa vazia,
  // placeholder de livro): Theme atualiza a cada leitura.
  static volatile String current=PADRAO;
+ // 2.03: tema ativo p/ o Coringa trocar a folha junto.
+ static volatile String currentMode=ThemeModes.CLARO;
  public static void setCurrent(String v){current=valid(v);}
+ public static void setMode(String m){
+  if(ThemeModes.valid(m))currentMode=m;}
+ public static boolean coringa(Theme t){
+  return t!=null&&CORINGA_TECIDO.equals(t.iconPack);}
+ // Folha efetiva: coringa resolve pelo tema ativo.
+ static String sheetKey(String pack){
+  if(CORINGA_TECIDO.equals(pack))
+   return CORINGA_TECIDO+"-"+currentMode;
+  return pack;}
  public static boolean pastelCurrent(){
   return VIDRO_PASTEL.equals(current);}
  public static boolean artCurrent(){
@@ -137,7 +161,11 @@ public final class IconPack{
    sheet(VIDRO_PASTEL);sheet(RENASCIMENTO);
    sheet(AMOLED_NEON);sheet(NEUMORFICO_BRANCO);
    sheet(NEUMORFICO_PRETO_AZULADO);
-   sheet(XIAOMI_DESENHADOS);});
+   sheet(XIAOMI_DESENHADOS);
+   sheet(CORINGA_TECIDO+"-"+ThemeModes.CLARO);
+   sheet(CORINGA_TECIDO+"-"+ThemeModes.ESCURO);
+   sheet(CORINGA_TECIDO+"-"+ThemeModes.RENASCIMENTO);
+   sheet(CORINGA_TECIDO+"-"+ThemeModes.USUARIO);});
   IconBackdrop.prepare();}
  static String assetFor(String pack){
   return RENASCIMENTO.equals(pack)
@@ -150,9 +178,13 @@ public final class IconPack{
    ?"icones-neumorfico-preto-azulado.webp.b64"
    :XIAOMI_DESENHADOS.equals(pack)
    ?"icones-xiaomi-desenhados.webp.b64"
+   :pack.startsWith(CORINGA_TECIDO+"-")
+   ?"icones-"+pack+".webp.b64"
    :"icones-vidro-pastel.webp.b64";}
  static Bitmap sheet(String pack){
-  String p=valid(pack);if(PADRAO.equals(p))return null;
+  String p=pack!=null&&pack.startsWith(CORINGA_TECIDO+"-")
+   ?pack:valid(pack);
+  if(PADRAO.equals(p))return null;
   synchronized(IconPack.class){
    Bitmap s=sheets.get(p);
    if(s!=null&&!s.isRecycled())return s;
@@ -183,7 +215,7 @@ public final class IconPack{
  public static Drawable drawable(final String pack,
    final String key){
   final int idx=indexOf(key);if(idx<0)return null;
-  final String p=valid(pack);
+  final String p=sheetKey(valid(pack));
   if(PADRAO.equals(p)||sheet(p)==null)return null;
   return new Drawable(){
    public void draw(Canvas c){
