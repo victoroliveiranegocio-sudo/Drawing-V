@@ -4,14 +4,14 @@ package com.victor.drawingv.core;
 import android.content.Context;import android.graphics.*;import android.graphics.drawable.*;import android.view.*;import android.widget.*;
 public class Ui{
  // Vidro fosco SO p/ superficies (janela flutuante), nunca atras de
- // icone/botao (1.70: sem tile/borda). 1.83: claro branco/rosa
- // pastel, escuro roxo profundo, sem contorno.
+ // icone/botao (1.70: sem tile/borda). 2.06: claro azul
+ // palido, escuro teal escuro, sem contorno.
  public static GradientDrawable glass(Theme t,int r){GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
   // 2.05 fosco: cartao azul profundo/branco frio do tecido,
   // sem o gradiente roxo do escuro antigo nem lavanda no claro.
   t.fosco?(t.dark?new int[]{0xD9142236,0xB3050A14}
                  :new int[]{0xE6FFFFFF,0xB3E8EEF3})
-  :new int[]{t.renaissance?0xD93A2812:t.dark?0xD92A1450:0xE6FFFFFF,t.renaissance?0xB3140E08:t.dark?0xB30D0218:0xB3EFE6FF});g.setCornerRadius(r);return g;}
+  :new int[]{t.renaissance?0xD93A2812:t.dark?0xD9142E36:0xE6FFFFFF,t.renaissance?0xB3140E08:t.dark?0xB30E1B20:0xB3DCE7F1});g.setCornerRadius(r);return g;} // 2.06 teal/azul palido
  // Texto FIXO pela cor do modo (1.66, pedido dele): a adaptatividade
  // trocava preto/branco conforme o trecho do fundo e incomodava.
  // Legibilidade sobre qualquer fundo vem da sombra difusa abaixo do

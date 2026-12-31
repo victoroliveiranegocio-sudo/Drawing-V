@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-31, base 2.05/106.
+Ultima sincronizacao: 2026-12-31, base 2.06/107.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -369,7 +369,7 @@ Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
 lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
-### Temas — feito (2.05)
+### Temas — feito (2.06)
 ### Temas Fosco — feito (2.05)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
@@ -601,6 +601,31 @@ no tecido), entrada em estampa mesclada completa,
 preload fosco (claro-fosco/escuro-fosco preparados
 antes) e Ajuda/Sobre/ARQUITETURA atualizados p/ seis
 temas e doze pacotes. So o POCO confirma.
+
+Pedido executado na 2.06 (lote aprovado por ele em
+2026-12-31, amostras conferidas sobre os dois fundos):
+Claro e Escuro de cara nova SEM tema novo (seguem os
+mesmos modos, seis temas) — Claro azul palido (textos
+pretos) e Escuro teal escuro (textos brancos), fundos
+novos nos mesmos assets e grading total nascido das
+imagens novas (janelas/cartoes/acentos/botoes, sem o
+roxo antigo; fosco intacto; acento salvo antigo
+substituido so no Theme, escolhido de verdade
+preservado; Tema do usuario acompanha o neutro novo
+nas superficies, foto/paleta intactas). Dois pacotes a
+mais em Temas > Icones, 55 cada: GOTAS DE TINTA
+adaptativo (folha clara/escura pela claridade do tema
+ativo) e GRADIENTE PASTEL folha unica legivel sobre
+os dois fundos, sem variantes — 4 combinacoes com os
+fundos novos (Claro/Escuro x Gotas/Gradiente) e os
+outros temas. Migracao unica do pacote padrao
+(iconPackV206): quem nunca escolheu pacote ganha
+Gotas de Tinta (instalacao nova Claro+Gotas); quem
+escolheu qualquer um, inclusive o Padrao, continua
+nele. Backup sem mudanca de codigo (mesma chave
+iconPack validada cobre gotas-tinta/gradiente-pastel).
+Quatorze pacotes; anteriores preservados. So o POCO
+confirma.
 
 ### Backup — feito (1.89)
 Exportar total/parcial, importar backup do DRAWING V e do VICTOR CRIA,

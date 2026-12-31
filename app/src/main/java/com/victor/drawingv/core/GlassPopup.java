@@ -271,7 +271,7 @@ public final class GlassPopup{
    // 2.05 fosco: janela azul profundo/branco frio, sem roxo.
    t.fosco?(t.dark?new int[]{0xF2142236,0xED050A14}
                   :new int[]{0xF7FFFFFF,0xF2E9EFF4})
-   :new int[]{t.renaissance?0xF2241708:t.dark?0xF21D0A38:0xF7FFFFFF,t.renaissance?0xED140E08:t.dark?0xED0D0218:0xF2EFE6FF}); // 1.83 identidade
+   :new int[]{t.renaissance?0xF2241708:t.dark?0xF2162E36:0xF7FFFFFF,t.renaissance?0xED140E08:t.dark?0xED0E1B20:0xF2E2EBF4}); // 2.06 identidade teal/azul palido
   g.setCornerRadius(radius);
   // 1.90: borda luminosa fina de proximidade (0 em depth=0),
   // dentro do mesmo canto arredondado, sem espora.

@@ -4,21 +4,21 @@ import android.graphics.*;
 import java.io.InputStream;
 
 /**
- * Identidades visuais dos temas claro/escuro (1.83, imagens dele):
- *  - CLARO: branco com manchas suaves rosa pastel e azul/violeta
- *    pastel (assets/fundo-claro.jpg.b64); textos PRETOS.
- *  - ESCURO: roxo profundo sobre preto, brilho violeta central
- *    (assets/fundo-escuro.jpg.b64); textos BRANCOS.
+ * Identidades visuais dos temas claro/escuro (1.83; fundos e
+ * grading refeitos na 2.06, imagens aprovadas por ele):
+ *  - CLARO: azul palido (assets/fundo-claro.jpg.b64);
+ *    textos PRETOS.
+ *  - ESCURO: teal escuro (assets/fundo-escuro.jpg.b64);
+ *    textos BRANCOS.
  * As imagens sao o fundo predominante quando claro/escuro e o
- * tema ATIVO (1.93, quatro temas exclusivos): a foto propria
+ * tema ATIVO (seis temas exclusivos): a foto propria
  * guardada so predomina no Tema do usuario, e o grading segue
  * o tema ativo (ButtonColors modo fundo). O grading geral
  * (botoes/icones/menus/janelas/cartoes/destaques) nasce destas
- * paletas, amostradas das imagens e aprofundadas so o bastante
- * p/ contraste de botao (texto do modo ja contrasta: preto sobre
- * a mancha azul mais forte = 8:1; branco sobre o brilho roxo
- * central = 9,6:1). Atualizacao TOTAL: nenhum lugar do app usa
- * cor de tema fora daqui/Theme/ButtonColors.
+ * paletas, amostradas das imagens novas. Atualizacao TOTAL:
+ * nenhum lugar do app usa cor de tema fora daqui/Theme/
+ * ButtonColors. Os temas fosco (2.04/2.05) seguem intactos
+ * abaixo: branco frio e azul profundo sem roxo.
  */
 public final class ThemeIdentity{
  private ThemeIdentity(){}
@@ -39,23 +39,25 @@ public final class ThemeIdentity{
  // branco frio, escuro pastel frio sobre o azul-noite.
  public static final int[] PALETTE_LIGHT_FOSCO={0xFF466B8F,0xFFAE5568,0xFF37806F};
  public static final int[] PALETTE_DARK_FOSCO={0xFF8FB4D9,0xFFE08AA0,0xFF7FC9BB};
- // Bases amostradas das imagens dele.
- public static final int BG_LIGHT=0xFFFBF7FF;   // branco lavanda
- public static final int BG_DARK=0xFF0D0218;    // preto roxo
+ // 2.06: bases amostradas das imagens novas dele (claro
+ // azul palido, escuro teal escuro); textos preto/branco
+ // de sempre. So o bloco claro/escuro muda: fosco intacto.
+ public static final int BG_LIGHT=0xFFE8EEF5;   // azul palido
+ public static final int BG_DARK=0xFF0E1B20;    // teal escuro
  public static final int TEXT_LIGHT=0xFF000000; // preto (pedido dele)
  public static final int TEXT_DARK=0xFFFFFFFF;  // branco (pedido dele)
- public static final int SUB_LIGHT=0xFF3A2E4F;  // violeta escuro
- public static final int SUB_DARK=0xFFE4D8F5;   // lavanda clara
- public static final int CARD_LIGHT=0xCCFFFBFF;
- public static final int CARD_DARK=0xCC1D0A38;
- public static final int GLASS_LIGHT=0xB3FDF4FF;
- public static final int GLASS_DARK=0xB31D0A38;
- // Acentos/botoes: rosa e azul/violeta pastel aprofundados (claro);
- // violeta, magenta-violeta e azul-violeta do brilho (escuro).
+ public static final int SUB_LIGHT=0xFF33475E;  // azul-ardosia
+ public static final int SUB_DARK=0xFFC7D8DC;   // teal palido
+ public static final int CARD_LIGHT=0xCCF4F8FB;
+ public static final int CARD_DARK=0xCC162E36;
+ public static final int GLASS_LIGHT=0xB3EFF5FA;
+ public static final int GLASS_DARK=0xB3162E36;
+ // Acentos/botoes 2.06: azul/rosa/teal no claro; teal,
+ // azul e menta no escuro (sem o roxo/violeta antigo).
  public static final int[] PALETTE_LIGHT=
-  {0xFF5B54D6,0xFFC24FA6,0xFF7C4DE0};
+  {0xFF1D6FA5,0xFFC24F7C,0xFF0E7C6B};
  public static final int[] PALETTE_DARK=
-  {0xFFB07CFF,0xFFC86BFF,0xFF7C8CFF};
+  {0xFF45C4B0,0xFF6FB7E8,0xFF9AD1C8};
  public static int bg(boolean dark){return dark?BG_DARK:BG_LIGHT;}
  public static int[] palette(boolean dark){
   return (dark?PALETTE_DARK:PALETTE_LIGHT).clone();}
@@ -150,7 +152,9 @@ public final class ThemeIdentity{
  public static Bitmap cachedLight(){return cachedLight;}
  public static Bitmap cachedDark(){return cachedDark;}
  public static String stampFor(boolean dark){
-  return "tema:"+(dark?"escuro":"claro");}
+  // 2.06 |g206: fundo claro/escuro novo nao reaproveita o
+  // preparado em disco do fundo antigo (precedente |g205).
+  return dark?"tema:escuro|g206":"tema:claro|g206";}
  /** 1.98: fundo final preparado (Depth) da identidade,
   *  disco -> decode -> render, fora da UI prioritaria. */
  public static void loadPrepared(Context c,boolean dark,

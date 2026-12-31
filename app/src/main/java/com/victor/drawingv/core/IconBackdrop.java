@@ -102,9 +102,9 @@ public final class IconBackdrop{
   lastBg=bg;lastTheme=t;lastStamp=stamp==null?"":stamp;
   lastIdentity=identity;
   bgColor=t.bg();
-  veilTint=t.renaissance?PopupBackdrop.BACKDROP_TINT_RENA
-   :t.dark?PopupBackdrop.BACKDROP_TINT_DARK
-   :PopupBackdrop.BACKDROP_TINT_LIGHT;
+  // 2.06: veu do tema ativo pelo caminho unico (corrige o
+  // fosco, que caia no veu claro/escuro comum).
+  veilTint=PopupBackdrop.tintFor(t);
   Bitmap src=null;
   Drawable d=bg.getDrawable();
   if(d instanceof BitmapDrawable)

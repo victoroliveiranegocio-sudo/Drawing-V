@@ -223,7 +223,11 @@ public final class HomeComposite{
    // 2.05: estampa fosco nova nao reaproveita a composta
    // da 2.04 em cache (RENDERER_V fica: temas antigos
    // mantem o cache deles intacto).
-   +(t.fosco?"|estampa=205":"");
+   +(t.fosco?"|estampa=205":"")
+   // 2.06: fundo claro/escuro novo nao reaproveita a
+   // composta com o fundo antigo em cache.
+   +((ThemeModes.CLARO.equals(t.mode)
+     ||ThemeModes.ESCURO.equals(t.mode))?"|fundo=206":"");
   return new Spec(width,screenH,viewportH,heroH,wavesH,infoH,lowerTop,
    lowerH,totalH,hasLower,userPhoto,t.dark,depth,sharp,
    t.bg(),t.accent,t.accent2,t.mode,coverPath,lowerPath,

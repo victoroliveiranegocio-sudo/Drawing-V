@@ -30,11 +30,18 @@ import com.victor.drawingv.core.*;import java.util.*;
  *  fosco e suave, luz/sombra difusas desenhando a forma,
  *  sem placa/borda e sem brilho duro, 55 cada adaptando
  *  folha clara/escura ao Claro/Escuro Fosco (branco frio
- *  / azul profundo sem roxo). Total: doze pacotes.
- *  Trocar e voltar em um toque, sem impor o novo: quem
- *  esta num pacote continua nele. Tamanho pelo controle
+ *  / azul profundo sem roxo). GOTAS DE TINTA (2.06,
+ *  adaptativo claro/escuro pela claridade do tema) e
+ *  GRADIENTE PASTEL (2.06, folha unica legivel sobre os
+ *  dois fundos) = decimo terceiro e decimo quarto
+ *  pacotes, combinaveis com Claro azul palido, Escuro
+ *  teal escuro e os demais temas (4 combinacoes com os
+ *  fundos novos). Total: quatorze pacotes.
+ *  Trocar e voltar em um toque: quem escolheu um pacote
+ *  continua nele (quem nunca escolheu ganhou Gotas de
+ *  Tinta na migracao unica 2.06). Tamanho pelo controle
  *  de sempre (iconScale, o mesmo de Menu e tamanhos),
- *  com previa dos doze pacotes. */
+ *  com previa dos quatorze pacotes. */
 public class IconPackSettings{
  public static View build(Host h){
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
@@ -42,7 +49,7 @@ public class IconPackSettings{
   LinearLayout col=Ui.col(c);
   col.addView(Ui.text(c,t,"Ícones",28,true));
   String active=IconPack.active(t);
-  String activeName=IconPack.RELEVO_FOSCO.equals(active)?"Relevo Fosco":IconPack.ESTILO1_FOSCO.equals(active)?"Estilo 1 Fosco":IconPack.ESTILO3_FOSCO.equals(active)?"Estilo 3 Fosco":IconPack.CORINGA_FOSCO.equals(active)?"Coringa Fosco":IconPack.CORINGA_TECIDO.equals(active)
+  String activeName=IconPack.GOTAS_TINTA.equals(active)?"Gotas de Tinta":IconPack.GRADIENTE_PASTEL.equals(active)?"Gradiente Pastel":IconPack.RELEVO_FOSCO.equals(active)?"Relevo Fosco":IconPack.ESTILO1_FOSCO.equals(active)?"Estilo 1 Fosco":IconPack.ESTILO3_FOSCO.equals(active)?"Estilo 3 Fosco":IconPack.CORINGA_FOSCO.equals(active)?"Coringa Fosco":IconPack.CORINGA_TECIDO.equals(active)
    ?"Coringa Tecido"
    :IconPack.XIAOMI_DESENHADOS.equals(active)
    ?"Xiaomi Desenhados"
@@ -87,7 +94,15 @@ public class IconPackSettings{
    +"sem borda e sem brilho duro, adaptando entre a "
    +"folha clara e a escura conforme o tema (branco "
    +"frio no Claro Fosco, azul profundo sem roxo no "
-   +"Escuro Fosco). Trocar "
+   +"Escuro Fosco). O Gotas de Tinta é adaptativo: troca "
+   +"entre a folha clara e a escura conforme a claridade "
+   +"do tema ativo. O Gradiente Pastel é folha única, "
+   +"legível sobre os dois fundos, sem variantes. Os "
+   +"dois combinam com os fundos novos nas 4 "
+   +"combinações: Claro (azul pálido) ou Escuro (teal "
+   +"escuro) com Gotas de Tinta ou com Gradiente "
+   +"Pastel — e também funcionam nos outros temas. "
+   +"Trocar "
    +"e voltar é um toque — nada do pacote atual é apagado. "
    +"Capas com foto e suas imagens não mudam. Arraste da "
    +"borda para voltar."));
@@ -119,9 +134,11 @@ public class IconPackSettings{
   packs.add(packTile(h,IconPack.ESTILO1_FOSCO,"Estilo 1 Fosco","✎","Temas",IconPack.ESTILO1_FOSCO.equals(active),9));
   packs.add(packTile(h,IconPack.ESTILO3_FOSCO,"Estilo 3 Fosco","✎","Temas",IconPack.ESTILO3_FOSCO.equals(active),10));
   packs.add(packTile(h,IconPack.CORINGA_FOSCO,"Coringa Fosco","✎","Temas",IconPack.CORINGA_FOSCO.equals(active),11));
+  packs.add(packTile(h,IconPack.GOTAS_TINTA,"Gotas de Tinta","✎","Temas",IconPack.GOTAS_TINTA.equals(active),12));
+  packs.add(packTile(h,IconPack.GRADIENTE_PASTEL,"Gradiente Pastel","✎","Temas",IconPack.GRADIENTE_PASTEL.equals(active),13));
   Ui.grid(c,col,packs,2);
   col.addView(Ui.text(c,t,"Prévia",19,true));
-  col.addView(Ui.sub(c,t,"Os doze pacotes no tamanho "
+  col.addView(Ui.sub(c,t,"Os quatorze pacotes no tamanho "
    +"escolhido abaixo. A prévia já nasce com presença: "
    +"o ícone ocupa a caixa inteira, sem encolher dentro "
    +"de caixa extra e sem borda em volta. No AMOLED Neon "
@@ -155,9 +172,11 @@ public class IconPackSettings{
   col.addView(Ui.text(c,t,"Estilo 1 Fosco",17,true));col.addView(previewRow(h,sample,IconPack.ESTILO1_FOSCO));
   col.addView(Ui.text(c,t,"Estilo 3 Fosco",17,true));col.addView(previewRow(h,sample,IconPack.ESTILO3_FOSCO));
   col.addView(Ui.text(c,t,"Coringa Fosco",17,true));col.addView(previewRow(h,sample,IconPack.CORINGA_FOSCO));
+  col.addView(Ui.text(c,t,"Gotas de Tinta (adaptativo)",17,true));col.addView(previewRow(h,sample,IconPack.GOTAS_TINTA));
+  col.addView(Ui.text(c,t,"Gradiente Pastel",17,true));col.addView(previewRow(h,sample,IconPack.GRADIENTE_PASTEL));
   col.addView(Ui.text(c,t,"Tamanho dos ícones",19,true));
   col.addView(Ui.sub(c,t,"Mesmo controle de Menu e "
-   +"tamanhos: vale para os doze pacotes, menu do +, "
+   +"tamanhos: vale para os quatorze pacotes, menu do +, "
    +"páginas, janelas e o botão + flutuante."));
   final TextView tv=Ui.text(c,t,
    "Tamanho dos ícones: "+t.iconScale+"%",17,true);

@@ -99,8 +99,8 @@ grep -q "fadeAnim.start()" app/src/main/java/com/victor/drawingv/board/BoardView
 # captura virou so reserva alinhada (ver secao 1.85 no fim)
 test -f app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "PopupBackdrop.applyFallback(d,t)" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
-grep -q "BACKDROP_TINT_DARK=0x590D0218" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
-grep -q "BACKDROP_TINT_LIGHT=0x80FBF7FF" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+grep -q "BACKDROP_TINT_DARK=0x590E1B20" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
+grep -q "BACKDROP_TINT_LIGHT=0x80E8EEF5" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "behind.draw(sc)" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "boxBlur(shot,r)" app/src/main/java/com/victor/drawingv/core/PopupBackdrop.java
 grep -q "glass(t,Math.round(POPUP_RADIUS_DP" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
@@ -442,7 +442,7 @@ grep -q "Selecionar todas" app/src/main/java/com/victor/drawingv/board/BoardImpo
 ! grep -q "Ui.load(imgs.get(i),500)" "$BS" || { echo "decode sincrono na prancheta voltou"; exit 1; }
 
 # 1.37b: popup legivel (blur forte + vidro com contraste do tema)
-grep -q "0xF21D0A38" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
+grep -q "0xF2162E36" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
 grep -q "tv.setTypeface(t.typeface(true))" app/src/main/java/com/victor/drawingv/core/GlassPopup.java
 # 1.37c: pastas com opcoes do VICTOR CRIA + notas em todo lugar
 test -f app/src/main/java/com/victor/drawingv/folders/FolderSelect.java
@@ -1012,7 +1012,7 @@ test -f app/src/main/res/anim/slide_in_320.xml
 test -f app/src/main/res/anim/zoom_in_320.xml
 grep -q "WindowAnimSlide_320" app/src/main/res/values/styles.xml
 grep -q "ThemeIdentity.bg(dark)" app/src/main/java/com/victor/drawingv/core/Theme.java
-grep -q "BG_DARK=0xFF0D0218" app/src/main/java/com/victor/drawingv/core/ThemeIdentity.java
+grep -q "BG_DARK=0xFF0E1B20" app/src/main/java/com/victor/drawingv/core/ThemeIdentity.java
 ! grep -q "drawRoundRect" app/src/main/java/com/victor/drawingv/core/Icons.java || { echo "tile de icone voltou"; exit 1; }
 grep -q "TEXT_SHADOW_ALPHA" app/src/main/java/com/victor/drawingv/core/Ui.java
 grep -q "ru.zdevs.zarchiver" app/src/main/java/com/victor/drawingv/core/InternalFiles.java
@@ -1225,9 +1225,9 @@ echo "verificar: OK 1.80"
 # desfoque aparece dentro de TODA janela, atras/fora nitido.
 # REGRA PERMANENTE: atualizacao de janela e TOTAL ou nao e -
 # nenhuma janela fora do caminho unico Motion->GlassPopup.
-grep -q "BACKDROP_TINT_DARK=0x590D0218" "$PB" || { echo "veu escuro pesado voltou (esconde o blur)"; exit 1; }
-grep -q "BACKDROP_TINT_LIGHT=0x80FBF7FF" "$PB" || { echo "veu claro pesado voltou (esconde o blur)"; exit 1; }
-! grep -q "0x990D0218\|0xCCFBF7FF" "$PB" || { echo "veu antigo da 1.80 voltou"; exit 1; }
+grep -q "BACKDROP_TINT_DARK=0x590E1B20" "$PB" || { echo "veu escuro pesado voltou (esconde o blur)"; exit 1; }
+grep -q "BACKDROP_TINT_LIGHT=0x80E8EEF5" "$PB" || { echo "veu claro pesado voltou (esconde o blur)"; exit 1; }
+! grep -q "0x990E1B20\|0xCCE8EEF5" "$PB" || { echo "veu antigo da 1.80 voltou"; exit 1; }
 ! grep -q "SCALE=0.25f" "$PB" || { echo "captura reduzida simulada voltou (1.85)"; exit 1; }
 grep -q "PopupBackdrop.veil(t," "$GP" || { echo "veu leve arredondado da janela sumiu (1.85)"; exit 1; }
 # Nenhuma janela fora do caminho unico, em pagina nenhuma:
@@ -1297,8 +1297,8 @@ test -s app/src/main/assets/fundo-claro.jpg.b64 || { echo "fundo claro embutido 
 test -s app/src/main/assets/fundo-escuro.jpg.b64 || { echo "fundo escuro embutido sumiu"; exit 1; }
 grep -q "TEXT_LIGHT=0xFF000000" "$TI" || { echo "texto claro deixou de ser preto"; exit 1; }
 grep -q "TEXT_DARK=0xFFFFFFFF" "$TI" || { echo "texto escuro deixou de ser branco"; exit 1; }
-grep -q "BG_LIGHT=0xFFFBF7FF" "$TI" || { echo "base clara pastel sumiu"; exit 1; }
-grep -q "BG_DARK=0xFF0D0218" "$TI" || { echo "base escura roxa sumiu"; exit 1; }
+grep -q "BG_LIGHT=0xFFE8EEF5" "$TI" || { echo "base clara azul palido sumiu"; exit 1; }
+grep -q "BG_DARK=0xFF0E1B20" "$TI" || { echo "base escura teal sumiu"; exit 1; }
 grep -q "PALETTE_LIGHT" "$TI" && grep -q "PALETTE_DARK" "$TI" || { echo "paletas da identidade sumiram"; exit 1; }
 grep -q "ThemeIdentity.loadPrepared" app/src/main/java/com/victor/drawingv/MainActivity.java || { echo "fundo do tema nao entra sem foto propria"; exit 1; } # 1.98 preparado
 # 1.90: nitidez do tema/foto vive no Depth (depth=0 exato; >0 teto leve)
@@ -1307,9 +1307,9 @@ grep -q "if(path.isEmpty())return ThemeIdentity.palette(dark);" app/src/main/jav
 ! grep -q 'if(path.isEmpty())path=st.s("cover","");' app/src/main/java/com/victor/drawingv/core/ButtonColors.java || { echo "grading voltou p/ capa sem foto propria"; exit 1; }
 # TOTAL: nenhuma cor da identidade antiga (azul gelo/prata) no app
 if grep -rn --include='*.java' -E "0xFF2F7FC4|0xFF7FB6DE|0xFFF2F7FC|0xFF050607|0xFFD6DADE|0xCC17191C|0xB317191C|azul gelo|preto/prata|preto/cinza" app/src/main/java | grep -q .; then echo "cor da identidade antiga voltou (tema nao foi TOTAL)"; exit 1; fi
-grep -q "Claro (rosa/azul pastel)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo claro pastel sumiu"; exit 1; }
-grep -q "Escuro (roxo profundo)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo escuro roxo sumiu"; exit 1; }
-grep -q "Temas — feito (2.05)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
+grep -q "Claro (azul pálido)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo claro azul palido sumiu"; exit 1; }
+grep -q "Escuro (teal escuro)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "rotulo escuro teal sumiu"; exit 1; }
+grep -q "Temas — feito (2.06)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.83"; exit 1; }
 grep -q "App inteiro — feito (1.98)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito (TOTAL)"; exit 1; }
 echo "verificar: OK 1.83"
 
@@ -1662,7 +1662,7 @@ grep -q "ActionNet.interactive(null,Depth::renderLoop)" "$DP" || { echo "1.91 pr
 grep -q "baseFor" "$DP" || { echo "1.91 base reduzida do fundo sumiu"; exit 1; }
 if grep -q "sharpBucket\|depthBucket" "$DP"; then echo "1.91 faixa de 5 voltou p/ previa"; exit 1; fi
 grep -q "1.91" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.91 Sobre sem a versao"; exit 1; }
-grep -q "Temas — feito (2.05)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92 (historico)"; exit 1; }
+grep -q "Temas — feito (2.06)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92 (historico)"; exit 1; }
 echo "verificar: OK 1.91"
 # 1.92 tema Renascimento + Museu de Bolso
 RN=app/src/main/java/com/victor/drawingv/core/Renaissance.java
@@ -1691,7 +1691,7 @@ done
 grep -q "Buscar no acervo" "$MS" || { echo "1.92 museu sem busca"; exit 1; }
 if grep -q "http" "$MS"; then echo "1.92 museu dependente de internet"; exit 1; fi
 grep -q "1.92" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.92 Sobre sem a versao"; exit 1; }
-grep -q "Temas — feito (2.05)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92"; exit 1; }
+grep -q "Temas — feito (2.06)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.92"; exit 1; }
 echo "verificar: OK 1.92"
 
 # 1.93 Tema do usuario: quatro temas exclusivos, um caminho so.
@@ -1745,7 +1745,7 @@ grep -q "K_USER_SHARP" app/src/main/java/com/victor/drawingv/backup/BackupUtil.j
 grep -q "backupPhoto" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.93 backup antigo com foto sem migracao"; exit 1; }
 grep -q "restoredBg" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.93 foto restaurada nao conferida"; exit 1; }
 grep -q "1.93" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.93 Ajuda/Sobre sem a versao"; exit 1; }
-grep -q "Temas — feito (2.05)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.93"; exit 1; }
+grep -q "Temas — feito (2.06)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.93"; exit 1; }
 echo "verificar: OK 1.93"
 
 # 1.94 inferior pronta na abertura (relato dele na 1.93: ainda
@@ -1864,7 +1864,7 @@ grep -q "Nitidez do fundo" app/src/main/java/com/victor/drawingv/themes/UserThem
 if grep -q "segure na imagem da inicial" app/src/main/java/com/victor/drawingv/themes/HomeLowerImage.java; then echo "1.96 texto mandando segurar na inicial voltou"; exit 1; fi
 grep -q "1.96" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.96 Ajuda/Sobre sem a versao"; exit 1; }
 grep -q "Inicio — feito (1.98)" PEDIDOS.md || { echo "PEDIDOS sem Inicio feito 1.96"; exit 1; }
-grep -q "Temas — feito (2.05)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.96"; exit 1; }
+grep -q "Temas — feito (2.06)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.96"; exit 1; }
 # 1.97 vazamento lateral da composta (print dele na 1.96):
 # clip antes do saveLayer nao recorta a camada no aparelho;
 # nenhuma camada desenha fora do retangulo dela.
@@ -1952,7 +1952,7 @@ if grep -q 'ActionNet.io("renaissance:' "$RN"; then echo "1.98 decode de fundo v
 if grep -q "fundo antigo fica ate o novo chegar" "$RN"; then echo "1.98 obra anterior por baixo voltou"; exit 1; fi
 grep -q "1.98" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.98 Ajuda/Sobre sem a versao"; exit 1; }
 grep -q "App inteiro — feito (1.98)" PEDIDOS.md || { echo "PEDIDOS sem App inteiro feito 1.98"; exit 1; }
-grep -q "Temas — feito (2.05)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.98"; exit 1; }
+grep -q "Temas — feito (2.06)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.98"; exit 1; }
 grep -q "temas-a-primavera\";" "$RN" || { echo "1.98 subpagina de Temas fora da Primavera"; exit 1; }
 grep -q "title.startsWith(\"Temas\")" "$RN" || { echo "1.98 secao de Temas sem heranca"; exit 1; }
 echo "verificar: OK 1.98"
@@ -1979,7 +1979,7 @@ if grep -q "setStroke\|drawRect.*icon\|GradientDrawable" "$IPS"; then echo "1.99
 grep -q 'VIDRO_PASTEL="vidro-pastel"' "$IP" || { echo "1.99 Vidro Pastel apagado"; exit 1; }
 grep -q "root.put(IconPack.KEY" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "1.99 backup sem pacote"; exit 1; }
 grep -q "1.99" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "1.99 Ajuda/Sobre sem a versao"; exit 1; }
-grep -q "Temas — feito (2.05)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.99"; exit 1; }
+grep -q "Temas — feito (2.06)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 1.99"; exit 1; }
 echo "verificar: OK 1.99"
 
 # 2.00 aprovado 2026-12-30 09:59 "Aprovado translucido,
@@ -2035,7 +2035,7 @@ grep -q "root.put(IconPack.KEY,IconPack.valid" app/src/main/java/com/victor/draw
 grep -q "if(r.has(IconPack.KEY))st.putS(IconPack.KEY,IconPack.valid" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "2.00 backup antigo quebrando pacote"; exit 1; }
 grep -q "2.00" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "2.00 Ajuda/Sobre sem a versao"; exit 1; }
 grep -q "AMOLED Neon" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "2.00 Ajuda sem o pacote"; exit 1; }
-grep -q "Temas — feito (2.05)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 2.00"; exit 1; }
+grep -q "Temas — feito (2.06)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 2.00"; exit 1; }
 grep -q "executado na 2.00" PEDIDOS.md || { echo "PEDIDOS sem registro 2.00"; exit 1; }
 echo "verificar: OK 2.00"
 
@@ -2113,7 +2113,7 @@ grep -q "if(r.has(IconPack.KEY))st.putS(IconPack.KEY,IconPack.valid" app/src/mai
 grep -q "2.01" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "2.01 Ajuda/Sobre sem a versao"; exit 1; }
 grep -q "Neumórfico Branco" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "2.01 Ajuda sem Neumorfico Branco"; exit 1; }
 grep -q "Neumórfico Preto Azulado" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "2.01 Ajuda sem Neumorfico Preto Azulado"; exit 1; }
-grep -q "Temas — feito (2.05)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 2.01"; exit 1; }
+grep -q "Temas — feito (2.06)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 2.01"; exit 1; }
 grep -q "executado na 2.01" PEDIDOS.md || { echo "PEDIDOS sem registro 2.01"; exit 1; }
 echo "verificar: OK 2.01"
 
@@ -2141,7 +2141,7 @@ grep -q "sheet(XIAOMI_DESENHADOS)" "$IP" || { echo "2.02 Xiaomi sem preload"; ex
 grep -q "XIAOMI_DESENHADOS" "$IP" || { echo "2.02 valid sem xiaomi-desenhados"; exit 1; }
 grep -q "IconPack.XIAOMI_DESENHADOS" "$IPS" || { echo "2.02 Xiaomi fora da Loja"; exit 1; }
 grep -q "Xiaomi Desenhados" "$IPS" || { echo "2.02 nome Xiaomi fora da Loja"; exit 1; }
-grep -q "doze pacotes" "$IPS" || { echo "2.02 Loja sem pacotes"; exit 1; }
+grep -q "quatorze pacotes" "$IPS" || { echo "2.02 Loja sem pacotes"; exit 1; }
 python3 - <<'PYEOF' || { echo "2.02 previa do Xiaomi sumiu"; exit 1; }
 s=open('app/src/main/java/com/victor/drawingv/themes/IconPackSettings.java').read()
 assert 'previewRow(h,sample,\n   IconPack.XIAOMI_DESENHADOS)' in s
@@ -2159,7 +2159,7 @@ grep -q "root.put(IconPack.KEY,IconPack.valid" app/src/main/java/com/victor/draw
 grep -q "if(r.has(IconPack.KEY))st.putS(IconPack.KEY,IconPack.valid" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "2.02 backup antigo quebrando pacote"; exit 1; }
 grep -q '"2.02"' app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "2.02 Sobre sem a versao"; exit 1; }
 grep -q "Xiaomi Desenhados" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "2.02 Ajuda sem Xiaomi"; exit 1; }
-grep -q "Temas — feito (2.05)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 2.02"; exit 1; }
+grep -q "Temas — feito (2.06)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 2.02"; exit 1; }
 grep -q "executado na 2.02" PEDIDOS.md || { echo "PEDIDOS sem registro 2.02"; exit 1; }
 echo "verificar: OK 2.02"
 
@@ -2189,7 +2189,7 @@ grep -q 'IconPack.setMode(mode)' app/src/main/java/com/victor/drawingv/core/Them
 grep -q 'sheet(CORINGA_TECIDO+"-"+ThemeModes.ESCURO)' "$IP" || { echo "2.03 Coringa escuro sem preload"; exit 1; }
 grep -q "IconPack.CORINGA_TECIDO" "$IPS" || { echo "2.03 Coringa fora da Loja"; exit 1; }
 grep -q "Coringa Tecido" "$IPS" || { echo "2.03 nome Coringa fora da Loja"; exit 1; }
-grep -q "doze pacotes" "$IPS" || { echo "2.04 Loja sem doze pacotes"; exit 1; }
+grep -q "quatorze pacotes" "$IPS" || { echo "2.04 Loja sem quatorze pacotes"; exit 1; }
 python3 - <<'PYEOF' || { echo "2.03 previa do Coringa sumiu"; exit 1; }
 s=open('app/src/main/java/com/victor/drawingv/themes/IconPackSettings.java').read()
 assert 'previewRow(h,sample,\n   IconPack.CORINGA_TECIDO)' in s
@@ -2206,7 +2206,7 @@ grep -q "root.put(IconPack.KEY,IconPack.valid" app/src/main/java/com/victor/draw
 grep -q "if(r.has(IconPack.KEY))st.putS(IconPack.KEY,IconPack.valid" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "2.03 backup antigo quebrando"; exit 1; }
 grep -q '"2.03"' app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "2.03 Sobre sem versao"; exit 1; }
 grep -q "Coringa Tecido" app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "2.03 Ajuda sem Coringa"; exit 1; }
-grep -q "Temas — feito (2.05)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 2.03"; exit 1; }
+grep -q "Temas — feito (2.06)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 2.03"; exit 1; }
 grep -q "executado na 2.03" PEDIDOS.md || { echo "PEDIDOS sem registro 2.03"; exit 1; }
 echo "verificar: OK 2.03"
 
@@ -2230,11 +2230,11 @@ echo "verificar: OK 2.04"
 # grading fosco total sem roxo (branco frio / azul profundo,
 # janelas/cartoes/acentos/textos no tecido), entrada estampa
 # mesclada completa, preload fosco. Seis temas, doze pacotes.
-# Versao 106 2.05 em todos os lugares do padrao do projeto:
-grep -qx "106 2.05" tools/versao.txt || { echo "2.05 versao.txt fora de 106 2.05"; exit 1; }
-grep -q "^# DRAWING V 2.05" README.md || { echo "2.05 README fora da versao"; exit 1; }
-grep -q "Snapshot completo do app em \*\*2.05 / versionCode 106\*\*" LEIA-ME-PARA-OUTRA-IA.md || { echo "2.05 LEIA-ME fora da versao"; exit 1; }
-grep -q "base 2.05/106" PEDIDOS.md || { echo "2.05 PEDIDOS fora da base"; exit 1; }
+# Versao 107 2.06 em todos os lugares do padrao do projeto:
+grep -qx "107 2.06" tools/versao.txt || { echo "2.06 versao.txt fora de 107 2.06"; exit 1; }
+grep -q "^# DRAWING V 2.06" README.md || { echo "2.06 README fora da versao"; exit 1; }
+grep -q "Snapshot completo do app em \*\*2.06 / versionCode 107\*\*" LEIA-ME-PARA-OUTRA-IA.md || { echo "2.06 LEIA-ME fora da versao"; exit 1; }
+grep -q "base 2.06/107" PEDIDOS.md || { echo "2.06 PEDIDOS fora da base"; exit 1; }
 grep -q '"2.05"' app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "2.05 Sobre sem versao"; exit 1; }
 grep -q "Temas Fosco — feito (2.05)" PEDIDOS.md || { echo "2.05 PEDIDOS sem Temas Fosco feito"; exit 1; }
 grep -q "executado na 2.05" PEDIDOS.md || { echo "2.05 PEDIDOS sem registro executado"; exit 1; }
@@ -2244,11 +2244,11 @@ if grep -q "gerados individualmente" README.md; then echo "2.05 README afirmando
 # Ajuda: seis temas e doze pacotes, conceito aprovado, sem o
 # texto velho de quatro temas/oito pacotes (so na Ajuda; o
 # Sobre guarda o historico das versoes antigas como estava):
-python3 - <<'PYEOF' || { echo "2.05 Ajuda fora de seis temas/doze pacotes fosco"; exit 1; }
+python3 - <<'PYEOF' || { echo "2.05 Ajuda fora de seis temas/quatorze pacotes fosco"; exit 1; }
 s=open('app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java',encoding='utf-8').read()
 ajuda=s[s.index('public static View help'):s.index('public static View about')]
 assert 'Quatro temas' not in ajuda and 'quatro temas' not in ajuda
-for nome in ('Seis temas','doze pacotes','Claro Fosco','Escuro Fosco',
+for nome in ('Seis temas','quatorze pacotes','Claro Fosco','Escuro Fosco',
  'Relevo Fosco','Estilo 1 Fosco','Estilo 3 Fosco','Coringa Fosco',
  'por baixo do tecido','azul profundo','branco frio','estampa'):
  assert nome in ajuda,nome
@@ -2287,3 +2287,169 @@ PYEOF
 # em Ui/GlassPopup/PopupBackdrop (nao herda o roxo do escuro):
 for f in Ui GlassPopup PopupBackdrop; do grep -q "t\.fosco\|_FOSCO\|foscoMode" "app/src/main/java/com/victor/drawingv/core/$f.java" || { echo "2.05 $f sem superficie fosco (janela/cartao roxo)"; exit 1; }; done
 echo "verificar: OK 2.05"
+
+# 2.06 lote aprovado por ele em 2026-12-31 (amostras
+# conferidas sobre os dois fundos): Claro azul palido +
+# Escuro teal escuro SEM tema novo (mesmos modos, seis
+# temas, so fundo+grading), Gotas de Tinta adaptativo
+# claro/escuro + Gradiente Pastel folha unica (4
+# combinacoes com os fundos novos), migracao unica do
+# pacote padrao. Quatorze pacotes.
+# Versao 107 2.06 nos seis lugares do padrao do projeto:
+grep -qx "107 2.06" tools/versao.txt || { echo "2.06 versao.txt fora de 107 2.06"; exit 1; }
+grep -q "^# DRAWING V 2.06" README.md || { echo "2.06 README fora da versao"; exit 1; }
+grep -q "Snapshot completo do app em \*\*2.06 / versionCode 107\*\*" LEIA-ME-PARA-OUTRA-IA.md || { echo "2.06 LEIA-ME fora da versao"; exit 1; }
+grep -q "base 2.06/107" PEDIDOS.md || { echo "2.06 PEDIDOS fora da base"; exit 1; }
+grep -q '"2.06"' app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "2.06 Sobre sem versao"; exit 1; }
+grep -q "Temas — feito (2.06)" PEDIDOS.md || { echo "2.06 PEDIDOS sem Temas feito"; exit 1; }
+grep -q "Temas Fosco — feito (2.05)" PEDIDOS.md || { echo "2.06 PEDIDOS perdeu Temas Fosco feito 2.05"; exit 1; }
+grep -q "executado na 2.06" PEDIDOS.md || { echo "2.06 PEDIDOS sem registro executado"; exit 1; }
+# Sem tema novo: claro/escuro seguem os mesmos modos.
+grep -q 'CLARO="claro"' app/src/main/java/com/victor/drawingv/core/ThemeModes.java || { echo "2.06 modo claro mudou"; exit 1; }
+grep -q 'ESCURO="escuro"' app/src/main/java/com/victor/drawingv/core/ThemeModes.java || { echo "2.06 modo escuro mudou"; exit 1; }
+if grep -q "azul-palido\|teal-escuro" app/src/main/java/com/victor/drawingv/core/ThemeModes.java; then echo "2.06 tema novo criado (era so fundo+grading)"; exit 1; fi
+# Fundos novos decodificam JPEG (claro 756x1344, escuro
+# 697x1472), nos mesmos assets de sempre:
+python3 - <<'PYEOF' || { echo "2.06 fundos claro/escuro nao decodificam JPEG"; exit 1; }
+import base64
+def jpeg_size(d):
+ assert d[:2]==b'\xff\xd8' and d[-2:]==b'\xff\xd9','nao e JPEG'
+ i=2
+ while i<len(d)-9:
+  assert d[i]==0xFF,'marcador JPEG quebrado'
+  m=d[i+1]
+  if m in (0xC0,0xC1,0xC2):
+   h=int.from_bytes(d[i+5:i+7],'big'); w=int.from_bytes(d[i+7:i+9],'big')
+   return w,h
+  i+=2+int.from_bytes(d[i+2:i+4],'big')
+ raise AssertionError('sem SOF')
+for nome,esperado in (('fundo-claro',(756,1344)),('fundo-escuro',(697,1472))):
+ d=base64.b64decode(open(f'app/src/main/assets/{nome}.jpg.b64','rb').read())
+ assert 10000<len(d)<200000,(nome,len(d))
+ assert jpeg_size(d)==esperado,(nome,jpeg_size(d))
+PYEOF
+# Grading novo presente nas constantes/superficies:
+for hex in BG_LIGHT=0xFFE8EEF5 BG_DARK=0xFF0E1B20 SUB_LIGHT=0xFF33475E SUB_DARK=0xFFC7D8DC CARD_LIGHT=0xCCF4F8FB GLASS_LIGHT=0xB3EFF5FA CARD_DARK=0xCC162E36 GLASS_DARK=0xB3162E36 0xFF1D6FA5 0xFFC24F7C 0xFF0E7C6B 0xFF45C4B0 0xFF6FB7E8 0xFF9AD1C8; do grep -q "$hex" "$TI" || { echo "2.06 grading novo sem $hex"; exit 1; }; done
+grep -q "TEXT_LIGHT=0xFF000000" "$TI" || { echo "2.06 texto claro deixou de ser preto"; exit 1; }
+grep -q "TEXT_DARK=0xFFFFFFFF" "$TI" || { echo "2.06 texto escuro deixou de ser branco"; exit 1; }
+for hex in 0xD9142E36 0xB30E1B20 0xB3DCE7F1; do grep -q "$hex" app/src/main/java/com/victor/drawingv/core/Ui.java || { echo "2.06 Ui sem $hex"; exit 1; }; done
+for hex in 0xF2162E36 0xED0E1B20 0xF2E2EBF4; do grep -q "$hex" "$GP" || { echo "2.06 GlassPopup sem $hex"; exit 1; }; done
+grep -q "BACKDROP_TINT_DARK=0x590E1B20" "$PB" || { echo "2.06 veu escuro teal sumiu"; exit 1; }
+grep -q "BACKDROP_TINT_LIGHT=0x80E8EEF5" "$PB" || { echo "2.06 veu claro azul palido sumiu"; exit 1; }
+grep -q "0x1D3A4A" app/src/main/java/com/victor/drawingv/core/Depth.java || { echo "2.06 Depth sem azul-ardosia"; exit 1; }
+# Hex antigos ausentes das superficies/identidade (a
+# lista de migracao do Theme.java e a unica excecao):
+python3 - <<'PYEOF' || { echo "2.06 hex antigo vazando nas superficies"; exit 1; }
+base='app/src/main/java/com/victor/drawingv/'
+arquivos=('core/ThemeIdentity.java','core/Ui.java','core/GlassPopup.java',
+ 'core/PopupBackdrop.java','core/Depth.java','core/ButtonColors.java',
+ 'core/IconBackdrop.java','home/HomeComposite.java',
+ 'themes/ThemesScreen.java','themes/ThemeSections.java')
+antigos=('FBF7FF','0D0218','3A2E4F','E4D8F5','FFFBFF','1D0A38','FDF4FF',
+ '5B54D6','C24FA6','7C4DE0','B07CFF','C86BFF','7C8CFF','EFE6FF','2A1450')
+for a in arquivos:
+ s=open(base+a,encoding='utf-8').read().upper()
+ for h in antigos: assert h not in s,(a,h)
+# A lista antiga mora SO na migracao do Theme:
+th=open(base+'core/Theme.java',encoding='utf-8').read()
+for h in ('5B54D6','C24FA6','7C4DE0','B07CFF','C86BFF','7C8CFF'):
+ assert h in th,h
+PYEOF
+# Cache do fundo antigo invalidado (stamp + composta),
+# fosco preservado:
+grep -q "tema:claro|g206" "$TI" || { echo "2.06 stamp claro sem |g206 (fundo antigo em disco)"; exit 1; }
+grep -q "tema:escuro|g206" "$TI" || { echo "2.06 stamp escuro sem |g206 (fundo antigo em disco)"; exit 1; }
+grep -q "|fundo=206" app/src/main/java/com/victor/drawingv/home/HomeComposite.java || { echo "2.06 composta sem |fundo=206"; exit 1; }
+grep -q "|g205" "$TI" || { echo "2.06 stamp fosco |g205 sumiu"; exit 1; }
+grep -q "|estampa=205" app/src/main/java/com/victor/drawingv/home/HomeComposite.java || { echo "2.06 estampa fosco sumiu da composta"; exit 1; }
+grep -q "PopupBackdrop.tintFor(t)" app/src/main/java/com/victor/drawingv/core/IconBackdrop.java || { echo "2.06 IconBackdrop sem veu do tema ativo"; exit 1; }
+# Acento antigo substituido so no Theme (sem tocar Store):
+python3 - <<'PYEOF' || { echo "2.06 migracao de acento fora do lugar"; exit 1; }
+th=open('app/src/main/java/com/victor/drawingv/core/Theme.java',encoding='utf-8').read()
+assert 'oldAccent206(accent)' in th and 'oldAccent206(accent2)' in th
+assert 'ThemeModes.CLARO.equals(mode)' in th and 'ThemeModes.ESCURO.equals(mode)' in th
+PYEOF
+# Folhas novas: WebP 2048x1792 com alfa, teto sao
+# (gotas ~817KB cada, gradiente ~390KB):
+for f in icones-gotas-tinta-claro icones-gotas-tinta-escuro icones-gradiente-pastel; do test -f "app/src/main/assets/$f.webp.b64" || { echo "2.06 folha $f sumiu"; exit 1; }; done
+python3 - <<'PYEOF' || { echo "2.06 folhas gotas/gradiente divergiram"; exit 1; }
+import base64
+for nome,teto in (('icones-gotas-tinta-claro',900000),
+ ('icones-gotas-tinta-escuro',900000),('icones-gradiente-pastel',500000)):
+ data=base64.b64decode(open(f'app/src/main/assets/{nome}.webp.b64','rb').read())
+ assert data[:4]==b'RIFF' and b'WEBP' in data[:16],nome
+ assert 100000<len(data)<teto,(nome,len(data))
+ assert data[12:16]==b'VP8X',nome
+ w=1+int.from_bytes(data[24:27],'little'); h=1+int.from_bytes(data[27:30],'little')
+ assert (w,h)==(2048,1792),(nome,w,h)
+ assert data[20]&0x10,(nome,"sem alfa")
+PYEOF
+# Pacotes novos: valores, valid, sheetKey/assetFor/preload:
+grep -q 'GOTAS_TINTA="gotas-tinta"' "$IP" || { echo "2.06 valor gotas-tinta sumiu"; exit 1; }
+grep -q '"gradiente-pastel"' "$IP" || { echo "2.06 valor gradiente-pastel sumiu"; exit 1; }
+grep -q 'GOTAS_TINTA.equals(v)?GOTAS_TINTA' "$IP" || { echo "2.06 valid sem gotas-tinta"; exit 1; }
+grep -q 'GRADIENTE_PASTEL.equals(v)?GRADIENTE_PASTEL' "$IP" || { echo "2.06 valid sem gradiente-pastel"; exit 1; }
+grep -q 'CORINGA_TECIDO.equals(v)?CORINGA_TECIDO:foscoPack(v)?v:PADRAO' "$IP" || { echo "2.06 cauda do valid 2.03 quebrada"; exit 1; }
+grep -q 'setDarkTheme' "$IP" || { echo "2.06 IconPack sem setDarkTheme"; exit 1; }
+grep -q 'IconPack.setDarkTheme(dark)' app/src/main/java/com/victor/drawingv/core/Theme.java || { echo "2.06 Theme nao informa a claridade"; exit 1; }
+grep -q 'IconPack.setMode(mode)' app/src/main/java/com/victor/drawingv/core/Theme.java || { echo "2.06 setMode removido (Coringa quebra)"; exit 1; }
+python3 - <<'PYEOF' || { echo "2.06 sheetKey/assetFor/preload fora do combinado"; exit 1; }
+ip=open('app/src/main/java/com/victor/drawingv/core/IconPack.java',encoding='utf-8').read()
+sk=ip[ip.index('static String sheetKey'):ip.index('public static boolean pastelCurrent')]
+for trecho in ('GOTAS_TINTA.equals(pack)','ThemeModes.ESCURO.equals(currentMode)',
+ 'ThemeModes.ESCURO_FOSCO.equals(currentMode)','ThemeModes.RENASCIMENTO.equals(currentMode)',
+ 'ThemeModes.USUARIO.equals(currentMode)&&currentDark','GOTAS_TINTA+"-"'):
+ assert trecho in sk,trecho
+assert 'GRADIENTE_PASTEL' not in sk,'gradiente ganhou variante no sheetKey'
+for trecho in ('pack.startsWith(GOTAS_TINTA+"-")','GRADIENTE_PASTEL.equals(pack)',
+ 'sheetAsset(pack)','"icones-"+pack+".webp.b64"',
+ 'sheet(GOTAS_TINTA+"-claro")','sheet(GOTAS_TINTA+"-escuro")','sheet(GRADIENTE_PASTEL)'):
+ assert trecho in ip,trecho
+PYEOF
+# Loja: tiles 12/13, previa, nomes, quatorze pacotes:
+python3 - <<'PYEOF' || { echo "2.06 Loja sem gotas/gradiente/quatorze"; exit 1; }
+s=open('app/src/main/java/com/victor/drawingv/themes/IconPackSettings.java',encoding='utf-8').read()
+for trecho in ('IconPack.GOTAS_TINTA.equals(active),12','IconPack.GRADIENTE_PASTEL.equals(active),13',
+ 'previewRow(h,sample,IconPack.GOTAS_TINTA)','previewRow(h,sample,IconPack.GRADIENTE_PASTEL)',
+ '"Gotas de Tinta"','"Gradiente Pastel"','quatorze pacotes','4 ','combina'):
+ assert trecho in s,trecho
+assert 'doze pacotes' not in s
+PYEOF
+# Textos: Temas/secoes/profundidade/Ajuda nas descricoes novas:
+grep -q "azul pálido" app/src/main/java/com/victor/drawingv/themes/ThemesScreen.java || { echo "2.06 Temas sem Claro azul palido"; exit 1; }
+grep -q "teal escuro" app/src/main/java/com/victor/drawingv/themes/ThemesScreen.java || { echo "2.06 Temas sem Escuro teal"; exit 1; }
+grep -q "Claro (azul pálido)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "2.06 rotulo claro sumiu"; exit 1; }
+grep -q "Escuro (teal escuro)" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "2.06 rotulo escuro sumiu"; exit 1; }
+grep -q "Seis temas" app/src/main/java/com/victor/drawingv/themes/ThemeSections.java || { echo "2.06 subtitulo sem seis temas"; exit 1; }
+grep -q "nos seis temas" app/src/main/java/com/victor/drawingv/themes/DepthSettings.java || { echo "2.06 profundidade sem seis temas"; exit 1; }
+python3 - <<'PYEOF' || { echo "2.06 Ajuda fora das descricoes novas"; exit 1; }
+s=open('app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java',encoding='utf-8').read()
+ajuda=s[s.index('public static View help'):s.index('public static View about')]
+for nome in ('Seis temas','quatorze pacotes','azul pálido','teal escuro',
+ 'Gotas de Tinta','Gradiente Pastel','4 combinações','adaptativo'):
+ assert nome in ajuda,nome
+for velho in ('doze pacotes','roxo profundo sobre preto','rosa e azul-violeta'):
+ assert velho not in ajuda,velho
+PYEOF
+# Migracao unica do pacote padrao (quem nunca escolheu
+# ganha gotas; quem escolheu, inclusive Padrao, fica):
+python3 - <<'PYEOF' || { echo "2.06 migracao iconPackV206 quebrada"; exit 1; }
+th=open('app/src/main/java/com/victor/drawingv/core/Theme.java',encoding='utf-8').read()
+i=th.index('iconPackV206')
+regiao=th[max(0,i-400):i+400]
+assert '!st.p.contains(IconPack.KEY)' in regiao,'migracao sem contains'
+assert 'st.putS(IconPack.KEY,IconPack.GOTAS_TINTA)' in regiao,'migracao sem gravar gotas'
+assert 'st.putB("iconPackV206",true)' in regiao,'migracao sem flag'
+assert th.index('iconPackV206')<th.index('iconPack=IconPack.valid'),'migracao depois da leitura do pacote'
+PYEOF
+# Backup sem mudanca de codigo: mesma chave validada ja
+# cobre os valores novos via IconPack.valid:
+grep -q "root.put(IconPack.KEY,IconPack.valid" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "2.06 backup sem pacote validado"; exit 1; }
+grep -q "if(r.has(IconPack.KEY))st.putS(IconPack.KEY,IconPack.valid" app/src/main/java/com/victor/drawingv/backup/BackupUtil.java || { echo "2.06 backup antigo quebrando"; exit 1; }
+# Docs registram o lote e o "nao volte":
+grep -qi "gotas de tinta" README.md || { echo "2.06 README sem Gotas"; exit 1; }
+grep -qi "gradiente pastel" README.md || { echo "2.06 README sem Gradiente"; exit 1; }
+grep -q "Não volte" LEIA-ME-PARA-OUTRA-IA.md || { echo "2.06 LEIA-ME sem nao volte"; exit 1; }
+grep -q "quatorze pacotes" ARQUITETURA.md || { echo "2.06 ARQUITETURA sem quatorze pacotes"; exit 1; }
+grep -q "azul pálido" ARQUITETURA.md || { echo "2.06 ARQUITETURA sem Claro azul palido"; exit 1; }
+echo "verificar: OK 2.06"

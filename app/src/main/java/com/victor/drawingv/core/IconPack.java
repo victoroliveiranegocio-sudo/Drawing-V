@@ -65,7 +65,20 @@ import java.io.*;import java.util.*;
  *  folha troca com o tema ativo (claro/escuro noite/
  *  renascimento afresco/usuario paleta da foto) p/
  *  ficar imerso em cada um. Os sete anteriores
- *  preservados exatamente. */
+ *  preservados exatamente. 2.04/2.05: quatro Tecido Fosco
+ *  (icone por baixo do tecido, folha clara/escura).
+ *  2.06: GOTAS DE TINTA adaptativo (folha clara/escura
+ *  pela claridade do tema ativo: escuro no Escuro, Escuro
+ *  Fosco, Renascimento e Tema do usuario escuro; claro
+ *  nos demais) e GRADIENTE PASTEL em folha unica legivel
+ *  sobre os dois fundos, sem variantes — decimo terceiro
+ *  e decimo quarto pacotes, combinaveis com Claro (azul
+ *  palido), Escuro (teal escuro) e os demais temas.
+ *  Quem nunca escolheu pacote ganha Gotas de Tinta na
+ *  migracao unica do Theme (iconPackV206); quem escolheu
+ *  qualquer um, inclusive o Padrao, continua nele.
+ *  Backup sem mudanca de codigo: a mesma chave iconPack
+ *  validada ja cobre gotas-tinta/gradiente-pastel. */
 public final class IconPack{
  private IconPack(){}
  public static final String KEY="iconPack";
@@ -85,6 +98,9 @@ public final class IconPack{
  public static final String ESTILO1_FOSCO="estilo1-fosco";
  public static final String ESTILO3_FOSCO="estilo3-fosco";
  public static final String CORINGA_FOSCO="coringa-fosco";
+ public static final String GOTAS_TINTA="gotas-tinta"; // 2.06 adaptativo claro/escuro
+ public static final String GRADIENTE_PASTEL=
+  "gradiente-pastel"; // 2.06 folha unica
  public static boolean foscoPack(String v){return RELEVO_FOSCO.equals(v)||ESTILO1_FOSCO.equals(v)||ESTILO3_FOSCO.equals(v)||CORINGA_FOSCO.equals(v);}
  public static String valid(String v){
   return VIDRO_PASTEL.equals(v)?VIDRO_PASTEL
@@ -95,6 +111,8 @@ public final class IconPack{
    ?NEUMORFICO_PRETO_AZULADO
    :XIAOMI_DESENHADOS.equals(v)
    ?XIAOMI_DESENHADOS
+   :GOTAS_TINTA.equals(v)?GOTAS_TINTA
+   :GRADIENTE_PASTEL.equals(v)?GRADIENTE_PASTEL
    :CORINGA_TECIDO.equals(v)?CORINGA_TECIDO:foscoPack(v)?v:PADRAO;}
  /** Pacote translucido 2.00: placa de vidro, backdrop
   *  blur real 55% atras (core/IconBackdrop). */
@@ -114,9 +132,14 @@ public final class IconPack{
  static volatile String current=PADRAO;
  // 2.03: tema ativo p/ o Coringa trocar a folha junto.
  static volatile String currentMode=ThemeModes.CLARO;
+ // 2.06: claridade do tema ativo p/ o Gotas de Tinta
+ // resolver a folha no Tema do usuario (foto escura/clara).
+ static volatile boolean currentDark=false;
  public static void setCurrent(String v){current=valid(v);}
  public static void setMode(String m){
   if(ThemeModes.valid(m))currentMode=m;}
+ public static void setDarkTheme(boolean dark){
+  currentDark=dark;}
  public static boolean coringa(Theme t){
   return t!=null&&CORINGA_TECIDO.equals(t.iconPack);}
  // Folha efetiva: coringa resolve pelo tema ativo.
@@ -126,6 +149,14 @@ public final class IconPack{
    if(ThemeModes.ESCURO_FOSCO.equals(currentMode))return CORINGA_FOSCO+"-escuro";
    return CORINGA_TECIDO+"-"+currentMode;}
   if(foscoPack(pack))return pack+"-"+(ThemeModes.ESCURO_FOSCO.equals(currentMode)||ThemeModes.ESCURO.equals(currentMode)||ThemeModes.RENASCIMENTO.equals(currentMode)?"escuro":"claro");
+  // 2.06 Gotas de Tinta adaptativo pela claridade; o
+  // Gradiente Pastel e folha unica (cai no return abaixo).
+  if(GOTAS_TINTA.equals(pack)){
+   boolean escuro=ThemeModes.ESCURO.equals(currentMode)
+    ||ThemeModes.ESCURO_FOSCO.equals(currentMode)
+    ||ThemeModes.RENASCIMENTO.equals(currentMode)
+    ||(ThemeModes.USUARIO.equals(currentMode)&&currentDark);
+   return GOTAS_TINTA+"-"+(escuro?"escuro":"claro");}
   return pack;}
  public static boolean pastelCurrent(){
   return VIDRO_PASTEL.equals(current);}
@@ -185,8 +216,21 @@ public final class IconPack{
    sheet(CORINGA_TECIDO+"-"+ThemeModes.ESCURO);
    sheet(CORINGA_TECIDO+"-"+ThemeModes.RENASCIMENTO);
    sheet(CORINGA_TECIDO+"-"+ThemeModes.USUARIO);
-   for(String fp:new String[]{RELEVO_FOSCO,ESTILO1_FOSCO,ESTILO3_FOSCO,CORINGA_FOSCO}){sheet(fp+"-claro");sheet(fp+"-escuro");}});
+   for(String fp:new String[]{RELEVO_FOSCO,ESTILO1_FOSCO,ESTILO3_FOSCO,CORINGA_FOSCO}){sheet(fp+"-claro");sheet(fp+"-escuro");}
+   // 2.06: as 3 folhas novas no preload (gotas claro/
+   // escuro + gradiente pastel folha unica).
+   sheet(GOTAS_TINTA+"-claro");sheet(GOTAS_TINTA+"-escuro");
+   sheet(GRADIENTE_PASTEL);});
   IconBackdrop.prepare();}
+ // Folha com asset proprio pelo nome (adaptativos/fosco
+ // 2.06 gotas-tinta-claro/escuro e gradiente-pastel):
+ // "icones-"+pack+".webp.b64".
+ static boolean sheetAsset(String pack){
+  return pack!=null
+   &&(pack.startsWith(CORINGA_TECIDO+"-")
+    ||pack.contains("-fosco-")
+    ||pack.startsWith(GOTAS_TINTA+"-")
+    ||GRADIENTE_PASTEL.equals(pack));}
  static String assetFor(String pack){
   return RENASCIMENTO.equals(pack)
    ?"icones-renascimento.webp.b64"
@@ -198,12 +242,11 @@ public final class IconPack{
    ?"icones-neumorfico-preto-azulado.webp.b64"
    :XIAOMI_DESENHADOS.equals(pack)
    ?"icones-xiaomi-desenhados.webp.b64"
-    :(pack.startsWith(CORINGA_TECIDO+"-")||pack.contains("-fosco-"))
+    :sheetAsset(pack)
    ?"icones-"+pack+".webp.b64"
    :"icones-vidro-pastel.webp.b64";}
  static Bitmap sheet(String pack){
-  String p=pack!=null&&(pack.startsWith(CORINGA_TECIDO+"-")||pack.contains("-fosco-"))
-   ?pack:valid(pack);
+  String p=sheetAsset(pack)?pack:valid(pack);
   if(PADRAO.equals(p))return null;
   synchronized(IconPack.class){
    Bitmap s=sheets.get(p);

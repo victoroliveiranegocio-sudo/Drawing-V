@@ -33,9 +33,9 @@ public class ThemeSections{
   switch(section){
    case "app":
     // 1.93: quatro temas exclusivos, um caminho so (ThemeModes).
-    items.add(tile(h,"☀","Claro (rosa/azul pastel)",0,
+    items.add(tile(h,"☀","Claro (azul pálido)",0,
      ()->{ThemeModes.apply(st,ThemeModes.CLARO);h.rebuild();}));
-    items.add(tile(h,"☾","Escuro (roxo profundo)",1,
+    items.add(tile(h,"☾","Escuro (teal escuro)",1,
      ()->{ThemeModes.apply(st,ThemeModes.ESCURO);h.rebuild();}));
     items.add(tile(h,"🏛","Renascimento (obra por página)",11,
      ()->{ThemeModes.apply(st,ThemeModes.RENASCIMENTO);h.rebuild();}));
@@ -160,7 +160,7 @@ public class ThemeSections{
  }
  static String subtitle(String section){
   switch(section){
-   case "app":return "Tema ativo (claro, escuro, Renascimento ou o seu), paleta, fonte, menu, animações e janelas flutuantes de tudo. Arraste da borda para voltar.";
+   case "app":return "Seis temas — Claro (azul pálido), Escuro (teal escuro), Claro Fosco, Escuro Fosco, Renascimento e Tema do usuário —, paleta, fonte, menu, animações e janelas flutuantes de tudo. Arraste da borda para voltar.";
    case "inicio":return "Capa, imagem inferior e foto de perfil da tela inicial.";
    case "pastas":return "Capas, miniaturas e navegação das pastas.";
    case "pranchetas":return "Estilo das pranchetas e ritmo das animações.";

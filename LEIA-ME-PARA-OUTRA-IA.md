@@ -1,11 +1,53 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **2.05 / versionCode 106** (31/12/2026).
+Snapshot completo do app em **2.06 / versionCode 107** (31/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
+Mudanças 2.06:
+- **2.06**: **Claro azul pálido + Escuro teal escuro e
+  dois pacotes novos** (amostras aprovadas por ele em
+  2026-12-31, conferidas sobre os dois fundos). **Não
+  são temas novos**: Claro/Escuro seguem `themeMode`
+  claro/escuro, só trocam fundo+grading — continuam
+  **seis temas**. Fundos novos no conteúdo dos mesmos
+  `assets/fundo-claro.jpg.b64`/`fundo-escuro.jpg.b64`
+  (decode/preload/composta intactos); grading total
+  nascido das imagens novas em `core/ThemeIdentity`
+  (base/sub/cartão/vidro/paletas) e nas superfícies
+  (`Ui`/`GlassPopup`/`PopupBackdrop`/`Depth`), sem o
+  roxo/violeta antigo; fosco intacto. Acento salvo
+  antigo (seis valores pré-2.06) é substituído só no
+  `Theme`, sem tocar o Store; acento escolhido de
+  verdade fica. Tema do usuário acompanha o neutro
+  novo nas superfícies, foto/paleta dele intactas.
+  Cache: stamp `tema:claro|g206`/`tema:escuro|g206` e
+  `|fundo=206` na chave da composta, senão o fundo
+  preparado antigo é servido para sempre. Pacotes
+  **Gotas de Tinta** (adaptativo: folha clara/escura
+  pela claridade do tema ativo — escuro no Escuro,
+  Escuro Fosco, Renascimento e usuário escuro via
+  `IconPack.setDarkTheme` ao lado do `setMode`; claro
+  nos demais) e **Gradiente Pastel** (folha única
+  legível sobre os dois fundos, sem variantes), 55
+  cada: as **4 combinações** Claro/Escuro ×
+  Gotas/Gradiente e os outros temas. Total:
+  **quatorze pacotes**. Migração única do pacote
+  padrão (`iconPackV206`): quem nunca escolheu pacote
+  (sem a chave `iconPack`) ganha Gotas de Tinta
+  (instalação nova Claro+Gotas); quem escolheu
+  qualquer um, inclusive o Padrão, continua nele.
+  Backup sem mudança de código (mesma chave validada
+  cobre `gotas-tinta`/`gradiente-pastel`).
+  `IconBackdrop` usa `PopupBackdrop.tintFor(t)` (véu
+  do tema ativo; corrige o fosco). **Não volte** fundo
+  claro rosa/violeta nem escuro roxo, grading antigo
+  vazando, tema novo p/ o azul/teal, Gradiente com
+  variantes claro/escuro, Gotas sem adaptar pela
+  claridade, migração impondo pacote a quem já
+  escolheu nem cache sem `|g206`/`|fundo=206`.
 Mudanças 2.05:
 - **2.05**: **lote Tecido Fosco refeito na amostra aprovada**
   por ele em 2026-12-31. A 2.04 foi commitada enxuta/
@@ -552,7 +594,7 @@ Mudanças 1.73:
 
 > **Leia este arquivo inteiro antes de editar.** Depois leia `ARQUITETURA.md`
 > (mapa de pacotes) e `README.md`
-> (histórico detalhado versão a versão, 1.0 → 2.05, com a causa de cada
+> (histórico detalhado versão a versão, 1.0 → 2.06, com a causa de cada
 > defeito já corrigido) e rode a trava. Quase todo "erro óbvio" aqui já
 > aconteceu uma vez e tem regra na trava impedindo o retorno.
 
@@ -664,7 +706,7 @@ app/src/main/res/          animações de janela por duração, ícones launcher
 tools/verificar.sh         trava anti-regressão (~1000 linhas de conferências)
 tools/build-apk.sh         build portátil (este zip)
 tools/gerar-icone.py       regenera ícones launcher a partir da arte
-README.md                  histórico completo 1.0→2.05 (causas e correções)
+README.md                  histórico completo 1.0→2.06 (causas e correções)
 ARQUITETURA.md             mapa de pacotes e de como uma mudança atravessa o app
 IDEIAS.md                  especificação original ditada pelo dono
 ```
@@ -704,8 +746,9 @@ IDEIAS.md                  especificação original ditada pelo dono
 7. **Botões/ícones**: sem tile, sem borda/moldura/caixa — só a forma/glifo
    em gradiente com sombra difusa de 50%, cores do fundo/tema/paleta
    (`core/ButtonColors`). Seleção por cor/negrito/escala contida.
-8. **Textos**: cor fixa por modo (preto no claro pastel, branco no
-   escuro roxo — identidades 1.83 em `core/ThemeIdentity`; nos
+8. **Textos**: cor fixa por modo (preto no Claro azul pálido,
+   branco no Escuro teal escuro — identidades 2.06 em
+   `core/ThemeIdentity`; nos
    temas fosco, grading total sem roxo: Claro Fosco branco
    frio, Escuro Fosco azul profundo, textos mais foscos e
    definidos, janelas/cartões/acentos no tecido) +

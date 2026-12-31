@@ -15,7 +15,8 @@ import java.util.*;
  *    Temas > Paleta do app, aplicada de forma inteligente (cores
  *    distintas, contraste com o modo claro/escuro, neutros
  *    preservados) — nunca qualquer cor de qualquer jeito;
- *  - "neutro": preto no claro / lavanda clara no escuro.
+ *  - "neutro": preto no claro / teal palido no escuro (2.06;
+ *    acompanha o neutro novo, foto/paleta do usuario intactas).
  * A extracao e pequena (decode <=128px) e fica em cache por
  * caminho+mtime+modo, entao reconstruir paginas nao decodifica de novo.
  * Configuracao em Temas > Cores dos botoes.
@@ -46,7 +47,7 @@ public final class ButtonColors{
   if(NEUTRO.equals(mode)){
    int base=fosco?(dark?ThemeIdentity.SUB_DARK_FOSCO
      :ThemeIdentity.TEXT_LIGHT_FOSCO)
-    :dark?ThemeIdentity.SUB_DARK:ThemeIdentity.TEXT_LIGHT; // lavanda / preto
+    :dark?ThemeIdentity.SUB_DARK:ThemeIdentity.TEXT_LIGHT; // teal palido / preto
    return new int[]{base,base,base};}
   if(PALETA.equals(mode)&&st!=null){
    int[] smart=smartPalette(parseHexList(st.s(PALETTE_COLORS_KEY,"")),dark,
@@ -173,7 +174,7 @@ public final class ButtonColors{
   return String.format(Locale.ROOT,"#%06X",c&0xFFFFFF);}
  /** Paleta de Cores virando paleta do app, com criterio: escolhe
   *  ate 3 cores distintas e presentes, ajusta cada uma ao modo
-  *  (claro rosa/azul pastel / escuro roxo profundo) garantindo contraste
+  *  (claro azul palido / escuro teal escuro, 2.06) garantindo contraste
   *  minimo com o fundo do modo, preserva neutros e completa com
   *  analogas da principal quando a paleta e monocromatica.
   *  Devolve null sem nenhuma cor valida (quem chama cai no tema). */

@@ -315,14 +315,14 @@ public final class Depth{
     :PopupBackdrop.boxBlur(small,r); // recicla "small"
    if(out==null)return null;
    // Vinheta suave: centro limpo, bordas escurecem (escuro)
-   // ou ganham violeta profundo (claro) sem lavar o texto —
+   // ou ganham azul-ardosia (claro 2.06) sem lavar o texto —
    // o conteudo nitido fica por cima, fora do bitmap.
    // 2.05 fosco: borda azul-noite/cinza-azulada fria, o
    // violeta do claro antigo nao vaza p/ o tecido.
    float s=strength(depth);
    int edgeAlpha=Math.round((dark?72:46)*s);
    int edge=(edgeAlpha<<24)|(fosco?(dark?0x01040A:0x2A3D52)
-    :dark?0x000000:0x2A1450);
+    :dark?0x000000:0x1D3A4A);
    Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
    float cx=out.getWidth()/2f,cy=out.getHeight()/2f;
    float rad=Math.max(out.getWidth(),out.getHeight())*0.72f;
@@ -363,7 +363,7 @@ public final class Depth{
   if(Build.VERSION.SDK_INT>=28){
    int alpha=Math.round(90+90*s);
    int col=(alpha<<24)|(fosco?(dark?0x01040A:0x2A3D52)
-    :dark?0x000000:0x2A1450); // 2.05 sombra fria no fosco
+    :dark?0x000000:0x1D3A4A); // 2.05 sombra fria no fosco
    v.setOutlineAmbientShadowColor(col);
    v.setOutlineSpotShadowColor(col);}
   // 1.91: NAO desligar o recorte do pai. A 1.90 punha

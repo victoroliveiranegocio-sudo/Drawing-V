@@ -29,7 +29,26 @@ public class Theme{
   // de prancheta, ondas, capa vazia). So no Theme: o Store
   // nao muda, voltar ao tema antigo restaura o acento dele.
   if(fosco){int[] fp=ThemeIdentity.paletteForMode(mode,dark);
-   accent=fp[0];accent2=fp[1];}bgSharpness=Math.max(0,Math.min(100,st.i("bgsharp",st.i("bgop",55))));menuStyle=st.s("menuStyle","pinterest");iconPack=IconPack.valid(st.s(IconPack.KEY,IconPack.PADRAO));IconPack.setCurrent(iconPack);IconPack.setMode(mode);IconPack.init(st.ctx);
+   accent=fp[0];accent2=fp[1];}
+  // 2.06: acento salvo antigo do claro/escuro (roxo/violeta
+  // das paletas anteriores) nao vaza no grading novo: so no
+  // Theme, sem tocar o Store; acento escolhido de verdade
+  // (fora dos seis valores antigos) fica preservado.
+  if(ThemeModes.CLARO.equals(mode)
+   ||ThemeModes.ESCURO.equals(mode)){
+   int[] np=ThemeIdentity.paletteForMode(mode,dark);
+   if(oldAccent206(accent))accent=np[0];
+   if(oldAccent206(accent2))accent2=np[1];}bgSharpness=Math.max(0,Math.min(100,st.i("bgsharp",st.i("bgop",55))));menuStyle=st.s("menuStyle","pinterest");
+  // 2.06 migracao unica do pacote padrao: quem nunca
+  // escolheu pacote (sem a chave iconPack) ganha Gotas de
+  // Tinta; quem escolheu qualquer um, inclusive o Padrao
+  // (chave presente), continua nele. Instalacao nova nasce
+  // Claro + Gotas de Tinta.
+  if(!st.p.contains(IconPack.KEY)
+   &&!st.b("iconPackV206",false)){
+   st.putS(IconPack.KEY,IconPack.GOTAS_TINTA);
+   st.putB("iconPackV206",true);}
+  iconPack=IconPack.valid(st.s(IconPack.KEY,IconPack.PADRAO));IconPack.setCurrent(iconPack);IconPack.setMode(mode);IconPack.setDarkTheme(dark);IconPack.init(st.ctx);
   if(!st.b("menuStyleV135",false)){ // migra uma vez p/ o layout Pinterest,
    // preservando estilo diferente que ele ja tenha escolhido de proposito
    if("grade2".equals(menuStyle)){menuStyle="pinterest";st.putS("menuStyle",menuStyle);}
@@ -61,12 +80,16 @@ public class Theme{
   profileBorderWidth=o.profileBorderWidth;
   buttonScale=o.buttonScale;iconScale=o.iconScale;
   textScale=o.textScale;}
+ // Seis acentos antigos claro/escuro (paletas pre-2.06).
+ static boolean oldAccent206(int c){
+  return c==0xFF5B54D6||c==0xFFC24FA6||c==0xFF7C4DE0
+   ||c==0xFFB07CFF||c==0xFFC86BFF||c==0xFF7C8CFF;}
  public static int clampScale(int v){return Math.max(70,Math.min(160,v));}
  public int scaled(int base,int pct){return Math.max(1,Math.round(base*clampScale(pct)/100f));}
  public float scaledText(float sp){return sp*clampScale(textScale)/100f;}
  public int menuCols(){if("grade3".equals(menuStyle)||"icones".equals(menuStyle))return 3;if("grade4".equals(menuStyle))return 4;if("lista".equals(menuStyle)||"texto".equals(menuStyle)||PinterestMenu.STYLE.equals(menuStyle))return 1;return 2;}
- // 1.83 identidades dele (ThemeIdentity): claro branco/rosa e
- // azul pastel com textos PRETOS; escuro roxo profundo/preto com
+ // Identidades dele (ThemeIdentity, 2.06): claro azul
+ // palido com textos PRETOS; escuro teal escuro com
  // textos BRANCOS. Texto fixo do modo, sem adaptativo; grading
  // geral nasce da imagem que esta de fundo (identidade do tema
  // do tema ativo; a foto propria e o Tema do usuario, 1.93).

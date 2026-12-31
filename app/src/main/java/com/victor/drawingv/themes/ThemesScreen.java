@@ -17,8 +17,11 @@ public class ThemesScreen{
   String activeName=t.userTheme?"Tema do usuário"
    :t.renaissance?"Renascimento":ThemeModes.CLARO_FOSCO.equals(t.mode)?"Claro Fosco":ThemeModes.ESCURO_FOSCO.equals(t.mode)?"Escuro Fosco":t.dark?"Escuro":"Claro";
   col.addView(Ui.sub(c,t,"Tema ativo: "+activeName
-   +". Claro é branco com rosa e azul pastel, textos pretos. "
-   +"Escuro é roxo profundo, textos brancos. Claro Fosco é "
+   +". Claro é azul pálido, textos pretos. "
+   +"Escuro é teal escuro, textos brancos. Os dois "
+   +"combinam com os ícones Gotas de Tinta (adaptativo) "
+   +"e Gradiente Pastel nas 4 combinações, em Ícones. "
+   +"Claro Fosco é "
    +"tecido fosco branco frio e Escuro Fosco é tecido fosco "
    +"preto/azul profundo, sem roxo mandando: nos dois, a "
    +"textura do tecido é o fundo (sem foto de fundo), com "

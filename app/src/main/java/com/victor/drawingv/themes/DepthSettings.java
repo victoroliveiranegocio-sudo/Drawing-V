@@ -17,7 +17,7 @@ public class DepthSettings{
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
   LinearLayout col=Ui.col(c);
   col.addView(Ui.text(c,t,"Profundidade de campo",28,true));
-  col.addView(Ui.sub(c,t,"Como numa foto: o fundo fica levemente fora de foco com vinheta suave nas bordas, os cartões flutuam com sombra macia e a janela flutuante fica perto, com sombra e borda luminosa fina. Ao rolar, o fundo anda mais devagar que o conteúdo. Vale para o app inteiro, nos quatro temas: claro, escuro, Renascimento e Tema do usuário. Arraste da borda para voltar."));
+  col.addView(Ui.sub(c,t,"Como numa foto: o fundo fica levemente fora de foco com vinheta suave nas bordas, os cartões flutuam com sombra macia e a janela flutuante fica perto, com sombra e borda luminosa fina. Ao rolar, o fundo anda mais devagar que o conteúdo. Vale para o app inteiro, nos seis temas: Claro, Escuro, Claro Fosco, Escuro Fosco, Renascimento e Tema do usuário. Arraste da borda para voltar."));
   final int[] value={Depth.value(st)};
   TextView label=Ui.text(c,t,"Intensidade: "+value[0]+"%",17,true);
   col.addView(label);

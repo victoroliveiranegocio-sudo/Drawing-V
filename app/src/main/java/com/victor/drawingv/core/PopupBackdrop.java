@@ -49,8 +49,8 @@ final class PopupBackdrop{
  // 1.81: veu LEVE (escuro 35%, claro 50%). O veu antigo (60%/80%)
  // escondia o desfoque ate virar cor chapada. Mantido na 1.85:
  // sobre o blur real ele so da contraste de leitura.
- static final int BACKDROP_TINT_DARK=0x590D0218;  // veu escuro 35% (roxo 1.83)
- static final int BACKDROP_TINT_LIGHT=0x80FBF7FF; // veu claro 50% (pastel 1.83)
+ static final int BACKDROP_TINT_DARK=0x590E1B20;  // veu escuro 35% (teal 2.06)
+ static final int BACKDROP_TINT_LIGHT=0x80E8EEF5; // veu claro 50% (azul palido 2.06)
  static final int BACKDROP_TINT_RENA=0x59140E08; // veu Renascimento 35% (marrom 1.92)
  // 2.05 fosco: mesmo veu leve, na tinta do tecido (azul-
  // noite 35% / branco frio 50%), sem o roxo/lavanda antigos.
