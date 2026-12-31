@@ -15,10 +15,14 @@ import com.victor.drawingv.core.*;import java.util.*;
  *  independentes escolhidos manualmente (nunca um
  *  adaptativo que troca sozinho), brilho difuso 50% +
  *  sombra difusa 50% definindo a forma, sem borda alguma.
+ *  XIAOMI DESENHADOS (2.02, aprovado 2026-12-31 08:55) =
+ *  setimo pacote a mais, 55 icones desenhados um a um
+ *  como imagem, squircle degrade vivo com objeto 3D
+ *  glossy, sem borda e sem particulas.
  *  Nenhum pacote e atrelado a tema. Trocar e voltar em um
  *  toque, sem impor o novo: quem esta num pacote continua
  *  nele. Tamanho pelo controle de sempre (iconScale, o
- *  mesmo de Menu e tamanhos), com previa dos seis. */
+ *  mesmo de Menu e tamanhos), com previa dos sete. */
 public class IconPackSettings{
  public static View build(Host h){
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
@@ -26,7 +30,9 @@ public class IconPackSettings{
   LinearLayout col=Ui.col(c);
   col.addView(Ui.text(c,t,"Ícones",28,true));
   String active=IconPack.active(t);
-  String activeName=IconPack.NEUMORFICO_BRANCO.equals(active)
+  String activeName=IconPack.XIAOMI_DESENHADOS.equals(active)
+   ?"Xiaomi Desenhados"
+   :IconPack.NEUMORFICO_BRANCO.equals(active)
    ?"Neumórfico Branco"
    :IconPack.NEUMORFICO_PRETO_AZULADO.equals(active)
    ?"Neumórfico Preto Azulado"
@@ -37,7 +43,8 @@ public class IconPackSettings{
   col.addView(Ui.sub(c,t,"Pacote em uso: "+activeName
    +". O Padrão são os glifos em gradiente de sempre; "
    +"Vidro Pastel, Renascimento, AMOLED Neon, Neumórfico "
-   +"Branco e Neumórfico Preto Azulado são pacotes "
+   +"Branco, Neumórfico Preto Azulado e Xiaomi "
+   +"Desenhados são pacotes "
    +"a mais, valendo para todas as páginas e funções. O "
    +"Renascimento, sem bordas, acompanha o tema de mesmo "
    +"nome mas não é atrelado a ele. O AMOLED Neon é vidro "
@@ -47,7 +54,10 @@ public class IconPackSettings{
    +"Neumórficos são pacotes separados, escolhidos por "
    +"você (não trocam sozinhos): brilho difuso de um lado "
    +"e sombra difusa do outro definem a forma, sem borda "
-   +"nenhuma, e também funcionam com qualquer tema. Trocar "
+   +"nenhuma, e também funcionam com qualquer tema. O "
+   +"Xiaomi Desenhados traz cada ícone desenhado um a "
+   +"um, objeto 3D sobre degradê vivo, sem borda, e "
+   +"também funciona com qualquer tema. Trocar "
    +"e voltar é um toque — nada do pacote atual é apagado. "
    +"Capas com foto e suas imagens não mudam. Arraste da "
    +"borda para voltar."));
@@ -69,9 +79,12 @@ public class IconPackSettings{
   packs.add(packTile(h,IconPack.NEUMORFICO_PRETO_AZULADO,
    "Neumórfico Preto Azulado","✎","Temas",
    IconPack.NEUMORFICO_PRETO_AZULADO.equals(active),5));
+  packs.add(packTile(h,IconPack.XIAOMI_DESENHADOS,
+   "Xiaomi Desenhados","✎","Temas",
+   IconPack.XIAOMI_DESENHADOS.equals(active),6));
   Ui.grid(c,col,packs,2);
   col.addView(Ui.text(c,t,"Prévia",19,true));
-  col.addView(Ui.sub(c,t,"Os seis pacotes no tamanho "
+  col.addView(Ui.sub(c,t,"Os sete pacotes no tamanho "
    +"escolhido abaixo. A prévia já nasce com presença: "
    +"o ícone ocupa a caixa inteira, sem encolher dentro "
    +"de caixa extra e sem borda em volta. No AMOLED Neon "
@@ -94,9 +107,12 @@ public class IconPackSettings{
   col.addView(Ui.text(c,t,"Neumórfico Preto Azulado",17,true));
   col.addView(previewRow(h,sample,
    IconPack.NEUMORFICO_PRETO_AZULADO));
+  col.addView(Ui.text(c,t,"Xiaomi Desenhados",17,true));
+  col.addView(previewRow(h,sample,
+   IconPack.XIAOMI_DESENHADOS));
   col.addView(Ui.text(c,t,"Tamanho dos ícones",19,true));
   col.addView(Ui.sub(c,t,"Mesmo controle de Menu e "
-   +"tamanhos: vale para os seis pacotes, menu do +, "
+   +"tamanhos: vale para os sete pacotes, menu do +, "
    +"páginas, janelas e o botão + flutuante."));
   final TextView tv=Ui.text(c,t,
    "Tamanho dos ícones: "+t.iconScale+"%",17,true);

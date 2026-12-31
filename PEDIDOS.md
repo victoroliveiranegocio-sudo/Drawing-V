@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-30, base 2.01/102.
+Ultima sincronizacao: 2026-12-31, base 2.02/103.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -369,7 +369,7 @@ Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
 lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
-### Temas — feito (2.01)
+### Temas — feito (2.02)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
 configuracoes dedicadas a cada pagina.
@@ -519,6 +519,35 @@ intactas. Tamanho pelo iconScale de sempre, padrao com
 presenca, sem caixa/borda extra. Backup guarda na
 mesma chave iconPack validada (neumorfico-branco e
 neumorfico-preto-azulado); antigo sem a chave mantem o
+atual; valor desconhecido nao quebra. So o POCO
+confirma.
+
+Pedido executado na 2.02 ("Aprovado, pode colocar no
+app" 2026-12-31 08:55, folha completa aprovada por
+ele): pacote de icones XIAOMI DESENHADOS como setimo
+pacote A MAIS selecionavel em Temas > Icones, 55
+icones gerados um a um como imagem (amostra aprovada
++ 51 restantes; os procedurais ele rejeitou por serem
+sempre os mesmos icones — Fantasia Elfica e Xiaomi
+procedural descartados nao entram, Criativo Vibrante
+continua fora aguardando aprovacao), squircle degrade
+vivo mesclado com cor propria, objeto 3D glossy
+detalhado com sombra suave e brilho de vidro, SEM
+borda/contorno algum, sem particulas, nao atrelado a
+tema (vale nos quatro). Padrao, Vidro Pastel,
+Renascimento sem bordas, AMOLED Neon translucido,
+Neumorfico Branco e Neumorfico Preto Azulado
+preservados exatamente; nada apagado/homogeneizado/
+imposto, quem estava num pacote continua nele;
+trocar/voltar em 1 toque, previa dos sete pacotes.
+TOTAL pelo caminho unico: menu do +/Funcoes,
+Temas/secoes, Perfil, Backup, botao + flutuante, capas
+vazias, placeholders e acoes/janelas, nenhum icone
+antigo vazando nem contorno desenhado em volta. Capas
+com foto/miniaturas intactas. Tamanho pelo iconScale
+de sempre, padrao com presenca, sem caixa/borda extra.
+Backup guarda na mesma chave iconPack validada
+(xiaomi-desenhados); antigo sem a chave mantem o
 atual; valor desconhecido nao quebra. So o POCO
 confirma.
 

@@ -47,7 +47,15 @@ import java.io.*;import java.util.*;
  *  sombra difusa 50% na oposta definindo a forma, SEM
  *  borda/contorno algum e sem particulas. Padrao, Vidro
  *  Pastel, Renascimento sem bordas e AMOLED Neon
- *  translucido preservados exatamente. */
+ *  translucido preservados exatamente. 2.02: XIAOMI
+ *  DESENHADOS (aprovado 2026-12-31 08:55 "Aprovado,
+ *  pode colocar no app") como setimo pacote A MAIS,
+ *  nao atrelado a tema: 55 icones gerados UM A UM como
+ *  imagem (amostra aprovada + restantes), estilo Xiaomi
+ *  HyperOS — squircle degrade vivo mesclado com cor
+ *  propria, objeto 3D glossy detalhado com sombra suave
+ *  e brilho de vidro, SEM borda e sem particulas.
+ *  Os seis pacotes anteriores preservados exatamente. */
 public final class IconPack{
  private IconPack(){}
  public static final String KEY="iconPack";
@@ -59,13 +67,17 @@ public final class IconPack{
   "neumorfico-branco"; // 2.01 pacote separado
  public static final String NEUMORFICO_PRETO_AZULADO=
   "neumorfico-preto-azulado"; // 2.01 pacote separado
+ public static final String XIAOMI_DESENHADOS=
+  "xiaomi-desenhados"; // 2.02 desenhados um a um
  public static String valid(String v){
   return VIDRO_PASTEL.equals(v)?VIDRO_PASTEL
    :RENASCIMENTO.equals(v)?RENASCIMENTO
    :AMOLED_NEON.equals(v)?AMOLED_NEON
    :NEUMORFICO_BRANCO.equals(v)?NEUMORFICO_BRANCO
    :NEUMORFICO_PRETO_AZULADO.equals(v)
-   ?NEUMORFICO_PRETO_AZULADO:PADRAO;}
+   ?NEUMORFICO_PRETO_AZULADO
+   :XIAOMI_DESENHADOS.equals(v)
+   ?XIAOMI_DESENHADOS:PADRAO;}
  /** Pacote translucido 2.00: placa de vidro, backdrop
   *  blur real 55% atras (core/IconBackdrop). */
  public static boolean neon(Theme t){
@@ -124,7 +136,8 @@ public final class IconPack{
   ActionNet.interactive("iconpack:sheet",()->{
    sheet(VIDRO_PASTEL);sheet(RENASCIMENTO);
    sheet(AMOLED_NEON);sheet(NEUMORFICO_BRANCO);
-   sheet(NEUMORFICO_PRETO_AZULADO);});
+   sheet(NEUMORFICO_PRETO_AZULADO);
+   sheet(XIAOMI_DESENHADOS);});
   IconBackdrop.prepare();}
  static String assetFor(String pack){
   return RENASCIMENTO.equals(pack)
@@ -135,6 +148,8 @@ public final class IconPack{
    ?"icones-neumorfico-branco.webp.b64"
    :NEUMORFICO_PRETO_AZULADO.equals(pack)
    ?"icones-neumorfico-preto-azulado.webp.b64"
+   :XIAOMI_DESENHADOS.equals(pack)
+   ?"icones-xiaomi-desenhados.webp.b64"
    :"icones-vidro-pastel.webp.b64";}
  static Bitmap sheet(String pack){
   String p=valid(pack);if(PADRAO.equals(p))return null;
