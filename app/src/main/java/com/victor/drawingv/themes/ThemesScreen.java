@@ -12,7 +12,7 @@ public class ThemesScreen{
   // A foto propria e o Tema do usuario, com tudo dele num lugar
   // so (UserThemeSettings); trocar nao apaga foto nem ajustes.
   String activeName=t.userTheme?"Tema do usuário"
-   :t.renaissance?"Renascimento":t.dark?"Escuro":"Claro";
+   :t.renaissance?"Renascimento":ThemeModes.CLARO_FOSCO.equals(t.mode)?"Claro Fosco":ThemeModes.ESCURO_FOSCO.equals(t.mode)?"Escuro Fosco":t.dark?"Escuro":"Claro";
   col.addView(Ui.sub(c,t,"Tema ativo: "+activeName
    +". Claro é branco com rosa e azul pastel, textos pretos. "
    +"Escuro é roxo profundo, textos brancos. Renascimento traz "
@@ -25,6 +25,12 @@ public class ThemesScreen{
   aparencia.add(Icons.menuTile(c,t,"☾",
    (ThemeModes.ESCURO.equals(t.mode)?"✓ ":"")+"Escuro",1,
    v->{ThemeModes.apply(st,ThemeModes.ESCURO);h.rebuild();}));
+  aparencia.add(Icons.menuTile(c,t,"☀",
+   (ThemeModes.CLARO_FOSCO.equals(t.mode)?"✓ ":"")+"Claro Fosco",0,
+   v->{ThemeModes.apply(st,ThemeModes.CLARO_FOSCO);h.rebuild();}));
+  aparencia.add(Icons.menuTile(c,t,"☾",
+   (ThemeModes.ESCURO_FOSCO.equals(t.mode)?"✓ ":"")+"Escuro Fosco",1,
+   v->{ThemeModes.apply(st,ThemeModes.ESCURO_FOSCO);h.rebuild();}));
   aparencia.add(Icons.menuTile(c,t,"🏛",
    (ThemeModes.RENASCIMENTO.equals(t.mode)?"✓ ":"")+"Renascimento",3,
    v->{ThemeModes.apply(st,ThemeModes.RENASCIMENTO);

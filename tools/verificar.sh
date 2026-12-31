@@ -1817,7 +1817,7 @@ PYEOF
 # Cena fundida de verdade: fundo do tema ativo + capa
 # dissolvendo + inferior ambiente/blur/nitida na montagem.
 grep -q "Renaissance.decodeHomeBackground" "$HC" || { echo "1.95 fundo Renascimento fora da composta"; exit 1; }
-grep -q "ThemeIdentity.decodeBackgroundSync" "$HC" || { echo "1.95 fundo claro/escuro fora da composta"; exit 1; }
+grep -q "ThemeIdentity.decodeForModeSync" "$HC" || { echo "1.95 fundo claro/escuro fora da composta"; exit 1; }
 grep -q "Depth.renderDistant" "$HC" || { echo "1.95 profundidade fora da composta"; exit 1; }
 grep -q "drawCover" "$HC" || { echo "1.95 capa fora da composta"; exit 1; }
 grep -q "drawLowerLayer(cv,s,ambient,2" "$HC" || { echo "1.95 ambiente da inferior fora da composta"; exit 1; }
@@ -1909,7 +1909,7 @@ PYEOF
 # Padrao preservado e continua o atual; pacote a mais.
 grep -q 'PADRAO="padrao"' "$IP" || { echo "1.98 pacote padrao sumiu"; exit 1; }
 grep -q 'VIDRO_PASTEL="vidro-pastel"' "$IP" || { echo "1.98 Vidro Pastel sumiu"; exit 1; }
-grep -q "CORINGA_TECIDO:PADRAO" "$IP" || { echo "1.98 padrao deixou de ser o atual/reserva"; exit 1; }
+grep -q "foscoPack(v)?v:PADRAO" "$IP" || { echo "1.98 padrao deixou de ser o atual/reserva"; exit 1; }
 grep -q "glyphIcon" "$IC" || { echo "1.98 glifo padrao apagado/homogeneizado"; exit 1; }
 grep -q "SHADOW_ALPHA=128" "$IC" || { echo "1.98 sombra do padrao mudou"; exit 1; }
 # Caminho unico total: tile/menu/Pinterest/+/capa vazia.
@@ -2182,14 +2182,14 @@ for t in ('claro','escuro','renascimento','usuario'):
 PYEOF
 grep -q 'CORINGA_TECIDO=' "$IP" || { echo "2.03 pacote Coringa sumiu"; exit 1; }
 grep -q '"coringa-tecido"' "$IP" || { echo "2.03 valor coringa-tecido sumiu"; exit 1; }
-grep -q 'CORINGA_TECIDO.equals(v)?CORINGA_TECIDO:PADRAO' "$IP" || { echo "2.03 valid sem coringa"; exit 1; }
+grep -q 'CORINGA_TECIDO.equals(v)?CORINGA_TECIDO:foscoPack(v)?v:PADRAO' "$IP" || { echo "2.03 valid sem coringa"; exit 1; }
 grep -q 'sheetKey' "$IP" || { echo "2.03 Coringa sem troca por tema"; exit 1; }
 grep -q 'setMode' "$IP" || { echo "2.03 Coringa sem modo ativo"; exit 1; }
 grep -q 'IconPack.setMode(mode)' app/src/main/java/com/victor/drawingv/core/Theme.java || { echo "2.03 Theme nao informa o modo"; exit 1; }
 grep -q 'sheet(CORINGA_TECIDO+"-"+ThemeModes.ESCURO)' "$IP" || { echo "2.03 Coringa escuro sem preload"; exit 1; }
 grep -q "IconPack.CORINGA_TECIDO" "$IPS" || { echo "2.03 Coringa fora da Loja"; exit 1; }
 grep -q "Coringa Tecido" "$IPS" || { echo "2.03 nome Coringa fora da Loja"; exit 1; }
-grep -q "oito pacotes" "$IPS" || { echo "2.03 Loja sem oito pacotes"; exit 1; }
+grep -q "doze pacotes" "$IPS" || { echo "2.04 Loja sem doze pacotes"; exit 1; }
 python3 - <<'PYEOF' || { echo "2.03 previa do Coringa sumiu"; exit 1; }
 s=open('app/src/main/java/com/victor/drawingv/themes/IconPackSettings.java').read()
 assert 'previewRow(h,sample,\n   IconPack.CORINGA_TECIDO)' in s
@@ -2209,3 +2209,15 @@ grep -q "Coringa Tecido" app/src/main/java/com/victor/drawingv/extras/ExtraScree
 grep -q "Temas — feito (2.03)" PEDIDOS.md || { echo "PEDIDOS sem Temas feito 2.03"; exit 1; }
 grep -q "executado na 2.03" PEDIDOS.md || { echo "PEDIDOS sem registro 2.03"; exit 1; }
 echo "verificar: OK 2.03"
+
+# 2.04 Tecido Fosco: temas Claro/Escuro Fosco + 4 estilos x55 x2
+for f in fundo-claro-fosco fundo-escuro-fosco; do test -f "app/src/main/assets/$f.webp.b64" || { echo "2.04 fundo fosco sumiu $f"; exit 1; }; done
+for p in relevo-fosco estilo1-fosco estilo3-fosco coringa-fosco; do for t in claro escuro; do test -f "app/src/main/assets/icones-$p-$t.webp.b64" || { echo "2.04 folha $p $t sumiu"; exit 1; }; done; done
+grep -q 'CLARO_FOSCO="claro-fosco"' app/src/main/java/com/victor/drawingv/core/ThemeModes.java || { echo "2.04 tema claro fosco sumiu"; exit 1; }
+grep -q 'ESCURO_FOSCO="escuro-fosco"' app/src/main/java/com/victor/drawingv/core/ThemeModes.java || { echo "2.04 tema escuro fosco sumiu"; exit 1; }
+grep -q 'Claro Fosco' app/src/main/java/com/victor/drawingv/themes/ThemesScreen.java || { echo "2.04 Claro Fosco fora Temas"; exit 1; }
+grep -q 'Escuro Fosco' app/src/main/java/com/victor/drawingv/themes/ThemesScreen.java || { echo "2.04 Escuro Fosco fora Temas"; exit 1; }
+grep -q 'RELEVO_FOSCO' "$IP" || { echo "2.04 relevo sumiu"; exit 1; }
+grep -q '"2.04"' app/src/main/java/com/victor/drawingv/extras/ExtraScreens.java || { echo "2.04 Sobre sem versao"; exit 1; }
+grep -q "Temas Fosco — feito (2.04)" PEDIDOS.md || { echo "PEDIDOS sem 2.04"; exit 1; }
+echo "verificar: OK 2.04"

@@ -422,7 +422,7 @@ public class MainActivity extends Activity implements Host{
   boolean identity=!userPhoto;
   boolean rena=theme.renaissance;
   String stamp=rena?Renaissance.stampFor(currentTitle)
-   :identity?ThemeIdentity.stampFor(theme.dark)
+   :identity?ThemeIdentity.stampForMode(theme.mode,theme.dark)
    :path+"|"+new java.io.File(path).lastModified();
   boolean changed=!stamp.equals(bgPath);
   bgPath=stamp;
@@ -437,8 +437,7 @@ public class MainActivity extends Activity implements Host{
   // com o titulo da pagina (subpagina herda a obra dela).
   if(Depth.applyPrepared(bgView,stamp,theme,identity)){
    Bitmap src=rena?Renaissance.cachedSource(currentTitle)
-    :identity?(theme.dark?ThemeIdentity.cachedDark()
-      :ThemeIdentity.cachedLight()):bgBitmap;
+    :identity?ThemeIdentity.cachedForMode(theme.mode,theme.dark):bgBitmap;
    if(src!=null){bgBitmap=src;bgSourceStamp=stamp;} // fonte p/ previa
    IconBackdrop.sync(bgView,theme,stamp,identity); // 2.00 vidro neon
    return;}
@@ -465,10 +464,9 @@ public class MainActivity extends Activity implements Host{
      IconBackdrop.sync(bgView,theme,want,true);}});
    preloadBackgrounds();}
   else if(identity){
-   ThemeIdentity.loadPrepared(this,theme.dark,theme,bmp->{
+   ThemeIdentity.loadPreparedMode(this,theme.mode,theme.dark,theme,bmp->{
     if(bmp!=null&&want.equals(bgPath)){
-     bgBitmap=theme.dark?ThemeIdentity.cachedDark()
-      :ThemeIdentity.cachedLight();bgSourceStamp=want;
+     bgBitmap=ThemeIdentity.cachedForMode(theme.mode,theme.dark);bgSourceStamp=want;
      Depth.applyPrepared(bgView,want,theme,true);
      IconBackdrop.sync(bgView,theme,want,true);}});
    preloadBackgrounds();}

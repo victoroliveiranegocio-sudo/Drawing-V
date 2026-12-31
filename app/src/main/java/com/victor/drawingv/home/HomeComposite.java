@@ -353,9 +353,8 @@ public final class HomeComposite{
    else if(s.userPhoto){
     bgSrc=decodeForCrop(s.bgPath,s.width,s.totalH);
     bgOwned=bgSrc!=null;
-    if(bgSrc==null)bgSrc=ThemeIdentity
-     .decodeBackgroundSync(c,s.dark);
-   }else bgSrc=ThemeIdentity.decodeBackgroundSync(c,s.dark);
+    if(bgSrc==null)bgSrc=ThemeIdentity.decodeForModeSync(c,s.mode,s.dark);
+   }else bgSrc=ThemeIdentity.decodeForModeSync(c,s.mode,s.dark);
    if(!s.coverPath.isEmpty())
     coverSrc=decodeForCrop(s.coverPath,s.width,s.heroH);
    if(s.hasLower)
@@ -434,8 +433,19 @@ public final class HomeComposite{
   // 1.97: clip DEPOIS do saveLayer (antes ele nao recorta
   // o conteudo da camada no aparelho — print da 1.96).
   cv.clipRect(0,0,s.width,s.heroH);
-  if(coverSrc!=null)
-   drawCrop(cv,coverSrc,0,0,s.width,s.heroH,1f,paint);
+  if(coverSrc!=null){
+   // 2.04 fosco: capa como estampa mesclada no tecido —
+   // copia desfocada/difusa por baixo + nitida com alfa
+   // parcial, sem corte; dissolucao abaixo funde ao fundo.
+   if(ThemeModes.fosco(s.mode)){
+    Bitmap soft=Bitmap.createScaledBitmap(coverSrc,
+     Math.max(24,coverSrc.getWidth()/4),
+     Math.max(24,coverSrc.getHeight()/4),true);
+    Bitmap bl=blurCopy(soft,6);soft.recycle();
+    if(bl!=null){drawCrop(cv,bl,0,0,s.width,s.heroH,1.04f,paint);bl.recycle();}
+    Paint pa=new Paint(paint);pa.setAlpha(205);
+    drawCrop(cv,coverSrc,0,0,s.width,s.heroH,1f,pa);
+   }else drawCrop(cv,coverSrc,0,0,s.width,s.heroH,1f,paint);}
   else{Paint fill=new Paint();fill.setColor(s.accent);
    cv.drawRect(0,0,s.width,s.heroH,fill);}
   // Dissolucao real da capa (CoverFadeView): smootherstep de
@@ -464,7 +474,8 @@ public final class HomeComposite{
    soft=Bitmap.createScaledBitmap(lowerSrc,w,h,true);
    blurred=blurCopy(soft,4);  // ~18px na tela (soft x4)
    ambient=blurCopy(soft,7);  // ~28px na tela
-   if(ambient!=null)drawLowerLayer(cv,s,ambient,2,paint);
+   if(ambient!=null){drawLowerLayer(cv,s,ambient,2,paint);
+    if(ThemeModes.fosco(s.mode))drawLowerLayer(cv,s,ambient,2,paint);}
    if(blurred!=null)drawLowerLayer(cv,s,blurred,1,paint);
    drawLowerLayer(cv,s,lowerSrc,0,paint);
   }finally{

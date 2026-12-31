@@ -16,6 +16,9 @@ public final class ThemeModes{
  public static final String ESCURO="escuro";
  public static final String RENASCIMENTO=Renaissance.MODE;
  public static final String USUARIO="usuario";
+ public static final String CLARO_FOSCO="claro-fosco"; // 2.04 tecido fosco
+ public static final String ESCURO_FOSCO="escuro-fosco";
+ public static boolean fosco(String m){return CLARO_FOSCO.equals(m)||ESCURO_FOSCO.equals(m);}
  // Ajustes guardados do Tema do usuario (sobrevivem a troca).
  public static final String K_USER_DARK="userThemeDark";
  public static final String K_USER_SHARP="userBgSharp";
@@ -26,7 +29,7 @@ public final class ThemeModes{
  static final String K_MIGRATED="themeV193";
 
  public static boolean valid(String m){
-  return CLARO.equals(m)||ESCURO.equals(m)
+  return CLARO.equals(m)||ESCURO.equals(m)||fosco(m)
    ||RENASCIMENTO.equals(m)||USUARIO.equals(m);}
  public static boolean isUser(Store st){
   return st!=null&&USUARIO.equals(resolve(st));}
@@ -34,7 +37,7 @@ public final class ThemeModes{
   *  pretos, escuro/Renascimento = brancos, usuario = como ele
   *  deixou (padrao: o dark guardado de antes da 1.93). */
  public static boolean darkFor(String mode,Store st){
-  if(CLARO.equals(mode))return false;
+  if(CLARO.equals(mode)||CLARO_FOSCO.equals(mode))return false;
   if(USUARIO.equals(mode))
    return st.b(K_USER_DARK,st.b("dark",false));
   return true;}

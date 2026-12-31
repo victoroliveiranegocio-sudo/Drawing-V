@@ -81,6 +81,11 @@ public final class IconPack{
   "xiaomi-desenhados"; // 2.02 desenhados um a um
  public static final String CORINGA_TECIDO=
   "coringa-tecido"; // 2.03 adaptativo ao tema ativo
+ public static final String RELEVO_FOSCO="relevo-fosco"; //2.04
+ public static final String ESTILO1_FOSCO="estilo1-fosco";
+ public static final String ESTILO3_FOSCO="estilo3-fosco";
+ public static final String CORINGA_FOSCO="coringa-fosco";
+ public static boolean foscoPack(String v){return RELEVO_FOSCO.equals(v)||ESTILO1_FOSCO.equals(v)||ESTILO3_FOSCO.equals(v)||CORINGA_FOSCO.equals(v);}
  public static String valid(String v){
   return VIDRO_PASTEL.equals(v)?VIDRO_PASTEL
    :RENASCIMENTO.equals(v)?RENASCIMENTO
@@ -90,7 +95,7 @@ public final class IconPack{
    ?NEUMORFICO_PRETO_AZULADO
    :XIAOMI_DESENHADOS.equals(v)
    ?XIAOMI_DESENHADOS
-   :CORINGA_TECIDO.equals(v)?CORINGA_TECIDO:PADRAO;}
+   :CORINGA_TECIDO.equals(v)?CORINGA_TECIDO:foscoPack(v)?v:PADRAO;}
  /** Pacote translucido 2.00: placa de vidro, backdrop
   *  blur real 55% atras (core/IconBackdrop). */
  public static boolean neon(Theme t){
@@ -116,8 +121,11 @@ public final class IconPack{
   return t!=null&&CORINGA_TECIDO.equals(t.iconPack);}
  // Folha efetiva: coringa resolve pelo tema ativo.
  static String sheetKey(String pack){
-  if(CORINGA_TECIDO.equals(pack))
-   return CORINGA_TECIDO+"-"+currentMode;
+  if(CORINGA_TECIDO.equals(pack)){
+   if(ThemeModes.CLARO_FOSCO.equals(currentMode))return CORINGA_FOSCO+"-claro";
+   if(ThemeModes.ESCURO_FOSCO.equals(currentMode))return CORINGA_FOSCO+"-escuro";
+   return CORINGA_TECIDO+"-"+currentMode;}
+  if(foscoPack(pack))return pack+"-"+(ThemeModes.ESCURO_FOSCO.equals(currentMode)||ThemeModes.ESCURO.equals(currentMode)||ThemeModes.RENASCIMENTO.equals(currentMode)?"escuro":"claro");
   return pack;}
  public static boolean pastelCurrent(){
   return VIDRO_PASTEL.equals(current);}
@@ -165,7 +173,8 @@ public final class IconPack{
    sheet(CORINGA_TECIDO+"-"+ThemeModes.CLARO);
    sheet(CORINGA_TECIDO+"-"+ThemeModes.ESCURO);
    sheet(CORINGA_TECIDO+"-"+ThemeModes.RENASCIMENTO);
-   sheet(CORINGA_TECIDO+"-"+ThemeModes.USUARIO);});
+   sheet(CORINGA_TECIDO+"-"+ThemeModes.USUARIO);
+   for(String fp:new String[]{RELEVO_FOSCO,ESTILO1_FOSCO,ESTILO3_FOSCO,CORINGA_FOSCO}){sheet(fp+"-claro");sheet(fp+"-escuro");}});
   IconBackdrop.prepare();}
  static String assetFor(String pack){
   return RENASCIMENTO.equals(pack)
@@ -178,11 +187,11 @@ public final class IconPack{
    ?"icones-neumorfico-preto-azulado.webp.b64"
    :XIAOMI_DESENHADOS.equals(pack)
    ?"icones-xiaomi-desenhados.webp.b64"
-   :pack.startsWith(CORINGA_TECIDO+"-")
+    :(pack.startsWith(CORINGA_TECIDO+"-")||pack.contains("-fosco-"))
    ?"icones-"+pack+".webp.b64"
    :"icones-vidro-pastel.webp.b64";}
  static Bitmap sheet(String pack){
-  String p=pack!=null&&pack.startsWith(CORINGA_TECIDO+"-")
+  String p=pack!=null&&(pack.startsWith(CORINGA_TECIDO+"-")||pack.contains("-fosco-"))
    ?pack:valid(pack);
   if(PADRAO.equals(p))return null;
   synchronized(IconPack.class){

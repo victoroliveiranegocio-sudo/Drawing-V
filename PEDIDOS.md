@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-31, base 2.03/104.
+Ultima sincronizacao: 2026-12-31, base 2.04/105.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -370,6 +370,7 @@ lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
 ### Temas — feito (2.03)
+### Temas Fosco — feito (2.04)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
 configuracoes dedicadas a cada pagina.
@@ -595,3 +596,5 @@ em todos os caminhos (tile de ESTUDO, janela e bloco das
 Estatisticas; Ajuda atualizada) e movido p/ Pranchetas (ver
 Pranchetas). Capa mantem ~62% medido no fim de Tempo de
 estudo; resto do Perfil intacto.
+
+Pedido executado na 2.04: Tecido Fosco completo.

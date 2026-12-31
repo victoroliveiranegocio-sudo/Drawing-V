@@ -1,11 +1,12 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **2.03 / versionCode 104** (31/12/2026).
+Snapshot completo do app em **2.04 / versionCode 105** (31/12/2026).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
+Mudanças 2.04: temas Claro/Escuro Fosco tecido fosco sem imagem fundo, textos foscos, entrada estampas blur/difusão, 4 estilos ícones foscos 55 claro/escuro. Não volte borda/placa nem homogeneizar pacotes.
 Mudanças desde o snapshot 2.02:
 - **2.03**: **Ícones Coringa Tecido** (aprovado
   2026-12-31, amostra tecido/peso + símbolo chapado

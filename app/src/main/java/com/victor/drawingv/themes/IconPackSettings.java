@@ -35,7 +35,7 @@ public class IconPackSettings{
   LinearLayout col=Ui.col(c);
   col.addView(Ui.text(c,t,"Ícones",28,true));
   String active=IconPack.active(t);
-  String activeName=IconPack.CORINGA_TECIDO.equals(active)
+  String activeName=IconPack.RELEVO_FOSCO.equals(active)?"Relevo Fosco":IconPack.ESTILO1_FOSCO.equals(active)?"Estilo 1 Fosco":IconPack.ESTILO3_FOSCO.equals(active)?"Estilo 3 Fosco":IconPack.CORINGA_FOSCO.equals(active)?"Coringa Fosco":IconPack.CORINGA_TECIDO.equals(active)
    ?"Coringa Tecido"
    :IconPack.XIAOMI_DESENHADOS.equals(active)
    ?"Xiaomi Desenhados"
@@ -99,9 +99,13 @@ public class IconPackSettings{
   packs.add(packTile(h,IconPack.CORINGA_TECIDO,
    "Coringa Tecido","✎","Temas",
    IconPack.CORINGA_TECIDO.equals(active),7));
+  packs.add(packTile(h,IconPack.RELEVO_FOSCO,"Relevo Fosco","✎","Temas",IconPack.RELEVO_FOSCO.equals(active),8));
+  packs.add(packTile(h,IconPack.ESTILO1_FOSCO,"Estilo 1 Fosco","✎","Temas",IconPack.ESTILO1_FOSCO.equals(active),9));
+  packs.add(packTile(h,IconPack.ESTILO3_FOSCO,"Estilo 3 Fosco","✎","Temas",IconPack.ESTILO3_FOSCO.equals(active),10));
+  packs.add(packTile(h,IconPack.CORINGA_FOSCO,"Coringa Fosco","✎","Temas",IconPack.CORINGA_FOSCO.equals(active),11));
   Ui.grid(c,col,packs,2);
   col.addView(Ui.text(c,t,"Prévia",19,true));
-  col.addView(Ui.sub(c,t,"Os oito pacotes no tamanho "
+  col.addView(Ui.sub(c,t,"Os doze pacotes no tamanho "
    +"escolhido abaixo. A prévia já nasce com presença: "
    +"o ícone ocupa a caixa inteira, sem encolher dentro "
    +"de caixa extra e sem borda em volta. No AMOLED Neon "
@@ -131,9 +135,13 @@ public class IconPackSettings{
    17,true));
   col.addView(previewRow(h,sample,
    IconPack.CORINGA_TECIDO));
+  col.addView(Ui.text(c,t,"Relevo Fosco",17,true));col.addView(previewRow(h,sample,IconPack.RELEVO_FOSCO));
+  col.addView(Ui.text(c,t,"Estilo 1 Fosco",17,true));col.addView(previewRow(h,sample,IconPack.ESTILO1_FOSCO));
+  col.addView(Ui.text(c,t,"Estilo 3 Fosco",17,true));col.addView(previewRow(h,sample,IconPack.ESTILO3_FOSCO));
+  col.addView(Ui.text(c,t,"Coringa Fosco",17,true));col.addView(previewRow(h,sample,IconPack.CORINGA_FOSCO));
   col.addView(Ui.text(c,t,"Tamanho dos ícones",19,true));
   col.addView(Ui.sub(c,t,"Mesmo controle de Menu e "
-   +"tamanhos: vale para os oito pacotes, menu do +, "
+   +"tamanhos: vale para os doze pacotes, menu do +, "
    +"páginas, janelas e o botão + flutuante."));
   final TextView tv=Ui.text(c,t,
    "Tamanho dos ícones: "+t.iconScale+"%",17,true);

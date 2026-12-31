@@ -24,6 +24,12 @@ public final class ThemeIdentity{
  private ThemeIdentity(){}
  public static final String ASSET_LIGHT="fundo-claro.jpg.b64";
  public static final String ASSET_DARK="fundo-escuro.jpg.b64";
+ public static final String ASSET_LIGHT_FOSCO="fundo-claro-fosco.webp.b64";
+ public static final String ASSET_DARK_FOSCO="fundo-escuro-fosco.webp.b64";
+ public static final int BG_LIGHT_FOSCO=0xFFF2F4F6,TEXT_LIGHT_FOSCO=0xFF23282E,SUB_LIGHT_FOSCO=0xFF5A636E,CARD_LIGHT_FOSCO=0xCCF7F9FA,GLASS_LIGHT_FOSCO=0xB3F4F7F8;
+ public static final int BG_DARK_FOSCO=0xFF0A0B0C,TEXT_DARK_FOSCO=0xFFF2F4F5,SUB_DARK_FOSCO=0xFFB9C0C6,CARD_DARK_FOSCO=0xCC17191B,GLASS_DARK_FOSCO=0xB317191B;
+ public static final int[] PALETTE_LIGHT_FOSCO={0xFF5B7C99,0xFFC46A7A,0xFF4E9A8F};
+ public static final int[] PALETTE_DARK_FOSCO={0xFF8FB4D9,0xFFE08AA0,0xFF7FC9BB};
  // Bases amostradas das imagens dele.
  public static final int BG_LIGHT=0xFFFBF7FF;   // branco lavanda
  public static final int BG_DARK=0xFF0D0218;    // preto roxo
@@ -47,9 +53,16 @@ public final class ThemeIdentity{
  public static String asset(boolean dark){
   return dark?ASSET_DARK:ASSET_LIGHT;}
 
- private static Bitmap cachedLight,cachedDark;
+ private static Bitmap cachedLight,cachedDark,cachedLightFosco,cachedDarkFosco;
  static{ActionNet.registerCache("theme-identity",level->{
-  cachedLight=null;cachedDark=null;});}
+  cachedLight=null;cachedDark=null;cachedLightFosco=null;cachedDarkFosco=null;});}
+ public static boolean foscoMode(String m){return ThemeModes.fosco(m);}
+ public static String assetForMode(String m,boolean dark){return ThemeModes.CLARO_FOSCO.equals(m)?ASSET_LIGHT_FOSCO:ThemeModes.ESCURO_FOSCO.equals(m)?ASSET_DARK_FOSCO:asset(dark);}
+ public static String stampForMode(String m,boolean dark){return ThemeModes.fosco(m)?"tema:"+m:stampFor(dark);}
+ public static Bitmap cachedForMode(String m,boolean dark){return ThemeModes.CLARO_FOSCO.equals(m)?cachedLightFosco:ThemeModes.ESCURO_FOSCO.equals(m)?cachedDarkFosco:dark?cachedDark:cachedLight;}
+ public static Bitmap decodeForModeSync(Context c,String m,boolean dark){if(!ThemeModes.fosco(m))return decodeBackgroundSync(c,dark);Bitmap hit=cachedForMode(m,dark);if(hit!=null)return hit;Bitmap b=null;try(InputStream in=c.getApplicationContext().getAssets().open(assetForMode(m,dark))){java.io.ByteArrayOutputStream txt=new java.io.ByteArrayOutputStream();byte[] buf=new byte[8192];int n;while((n=in.read(buf))>0)txt.write(buf,0,n);byte[] img=android.util.Base64.decode(txt.toByteArray(),android.util.Base64.DEFAULT);b=BitmapFactory.decodeByteArray(img,0,img.length);}catch(Exception ignored){}if(b!=null){if(ThemeModes.CLARO_FOSCO.equals(m))cachedLightFosco=b;else cachedDarkFosco=b;}return b;}
+ public static void loadPreparedMode(Context c,String m,boolean dark,Theme t,java.util.function.Consumer<Bitmap> cb){if(!ThemeModes.fosco(m)){loadPrepared(c,dark,t,cb);return;}final String stamp=stampForMode(m,dark);Bitmap hit=Depth.prepared(stamp,t,true);if(hit!=null){cb.accept(hit);return;}final Context app=c.getApplicationContext();ActionNet.interactive("identity-prepared:"+stamp+"|"+t.depth,()->{Bitmap out=prepareMode(app,m,dark,t);ActionNet.ui(null,()->cb.accept(out));});}
+ static Bitmap prepareMode(Context app,String m,boolean dark,Theme t){String stamp=stampForMode(m,dark);Bitmap hit=Depth.prepared(stamp,t,true);if(hit!=null)return hit;Bitmap disk=Depth.loadDisk(app,stamp,t,true);if(disk!=null)return disk;Bitmap src=decodeForModeSync(app,m,dark);if(src==null)return null;Bitmap out=Depth.prepareSync(stamp,src,t,true);if(out!=null)Depth.storeDisk(app,stamp,t,true,out);return out;}
  /** Fundo do tema decodificado fora da UI (cache por modo);
   *  devolve ja se estiver em memoria, senao chama de volta. */
  public static void loadBackground(Context c,boolean dark,
