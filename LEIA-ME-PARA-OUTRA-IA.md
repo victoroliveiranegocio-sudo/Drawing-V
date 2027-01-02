@@ -1,11 +1,30 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **2.07 / versionCode 108** (02/01/2027).
+Snapshot completo do app em **2.08 / versionCode 109** (02/01/2027).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
+Mudanças 2.08:
+- **2.08**: **Só Texto com grupos nomeados e fio de 1px**
+  (aprovado por ele 2027-01-02, print de Funções):
+  cada grupo tem nome (Estudar/Descobrir/Conta e
+  ajustes, Nesta página/Navegação em Extras e os
+  grupos de todas as listas do Só Texto), funções do
+  grupo mais juntinhas (linhas/botões/células de
+  janela compactos), respiro entre grupos marcado por
+  fio difuso de **1px** na cor do tema dissolvendo
+  nas pontas, sem caixa/borda dura; primeiro grupo
+  sem fio. Caminho único `Ui.groupHeader/groupLine`
+  TOTAL onde há grupo (`PinterestMenu.section` +
+  cabeçalhos manuais de Temas/Museu/Ajuda); janela de
+  segurar é um grupo só, nomeado pelo título, células
+  juntinhas. Quatorze pacotes e seis temas
+  preservados; fora do Só Texto nada muda. **Não
+  volte** linha entre cada função, fio grosso/caixa
+  separando grupo nem funções espaçadas dentro do
+  grupo no Só Texto.
 Mudanças 2.07:
 - **2.07**: **Só Texto** em Temas > Ícones, **15ª opção**
   ao lado dos **quatorze pacotes** (valor novo validado

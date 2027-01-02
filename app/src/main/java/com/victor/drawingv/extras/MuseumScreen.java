@@ -55,9 +55,12 @@ public class MuseumScreen{
 
  static void section(Host h,LinearLayout col,String title){
   Context c=h.activity();Theme t=h.theme();
+  if(t.textOnly()){ // 2.08 grupo nomeado + fio 1px
+   TextView hd=Ui.groupHeader(c,t,col,title,13);
+   hd.setAllCaps(true);return;}
   TextView hd=Ui.text(c,t,title,13,true);hd.setAllCaps(true);
-  hd.setPadding(t.textOnly()?0:12,t.scaled(44,t.buttonScale),
-   t.textOnly()?0:12,6);col.addView(hd);}
+  hd.setPadding(12,t.scaled(44,t.buttonScale),12,6);
+  col.addView(hd);}
 
  static void fill(Host h,LinearLayout col,String q){
   Context c=h.activity();Theme t=h.theme();

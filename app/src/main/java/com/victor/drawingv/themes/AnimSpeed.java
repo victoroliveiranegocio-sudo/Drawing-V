@@ -30,7 +30,7 @@ public class AnimSpeed{
   col.addView(sample);
   // Estilo de transicao: tocar aplica na hora e mostra a previa
   // no relogio real (sem reconstruir e matar a previa).
-  col.addView(Ui.text(c,t,"Transição entre telas e janelas",19,true));
+  Ui.groupHeader(c,t,col,"Transição entre telas e janelas",19); // 2.08 grupo nomeado
   col.addView(Ui.sub(c,t,"Suave sequencial é o padrão. Deslize acompanha a direção (ida e volta invertem), zoom dá profundidade e desvanecer é só o alfa. Nunca duas telas juntas."));
   final TextView[] styleBtns=new TextView[Motion.TRANSITION_STYLES.length];
   for(int i=0;i<Motion.TRANSITION_STYLES.length;i++){
@@ -56,7 +56,7 @@ public class AnimSpeed{
     h.toast("Transição: "+Motion.TRANSITION_LABELS[at]);
     Motion.previewPageTransition(sample);});
    styleBtns[i]=b;col.addView(b);}
-  col.addView(Ui.text(c,t,"Velocidades",19,true));
+  Ui.groupHeader(c,t,col,"Velocidades",19); // 2.08 grupo nomeado
   LinearLayout prow=Ui.row(c);
   prow.addView(Ui.pill(c,t,"Testar prévia",
    v->Motion.previewPageTransition(sample)));

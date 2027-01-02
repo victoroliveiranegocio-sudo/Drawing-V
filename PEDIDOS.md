@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2027-01-02, base 2.07/108.
+Ultima sincronizacao: 2027-01-02, base 2.08/109.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -369,7 +369,7 @@ Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
 lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
-### Temas — feito (2.07)
+### Temas — feito (2.08)
 ### Temas Fosco — feito (2.05)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
@@ -649,6 +649,20 @@ e subpaginas). Capa vazia so nome; capas com foto
 intactas; sem folha decodificada neste modo.
 Quatorze pacotes e seis temas preservados. So o POCO
 confirma.
+
+Pedido executado na 2.08 (aprovado por ele 2027-01-02,
+print de Funcoes no So Texto): grupos nomeados
+separados por fio difuso de 1px na cor do tema,
+funcoes de cada grupo mais juntinhas e respiro entre
+grupos, TOTAL nas listas do So Texto (Funcoes
+Estudar/Descobrir/Conta e ajustes, Extras Nesta
+pagina/Navegacao, Temas/subpaginas, Perfil, Backup,
+Museu, Ajuda, Inspiracao, Compartilhado, cabecalhos
+de configuracao); primeiro grupo sem fio; janela de
+segurar e um grupo so nomeado pelo titulo, celulas
+juntinhas. Sem caixa/borda dura. Quatorze pacotes e
+seis temas preservados; fora do So Texto nada muda.
+So o POCO confirma.
 
 ### Backup — feito (1.89)
 Exportar total/parcial, importar backup do DRAWING V e do VICTOR CRIA,

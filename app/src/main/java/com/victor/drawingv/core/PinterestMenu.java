@@ -36,11 +36,15 @@ public class PinterestMenu{
   *  Nos outros estilos de menu, o titulo agrupa a grade escolhida. */
  public static void section(Context ctx,Theme t,LinearLayout parent,String title,java.util.List<View> items){
   if(items==null||items.isEmpty())return;
-  TextView h=Ui.text(ctx,t,title,13,true);h.setAllCaps(true);
-  // 2.07 So Texto: titulo alinhado com as linhas de texto.
-  if(IconPack.textOnly(t))
-   h.setPadding(0,t.scaled(36,t.buttonScale),0,4);
-  else h.setPadding(12,t.scaled(40,t.buttonScale),12,6);
-  parent.addView(h);
+  // 2.08 So Texto: grupo nomeado separado do anterior
+  // pelo fio difuso de 1px (Ui.groupHeader); o primeiro
+  // grupo nao ganha fio. Fora do So Texto, como sempre.
+  if(IconPack.textOnly(t)){
+   TextView h=Ui.groupHeader(ctx,t,parent,title,13);
+   h.setAllCaps(true);
+  }else{
+   TextView h=Ui.text(ctx,t,title,13,true);h.setAllCaps(true);
+   h.setPadding(12,t.scaled(40,t.buttonScale),12,6);
+   parent.addView(h);}
   Ui.menuGrid(ctx,t,parent,items);}
 }

@@ -108,11 +108,11 @@ public class Icons{
   LinearLayout l=new LinearLayout(ctx);
   l.setOrientation(LinearLayout.HORIZONTAL);
   l.setGravity(android.view.Gravity.CENTER_VERTICAL);
-  int padV=t.scaled(t.a11y?30:24,t.buttonScale);
+  int padV=t.scaled(t.a11y?20:12,t.buttonScale); // 2.08 grupo juntinho
   l.setPadding(0,padV,t.scaled(16,t.buttonScale),padV);
   l.setBackgroundColor(Color.TRANSPARENT); // sem tile/borda
   l.setOnClickListener(cb);l.setContentDescription(label);
-  l.setMinimumHeight(t.scaled(t.a11y?176:140,t.buttonScale));
+  l.setMinimumHeight(t.scaled(t.a11y?140:104,t.buttonScale)); // 2.08
   l.setTag(TEXT_ONLY_TAG,Boolean.TRUE);
   TextView tv=Ui.text(ctx,t,IconPack.displayLabel(label,t),17,true);
   tv.setGravity(android.view.Gravity.CENTER_VERTICAL

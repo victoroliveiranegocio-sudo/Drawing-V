@@ -123,7 +123,7 @@ public class IconPackSettings{
    +"e voltar é um toque — nada do pacote atual é apagado. "
    +"Capas com foto e suas imagens não mudam. Arraste da "
    +"borda para voltar."));
-  col.addView(Ui.text(c,t,"Pacote de ícones",19,true));
+  Ui.groupHeader(c,t,col,"Pacote de ícones",19); // 2.08 grupo nomeado
   List<View> packs=new ArrayList<>();
   packs.add(packTile(h,IconPack.PADRAO,"Padrão","✎","Temas",
    IconPack.PADRAO.equals(active),0));
@@ -155,7 +155,7 @@ public class IconPackSettings{
   packs.add(packTile(h,IconPack.GRADIENTE_PASTEL,"Gradiente Pastel","✎","Temas",IconPack.GRADIENTE_PASTEL.equals(active),13));
   packs.add(packTile(h,IconPack.SO_TEXTO,"Só Texto","✎","Temas",IconPack.SO_TEXTO.equals(active),14));
   Ui.grid(c,col,packs,2);
-  col.addView(Ui.text(c,t,"Prévia",19,true));
+  Ui.groupHeader(c,t,col,"Prévia",19); // 2.08 grupo nomeado
   col.addView(Ui.sub(c,t,"Os quatorze pacotes no tamanho "
    +"escolhido abaixo, e a prévia do Só Texto em lista "
    +"de textos. A prévia já nasce com presença: "
@@ -195,7 +195,7 @@ public class IconPackSettings{
   col.addView(Ui.text(c,t,"Gradiente Pastel",17,true));col.addView(previewRow(h,sample,IconPack.GRADIENTE_PASTEL));
   col.addView(Ui.text(c,t,"Só Texto",17,true));
   col.addView(textPreview(h,sample));
-  col.addView(Ui.text(c,t,"Tamanho dos ícones",19,true));
+  Ui.groupHeader(c,t,col,"Tamanho dos ícones",19); // 2.08 grupo nomeado
   col.addView(Ui.sub(c,t,t.textOnly()
    ?"Mesmo controle de Menu e tamanhos: vale para os "
    +"quatorze pacotes e suas prévias. No Só Texto não "

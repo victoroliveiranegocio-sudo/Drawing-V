@@ -28,7 +28,7 @@ public class Fonts{
   col.addView(Ui.text(c,t,"Fontes",28,true));
   col.addView(Ui.sub(c,t,"Toque para aplicar. Segure numa instalada para renomear ou excluir. Arraste da borda para voltar."));
   // Instalar: memoria interna + site/Google Fonts
-  col.addView(Ui.text(c,t,"Instalar fonte externa",19,true));
+  Ui.groupHeader(c,t,col,"Instalar fonte externa",19); // 2.08 grupo nomeado
   LinearLayout row=Ui.row(c);
   row.addView(Ui.pill(c,t,"Da memória interna",v->InternalFiles.open(h,36,"*/*",true))); // ZArchiver (1.70)
   col.addView(row);
@@ -42,7 +42,7 @@ public class Fonts{
   row2.addView(Ui.pill(c,t,"Instalar do site",v->installFromSite(h,input.getText().toString())));
   col.addView(row2);
   // Embutidas
-  col.addView(Ui.text(c,t,"Do app",19,true));
+  Ui.groupHeader(c,t,col,"Do app",19); // 2.08 grupo nomeado
   for(String f:BUILTIN){
    TextView tv=preview(c,t,f,Typeface.create(
     "Serifada".equals(f)?Typeface.SERIF:"Monoespaçada".equals(f)?Typeface.MONOSPACE:

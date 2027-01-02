@@ -22,14 +22,14 @@ public class MenuLayout{
   col.addView(Ui.sub(c,t,t.textOnly()
    ?"Só Texto ativo (Temas > Ícones): menus, páginas e janelas ficam em lista de textos à esquerda, sem ícones. A organização e o tamanho dos ícones abaixo voltam a valer ao escolher um pacote de ícones; tamanho de botões e textos manda agora. Arraste da borda para voltar."
    :"Padrão Pinterest: lista com ícone à esquerda e seções, como as configurações dele. Tamanho de botões, ícones e textos abaixo. Arraste da borda para voltar."));
-  col.addView(Ui.text(c,t,"Organização do menu",19,true));
+  Ui.groupHeader(c,t,col,"Organização do menu",19); // 2.08 grupo nomeado
   List<View> styles=new ArrayList<>();
   for(int i=0;i<STYLES.length;i++){final String key=STYLES[i][0];final String name=STYLES[i][2];
    String label=(key.equals(t.menuStyle)?"✓ ":"")+STYLES[i][2];
    styles.add(Icons.tile(c,t,STYLES[i][1],label,i,v->{
     st.putS("menuStyle",key);h.toast("Menu: "+name);h.rebuild();}));}
   Ui.grid(c,col,styles,3);
-  col.addView(Ui.text(c,t,"Tamanhos",19,true));
+  Ui.groupHeader(c,t,col,"Tamanhos",19); // 2.08 grupo nomeado
   slider(h,col,"Tamanho dos botões","buttonScale",t.buttonScale);
   slider(h,col,"Tamanho dos ícones","iconScale",t.iconScale);
   slider(h,col,"Tamanho dos textos","textScale",t.textScale);
@@ -38,7 +38,7 @@ public class MenuLayout{
    st.putI("buttonScale",100);st.putI("iconScale",100);st.putI("textScale",100);
    st.putS("menuStyle","pinterest");h.toast("Menu no padrão");h.rebuild();}));
   col.addView(row);
-  col.addView(Ui.text(c,t,"Prévia do menu",19,true));
+  Ui.groupHeader(c,t,col,"Prévia do menu",19); // 2.08 grupo nomeado
   List<View> preview=new ArrayList<>();
   String[][] sample={{"▦","Pastas"},{"▣","Pranchetas"},{"◎","Sites"},{"◐","Cores"}};
   for(int i=0;i<sample.length;i++){final String nm=sample[i][1];

@@ -57,7 +57,7 @@ public class LowerGradientSettings{
    // a cena pronta, sem camada chegando depois.
    HomeComposite.refreshAsync(c,st,t);};
   // Formato da curva
-  col.addView(Ui.text(c,t,"Formato do gradiente",19,true));
+  Ui.groupHeader(c,t,col,"Formato do gradiente",19); // 2.08 grupo nomeado
   col.addView(Ui.sub(c,t,"Suave dissolve sem quina; linear é rampa reta; "
    +"expansivo assume rápido com cauda longa; concentrado fica "
    +"transparente e assume no fim."));
@@ -86,7 +86,7 @@ public class LowerGradientSettings{
    +"(borda seca); 200% = dissolução dobrada.",
    cfg.intensity,200,v->{cfg.intensity=v;apply.run();},bars,labels,"intensity");
   // Quatro lados
-  col.addView(Ui.text(c,t,"Alcance em cada lado",19,true));
+  Ui.groupHeader(c,t,col,"Alcance em cada lado",19); // 2.08 grupo nomeado
   col.addView(Ui.sub(c,t,"Quanto da imagem, a partir daquela borda, fica "
    +"dissolvendo. Base e laterais em 0% = foto encaixada nas "
    +"bordas da tela, sem contorno (padrão); só o topo dissolve."));

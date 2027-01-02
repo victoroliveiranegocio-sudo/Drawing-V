@@ -21,7 +21,7 @@ public class FolderLayout{
    +"conectadas por gradiente com blur real em todos os estilos. "
    +"Dentro da pasta, o padrão é o Pinterest. Arraste da borda "
    +"para voltar."));
-  col.addView(Ui.text(c,t,"Estilo das pastas",19,true));
+  Ui.groupHeader(c,t,col,"Estilo das pastas",19); // 2.08 grupo nomeado
   String curF=FoldersScreen.folderStyle(st);
   List<View> fs=new ArrayList<>();
   for(int i=0;i<STYLES.length;i++){
@@ -30,7 +30,7 @@ public class FolderLayout{
     (key.equals(curF)?"✓ ":"")+name,i,v->{
      st.putS("folderStyle",key);h.toast("Pastas: "+name);h.rebuild();}));}
   Ui.grid(c,col,fs,3);
-  col.addView(Ui.text(c,t,"Estilo das pranchetas",19,true));
+  Ui.groupHeader(c,t,col,"Estilo das pranchetas",19); // 2.08 grupo nomeado
   String curB=BoardScreen.boardStyle(st);
   List<View> bs=new ArrayList<>();
   for(int i=0;i<STYLES.length;i++){
@@ -40,12 +40,12 @@ public class FolderLayout{
      st.putS("boardStyle",key);h.toast("Pranchetas: "+name);
      h.rebuild();}));}
   Ui.grid(c,col,bs,3);
-  col.addView(Ui.text(c,t,"Tamanhos",19,true));
+  Ui.groupHeader(c,t,col,"Tamanhos",19); // 2.08 grupo nomeado
   slider(h,col,"Tamanho das capas (pastas e pranchetas)",
    "coverScale",CoverMosaic.coverScale(st));
   slider(h,col,"Tamanho das miniaturas dentro da pasta",
    "thumbScale",FoldersScreen.thumbScale(st));
-  col.addView(Ui.text(c,t,"Miniaturas dentro da pasta",19,true));
+  Ui.groupHeader(c,t,col,"Miniaturas dentro da pasta",19); // 2.08 grupo nomeado
   String curL=FoldersScreen.thumbLayout(st);
   List<View> ls=new ArrayList<>();
   String[] glyphs={"▦","▦","▦","▦","☰","▭"};

@@ -34,6 +34,46 @@ public class Ui{
   v.setTypeface(t.typeface(bold));v.setPadding(8,8,8,8);return v;}
  public static TextView sub(Context c,Theme t,String s){
   TextView v=text(c,t,s,14,false);v.setTextColor(t.sub());return v;}
+ /** 2.08 So Texto: fio de 1px difuso na cor do tema
+  *  separando grupos nomeados — dissolve nas pontas,
+  *  sem caixa nem borda dura. So existe no So Texto. */
+ public static final int GROUP_TAG=0x64767761;
+ public static View groupLine(Context c,Theme t){
+  View v=new View(c);v.setTag(GROUP_TAG,Boolean.TRUE);
+  int col=ButtonColors.withAlpha(t.buttonColor(1),110);
+  int fade=ButtonColors.withAlpha(t.buttonColor(1),0);
+  GradientDrawable g=new GradientDrawable(
+   GradientDrawable.Orientation.LEFT_RIGHT,
+   new int[]{fade,col,col,fade});
+  v.setBackground(g);
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(
+   ViewGroup.LayoutParams.MATCH_PARENT,1); // 1px
+  lp.setMargins(0,t.scaled(30,t.buttonScale),0,
+   t.scaled(18,t.buttonScale));
+  v.setLayoutParams(lp);return v;}
+ /** Cabecalho de grupo nomeado (2.08): no So Texto, do
+  *  segundo grupo em diante entra o fio de 1px antes do
+  *  nome; funcoes do grupo ficam mais juntinhas (linhas
+  *  de texto compactas) e o respiro fica entre grupos.
+  *  Fora do So Texto, devolve o titulo como sempre foi. */
+ public static TextView groupHeader(Context c,Theme t,
+   LinearLayout parent,String title,int sp){
+  if(IconPack.textOnly(t)&&parent!=null){
+   boolean first=true;
+   for(int i=0;i<parent.getChildCount();i++)
+    if(Boolean.TRUE.equals(
+     parent.getChildAt(i).getTag(GROUP_TAG))){
+     first=false;break;}
+   if(!first)parent.addView(groupLine(c,t));
+   else{View mark=new View(c);
+    mark.setTag(GROUP_TAG,Boolean.TRUE);
+    mark.setLayoutParams(new LinearLayout.LayoutParams(0,0));
+    parent.addView(mark);}}
+  TextView h=text(c,t,title,sp,true);
+  if(IconPack.textOnly(t))
+   h.setPadding(0,t.scaled(14,t.buttonScale),0,2);
+  if(parent!=null)parent.addView(h);
+  return h;}
  /** Botao padrao do app inteiro (1.70): SEM tile, fundo solido ou
   *  borda — so o texto/forma na cor dos botoes (fundo/tema/paleta/
   *  neutro) com sombra difusa de 50%. Selecionado se le por cor,
@@ -49,12 +89,15 @@ public class Ui{
   }else{b.setGravity(Gravity.CENTER);b.setMaxLines(3);}
   b.setMinWidth(0);
   readableShadow(b,t);b.setTypeface(t.typeface(true));
-  b.setTextSize(t.scaledText(15));b.setMinHeight(t.scaled(t.a11y?132:96,t.buttonScale));
+  b.setTextSize(t.scaledText(15));
+  // 2.08: no So Texto as funcoes do grupo ficam juntinhas.
+  b.setMinHeight(t.scaled(IconPack.textOnly(t)
+   ?(t.a11y?116:80):(t.a11y?132:96),t.buttonScale));
   if(t.a11y)b.setContentDescription(s);
   restylePill(b,t,idx,selected);b.setOnClickListener(cb);
   if(IconPack.textOnly(t))
-   b.setPadding(8,t.scaled(20,t.buttonScale),
-    t.scaled(24,t.buttonScale),t.scaled(20,t.buttonScale));
+   b.setPadding(8,t.scaled(12,t.buttonScale),
+    t.scaled(24,t.buttonScale),t.scaled(12,t.buttonScale));
   else b.setPadding(t.scaled(28,t.buttonScale),t.scaled(16,t.buttonScale),
    t.scaled(28,t.buttonScale),t.scaled(16,t.buttonScale));
   return b;}

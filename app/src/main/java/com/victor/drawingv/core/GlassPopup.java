@@ -301,9 +301,9 @@ public final class GlassPopup{
   final boolean textOnly=IconPack.textOnly(t);
   final int cols=textOnly?1:POPUP_GRID_COLS;
   final int cellH=textOnly
-   ?t.scaled(t.a11y?176:140,t.buttonScale)
+   ?t.scaled(t.a11y?140:104,t.buttonScale) // 2.08 juntinho
    :Math.max(104,Math.min(150,side/6));
-  final int spacing=textOnly?6:14,pad=textOnly?28:20;
+  final int spacing=textOnly?2:14,pad=textOnly?28:20; // 2.08
   // Altura estimada por item no So Texto (rotulo longo
   // quebra em mais linhas em vez de cortar).
   final int[] heights=new int[items.length];
@@ -337,7 +337,7 @@ public final class GlassPopup{
     else{tv=new TextView(c);tv.setTag("glassPopupCell");
      if(textOnly){
       tv.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
-      tv.setPadding(8,18,16,18);
+      tv.setPadding(8,10,16,10); // 2.08
       tv.setSingleLine(false);tv.setEllipsize(null);
       tv.setLineSpacing(0,1.12f);
      }else{

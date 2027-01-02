@@ -23,7 +23,7 @@ public class ProfilePhotoSettings{
   LinearLayout prow=Ui.row(c);prow.setGravity(Gravity.CENTER);
   prow.addView(preview,new LinearLayout.LayoutParams(pw,ph));
   col.addView(prow);
-  col.addView(Ui.text(c,t,"Formato",19,true));
+  Ui.groupHeader(c,t,col,"Formato",19); // 2.08 grupo nomeado
   List<View> shapes=new ArrayList<>();
   String[] glyphs={"▣","◉","⬭","▢"};
   for(int i=0;i<ProfilePhotoView.SHAPES.length;i++){
@@ -34,7 +34,7 @@ public class ProfilePhotoSettings{
     v->{st.putS("profileShape",key);h.toast("Foto: "+label);h.rebuild();}));}
   Ui.grid(c,col,shapes,2);
   slider(h,col,"Tamanho da foto",t.profileSize,70,140,"%","profileSize",preview,prow);
-  col.addView(Ui.text(c,t,"Borda",19,true));
+  Ui.groupHeader(c,t,col,"Borda",19); // 2.08 grupo nomeado
   col.addView(Ui.sub(c,t,t.profileBorderHue<0||t.profileBorderWidth<=0
    ?"Sem borda. Arraste a cor da roda para ligar."
    :"Borda na cor da roda, espessura "+t.profileBorderWidth+"."));
