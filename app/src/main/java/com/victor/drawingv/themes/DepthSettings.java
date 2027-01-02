@@ -69,7 +69,7 @@ public class DepthSettings{
    h.previewDepth(Depth.DEFAULT);refreshSample.run();
    st.putIQuiet(Depth.KEY,Depth.DEFAULT);h.sliderSaved();}));
   col.addView(row);
-  h.setPlusOptions(PlusOption.page("Temas","✎",()->h.go("Temas")));
+  h.setPlusOptions(PlusOption.page("Temas","✎",()->h.go("Temas")).dup());
   return Ui.scroll(c,col);
  }
 }

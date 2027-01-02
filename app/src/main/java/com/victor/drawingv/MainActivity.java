@@ -11,7 +11,8 @@ public class MainActivity extends Activity implements Host{
  List<PlusOption> plusOptions;
  String currentTitle="Início";int themeGen=0;ImageView bgView;Bitmap bgBitmap;String bgPath="\0";String bgSourceStamp=""; // 1.98 fonte do fundo p/ previa, nunca de outra pagina
  List<PlusOption> pendingPlus;java.util.function.BooleanSupplier pendingBack;
- View plusFab;float edgeDownX=-1,edgeDownY;
+ View plusFab;TextView fabLabel; // 2.07 So Texto: "Funcoes"/"Extras"
+ float edgeDownX=-1,edgeDownY;
  long lastRebuildAt=0;boolean netRebuildQueued=false;
  boolean coldStart=true; // 1.95: primeira tela sem fade sobre fundo
  void onNetEvent(ActionNet.Event e){
@@ -106,7 +107,11 @@ public class MainActivity extends Activity implements Host{
  public boolean updatePlusForView(View v,List<PlusOption> options){
   for(Nav.Entry e:nav.stack)if(e.view==v){
    e.plusOptions=options;
-   if(e==nav.top())plusOptions=options;
+   if(e==nav.top()){plusOptions=options;
+    // 2.07: opcoes dinamicas (site lendo) podem ganhar/
+    // perder extra de acesso unico — texto flutuante
+    // acompanha na hora.
+    updateChrome(e);}
    return true;}
   return false;}
  public void setBackInterceptor(java.util.function.BooleanSupplier b){pendingBack=b;}
@@ -505,9 +510,27 @@ public class MainActivity extends Activity implements Host{
  }
  /** Sem rodape em nenhuma pagina: a pagina atual ocupa a tela toda e
   *  o + fica sempre visivel no canto inferior direito. Retornar uma
-  *  etapa e pelo gesto de borda / voltar nativo. */
+  *  etapa e pelo gesto de borda / voltar nativo.
+  *  2.07 So Texto: o flutuante vira texto — "Funcoes" na
+  *  inicial (unico acesso as funcoes do app) e "Extras"
+  *  nas paginas com extra de acesso unico pelo +. Pagina
+  *  cujas extras ja tem outro caminho suficiente (tile/
+  *  pilula na tela, segurar p/ opcoes, voltar) nao mostra
+  *  flutuante nenhum. Nos pacotes de icones, nada muda. */
  void updateChrome(Nav.Entry e){
-  if(plusFab!=null)plusFab.setVisibility(View.VISIBLE);
+  if(plusFab==null)return;
+  if(!theme.textOnly()){
+   plusFab.setVisibility(View.VISIBLE);return;}
+  boolean home=e!=null&&"Início".equals(e.title);
+  boolean essential=false;
+  if(e!=null&&e.plusOptions!=null)
+   for(PlusOption o:e.plusOptions)
+    if(!o.dupTextOnly){essential=true;break;}
+  if(fabLabel!=null)fabLabel.setText(home?"Funções":"Extras");
+  plusFab.setContentDescription(home
+   ?"Funções do app":"Funções extras desta página");
+  if(home||essential)plusFab.setVisibility(View.VISIBLE);
+  else plusFab.setVisibility(View.GONE);
  }
  /** Janela do +: na inicial (limpa, sem tiles) leva as opcoes de
   *  funcao do app; nas paginas internas, as opcoes da pagina e por
@@ -522,9 +545,14 @@ public class MainActivity extends Activity implements Host{
   List<PlusOption> opts=new ArrayList<>();
   if(home)opts.addAll(appFunctions());
   else{
-   if(plusOptions!=null)opts.addAll(plusOptions);
+   if(plusOptions!=null)for(PlusOption o:plusOptions)
+    // 2.07 So Texto: extra com outro caminho suficiente
+    // nao repete em Extras; fica so o acesso unico.
+    if(!theme.textOnly()||!o.dupTextOnly)opts.add(o);
    opts.add(new PlusOption("Início","⌂",()->go("Início")));}
-  LinearLayout col=Ui.col(this);col.addView(Ui.text(this,theme,"Funções",28,true));
+  LinearLayout col=Ui.col(this);
+  col.addView(Ui.text(this,theme,
+   theme.textOnly()&&!home?"Extras":"Funções",28,true));
   col.addView(Ui.sub(this,theme,(home?"Escolha uma função":currentTitle)
    +" — arraste da borda para voltar"));
   // Layout Pinterest: secoes agrupadas como as configuracoes dele.
@@ -578,6 +606,25 @@ public class MainActivity extends Activity implements Host{
   cell.setBackgroundColor(Color.TRANSPARENT);
   cell.setContentDescription("Funções da página");
   cell.setOnClickListener(cb);
+  if(theme.textOnly()){
+   // 2.07 So Texto: flutuante e palavra ("Funcoes" na
+   // inicial, "Extras" na pagina — updateChrome troca),
+   // sem tile/borda/fundo, toque generoso no canto.
+   fabLabel=Ui.text(this,theme,"Extras",19,true);
+   fabLabel.setTextColor(theme.buttonColor(1));
+   fabLabel.setGravity(Gravity.CENTER);
+   fabLabel.setPadding(theme.scaled(24,theme.buttonScale),
+    theme.scaled(28,theme.buttonScale),
+    theme.scaled(24,theme.buttonScale),
+    theme.scaled(28,theme.buttonScale));
+   cell.addView(fabLabel);
+   FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(
+    FrameLayout.LayoutParams.WRAP_CONTENT,
+    FrameLayout.LayoutParams.WRAP_CONTENT,
+    Gravity.BOTTOM|Gravity.END);
+   lp.setMargins(0,0,20,bottomMargin);
+   cell.setLayoutParams(lp);return cell;}
+  fabLabel=null;
   ImageView iv=new ImageView(this);iv.setImageDrawable(Icons.icon(glyph,idx,theme));
   int icon=theme.scaled(96,theme.iconScale);cell.addView(iv,new LinearLayout.LayoutParams(icon,icon));
   int box=theme.scaled(120,theme.buttonScale);FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(box,box,Gravity.BOTTOM|Gravity.END);

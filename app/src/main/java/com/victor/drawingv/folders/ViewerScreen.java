@@ -17,7 +17,10 @@ public class ViewerScreen{
    return Ui.scroll(h.activity(),l);}
   ZoomPager p=new ZoomPager(h,new ArrayList<>(imgs),start,folder);
   p.setBackgroundColor(0xFF000000);
-  h.setPlus("Opções da imagem",()->p.showActions());return p;
+  // 2.07 So Texto: segurar a imagem abre o mesmo menu —
+  // sem flutuante neste modo.
+  h.setPlusOptions(new PlusOption("Opções da imagem","✦",
+   ()->p.showActions()).dup());return p;
  }
  static class ZoomPager extends View{
   Host host;String folder;

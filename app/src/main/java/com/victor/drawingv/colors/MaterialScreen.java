@@ -77,7 +77,7 @@ public final class MaterialScreen{
    col.addView(actions);
   }
   h.setPlusOptions(
-   new PlusOption("Adicionar material","✎",()->edit(h,-1)),
+   new PlusOption("Adicionar material","✎",()->edit(h,-1)).dup(), // pilula
    PlusOption.page("Paletas salvas","▦",()->PalettesScreen.open(h)),
    PlusOption.page("Mesclar cores","◑",()->MergeScreen.open(h)));
   return Ui.scroll(c,col);

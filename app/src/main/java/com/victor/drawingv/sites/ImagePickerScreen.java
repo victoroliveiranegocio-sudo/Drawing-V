@@ -100,17 +100,28 @@ public final class ImagePickerScreen{
      iv=new ImageView(c);iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
      iv.setBackgroundColor(t.dark?0xFF1C2738:0xFFE8EEF7);
      cellView.addView(iv,new FrameLayout.LayoutParams(-1,-1));
-     mark=new TextView(c);mark.setTextSize(26);mark.setGravity(Gravity.CENTER);
+     mark=new TextView(c);
+     // 2.07 So Texto: marca e palavra a esquerda, sem glifo.
+     mark.setTextSize(t.textOnly()?14:26);
+     mark.setGravity(t.textOnly()
+      ?Gravity.START|Gravity.CENTER_VERTICAL:Gravity.CENTER);
+     mark.setPadding(t.textOnly()?12:0,6,t.textOnly()?12:0,6);
      mark.setTextColor(0xFFFFFFFF);mark.setShadowLayer(14f,0f,4f,0x80000000);mark.setBackgroundColor(0x66000000);
-     FrameLayout.LayoutParams mlp=new FrameLayout.LayoutParams(72,72,
-      Gravity.TOP|Gravity.END);
+     FrameLayout.LayoutParams mlp=t.textOnly()
+      ?new FrameLayout.LayoutParams(-2,-2,
+        Gravity.TOP|Gravity.START)
+      :new FrameLayout.LayoutParams(72,72,
+        Gravity.TOP|Gravity.END);
      cellView.addView(mark,mlp);
      cellView.setTag(new Object[]{iv,mark});
      Depth.card(cellView,t,0f); // 1.90 plano do meio
     }
     cellView.setLayoutParams(new GridView.LayoutParams(-1,cell));
     String u=all.get(i);boolean on=selected.contains(u);
-    mark.setText(on?"✓":"○");
+    mark.setText(t.textOnly()?(on?"Selecionada":"")
+     :(on?"✓":"○"));
+    mark.setVisibility(t.textOnly()&&!on
+     ?View.GONE:View.VISIBLE);
     iv.setAlpha(on?1f:0.35f);
     iv.setTag(u);iv.setImageBitmap(null);
     Bitmap cached=CACHE.get(u);
@@ -143,15 +154,17 @@ public final class ImagePickerScreen{
   col.addView(grid,new LinearLayout.LayoutParams(-1,0,1));
   // Extras tambem no + desta pagina (nova tela, retorno por gesto)
   if(homeLower)h.setPlusOptions(
-   new PlusOption("Usar como imagem inferior","▭",downloadSelected),
+   new PlusOption("Usar como imagem inferior","▭",downloadSelected).dup(), // pilula na pagina
    new PlusOption("Limpar escolha","○",()->{
     selected.clear();adapter.notifyDataSetChanged();refreshCount.run();}));
+  // 2.07 So Texto: baixar/todas/limpar ja sao pilulas na
+  // pagina — sem flutuante neste modo.
   else h.setPlusOptions(
-   new PlusOption("Baixar selecionadas","⬇",downloadSelected),
+   new PlusOption("Baixar selecionadas","⬇",downloadSelected).dup(),
    new PlusOption("Selecionar todas","✓",()->{
-    selected.addAll(all);adapter.notifyDataSetChanged();refreshCount.run();}),
+    selected.addAll(all);adapter.notifyDataSetChanged();refreshCount.run();}).dup(),
    new PlusOption("Limpar seleção","○",()->{
-    selected.clear();adapter.notifyDataSetChanged();refreshCount.run();}));
+    selected.clear();adapter.notifyDataSetChanged();refreshCount.run();}).dup());
   h.show(col,homeLower?"Imagem inferior de início":"Selecionar imagens");
  }
  /** Miniatura reduzida (max 320px) fora da UI, bytes com teto:

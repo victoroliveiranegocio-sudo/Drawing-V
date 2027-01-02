@@ -93,8 +93,8 @@ public class FolderLayout{
    FoldersScreen.addThumbs(h,col,sample,
     sampleImgs.subList(0,Math.min(8,sampleImgs.size())));
   }
-  h.setPlusOptions(PlusOption.page("Temas","✎",()->h.go("Temas")),
-   PlusOption.page("Pastas","▦",()->h.go("Pastas")));
+  h.setPlusOptions(PlusOption.page("Temas","✎",()->h.go("Temas")).dup(),
+   PlusOption.page("Pastas","▦",()->h.go("Pastas")).dup()); // voltar/Funcoes
   return Ui.scroll(c,col);
  }
  static void slider(Host h,LinearLayout col,String label,

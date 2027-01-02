@@ -247,6 +247,9 @@ public final class GlassPopup{
  static void styleActionButton(Button b,Theme t,boolean primary,float dens){
   // Sem tile: so o texto sobre o vidro fosco, sombra difusa 50%.
   b.setAllCaps(false);
+  // 2.07 So Texto: acao da janela tambem a esquerda.
+  if(IconPack.textOnly(t))
+   b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
   b.setMinHeight(Math.round(48*dens));
   b.setPadding(Math.round(20*dens),Math.round(10*dens),
    Math.round(20*dens),Math.round(10*dens));
@@ -291,9 +294,30 @@ public final class GlassPopup{
   for(int i=0;i<items.length;i++){
    Object o=adapter.getItem(i);items[i]=o==null?"":o.toString();}
   Context c=root.getContext();
-  final int cellH=Math.max(104,Math.min(150,side/6)),spacing=14,pad=20;
+  // 2.07 So Texto: segurar p/ opcoes e qualquer lista de
+  // janela viram lista de textos em 1 coluna a esquerda,
+  // toque generoso e sem corte (rola dentro da janela).
+  // Nos pacotes de icones, a grade 3 colunas de sempre.
+  final boolean textOnly=IconPack.textOnly(t);
+  final int cols=textOnly?1:POPUP_GRID_COLS;
+  final int cellH=textOnly
+   ?t.scaled(t.a11y?176:140,t.buttonScale)
+   :Math.max(104,Math.min(150,side/6));
+  final int spacing=textOnly?6:14,pad=textOnly?28:20;
+  // Altura estimada por item no So Texto (rotulo longo
+  // quebra em mais linhas em vez de cortar).
+  final int[] heights=new int[items.length];
+  if(textOnly){
+   float dens=root.getResources().getDisplayMetrics().density;
+   float charW=Math.max(8f,t.scaledText(16)*dens*0.52f);
+   int perLine=Math.max(8,(int)((side-pad*2-24)/charW));
+   for(int i=0;i<items.length;i++){
+    String s=IconPack.displayLabel(items[i],t);
+    int lines=Math.max(1,(s.length()+perLine-1)/perLine);
+    heights[i]=Math.max(cellH,
+     Math.round(lines*t.scaledText(16)*dens*1.25f)+44);}}
   GridView grid=new GridView(c);
-  grid.setNumColumns(POPUP_GRID_COLS);
+  grid.setNumColumns(cols);
   grid.setHorizontalSpacing(spacing);grid.setVerticalSpacing(spacing);
   grid.setPadding(pad,pad,pad,pad);grid.setClipToPadding(false);
   grid.setSelector(new ColorDrawable(Color.TRANSPARENT));
@@ -311,13 +335,22 @@ public final class GlassPopup{
     TextView tv;
     if(convert instanceof TextView)tv=(TextView)convert;
     else{tv=new TextView(c);tv.setTag("glassPopupCell");
-     tv.setGravity(Gravity.CENTER);tv.setPadding(14,10,14,10);
-     tv.setMaxLines(3);tv.setEllipsize(TextUtils.TruncateAt.END);
-     tv.setTextSize(t.scaledText(15));tv.setTextColor(t.text());
+     if(textOnly){
+      tv.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+      tv.setPadding(8,18,16,18);
+      tv.setSingleLine(false);tv.setEllipsize(null);
+      tv.setLineSpacing(0,1.12f);
+     }else{
+      tv.setGravity(Gravity.CENTER);tv.setPadding(14,10,14,10);
+      tv.setMaxLines(3);tv.setEllipsize(TextUtils.TruncateAt.END);}
+     tv.setTextSize(t.scaledText(textOnly?16:15));
+     tv.setTextColor(t.text());
      tv.setTypeface(t.typeface(true));
      tv.setBackgroundColor(Color.TRANSPARENT); // sem tile, so texto
      Ui.readableShadow(tv,t);}
-    tv.setMinHeight(cellH);tv.setText(items[i]);return tv;
+    tv.setMinHeight(textOnly?heights[i]:cellH);
+    tv.setText(textOnly?IconPack.displayLabel(items[i],t):items[i]);
+    return tv;
    }});
   grid.setOnItemClickListener((parent,view,pos,id)->{
    if(listener!=null)listener.onItemClick(parent,view,pos,id);
@@ -328,9 +361,12 @@ public final class GlassPopup{
   ViewGroup.LayoutParams lp=list.getLayoutParams();
   if(lp==null)lp=new ViewGroup.LayoutParams(
    ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
-  int totalRows=Math.max(1,
-   (items.length+POPUP_GRID_COLS-1)/POPUP_GRID_COLS);
-  int contentH=totalRows*cellH+(totalRows-1)*spacing+pad*2;
+  int totalRows=Math.max(1,(items.length+cols-1)/cols);
+  int contentH;
+  if(textOnly){contentH=pad*2;
+   for(int hh:heights)contentH+=hh;
+   if(items.length>1)contentH+=(items.length-1)*spacing;
+  }else contentH=totalRows*cellH+(totalRows-1)*spacing+pad*2;
   // Cabe tudo: abraca o conteudo. Nao cabe: grade ocupa a
   // proporcao da referencia (janela ~64% da tela, descontando
   // titulo/botoes) e o resto alcanca rolando dentro dela.
@@ -388,9 +424,14 @@ public final class GlassPopup{
    tv.setBackgroundColor(Color.TRANSPARENT);
    Ui.readableShadow(tv,t);
    if(tv.getId()==android.R.id.title){
-    tv.setTypeface(t.typeface(true));tv.setTextSize(t.scaledText(19));}
+    tv.setTypeface(t.typeface(true));tv.setTextSize(t.scaledText(19));
+    if(IconPack.textOnly(t)){
+     tv.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+     tv.setSingleLine(false);tv.setEllipsize(null);}}
    else if(tv.getId()==android.R.id.message){
-    tv.setTextSize(t.scaledText(15));tv.setLineSpacing(0,1.15f);}
+    tv.setTextSize(t.scaledText(15));tv.setLineSpacing(0,1.15f);
+    if(IconPack.textOnly(t))
+     tv.setGravity(Gravity.START);}
    return;
   }
   if(v instanceof ViewGroup){

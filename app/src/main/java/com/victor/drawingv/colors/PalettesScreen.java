@@ -174,7 +174,7 @@ public final class PalettesScreen{
   h.setPlusOptions(
    new PlusOption("Salvar harmonia atual","◐",()->
     promptSave(h,ColorsScreen.harmonyHexes(st),
-     st.s("colorMode","Análogas"),true,"harmonia")),
+     st.s("colorMode","Análogas"),true,"harmonia")).dup(), // pilula
    PlusOption.page("Mesclar cores","◑",()->MergeScreen.open(h)),
    PlusOption.page("Meu material","✎",()->MaterialScreen.open(h)));
   return Ui.scroll(c,col);

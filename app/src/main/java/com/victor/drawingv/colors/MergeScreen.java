@@ -106,9 +106,10 @@ public final class MergeScreen{
     rowL.addView(chip,new LinearLayout.LayoutParams(84,84));
     TextView label=Ui.text(c,t,(idx+1)+". "+hx,16,true);
     rowL.addView(label,new LinearLayout.LayoutParams(0,-2,1));
-    rowL.addView(Ui.pill(c,t,"↑",v->move(layers,idx,-1,refresh[0])));
-    rowL.addView(Ui.pill(c,t,"↓",v->move(layers,idx,1,refresh[0])));
-    rowL.addView(Ui.pill(c,t,"✕",v->{layers.remove(hx);refresh[0].run();}));
+    // 2.07 So Texto: acoes da camada em palavras.
+    rowL.addView(Ui.pill(c,t,t.textOnly()?"Subir":"↑",v->move(layers,idx,-1,refresh[0])));
+    rowL.addView(Ui.pill(c,t,t.textOnly()?"Descer":"↓",v->move(layers,idx,1,refresh[0])));
+    rowL.addView(Ui.pill(c,t,t.textOnly()?"Remover":"✕",v->{layers.remove(hx);refresh[0].run();}));
     layersBox.addView(rowL);
     LinearLayout intRow=Ui.row(c);
     TextView intLabel=Ui.sub(c,t,"Intensidade "+layers.get(hx)+"%");
@@ -130,9 +131,9 @@ public final class MergeScreen{
   refresh[0].run();
   h.setPlusOptions(
    new PlusOption("Salvar possibilidades","▦",()->
-    PalettesScreen.promptSave(h,possibilities(layers),"Mescla",false,"mescla")),
+    PalettesScreen.promptSave(h,possibilities(layers),"Mescla",false,"mescla")).dup(), // pilula
    new PlusOption("Salvar cores escolhidas","◐",()->
-    PalettesScreen.promptSave(h,new ArrayList<>(layers.keySet()),"Mescla",false,"mescla")),
+    PalettesScreen.promptSave(h,new ArrayList<>(layers.keySet()),"Mescla",false,"mescla")).dup(), // pilula
    PlusOption.page("Paletas salvas","▤",()->PalettesScreen.open(h)),
    PlusOption.page("Meu material","✎",()->MaterialScreen.open(h)));
   return Ui.scroll(c,col);

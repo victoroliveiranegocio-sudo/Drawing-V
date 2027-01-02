@@ -111,9 +111,9 @@ public final class ImagePaletteScreen{
 
  static void plusOptions(Host h,List<String> hexes){
   h.setPlusOptions(
-   new PlusOption("Escolher foto da galeria","◐",()->h.pickImage(35)),
+   new PlusOption("Escolher foto da galeria","◐",()->h.pickImage(35)).dup(), // pilula
    new PlusOption("Salvar em Paletas do usuário","▤",
-    ()->h.toast(PaletteSaver.save(h,hexes))),
+    ()->h.toast(PaletteSaver.save(h,hexes))).dup(), // pilula
    PlusOption.page("Paletas salvas","▦",()->PalettesScreen.open(h)),
    PlusOption.page("Paletas do usuário","▤",
     ()->h.go(PaletteSaver.FOLDER)));}

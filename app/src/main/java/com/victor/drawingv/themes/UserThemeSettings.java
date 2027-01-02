@@ -108,14 +108,15 @@ public class UserThemeSettings{
     h.sliderSaved();}});
   col.addView(sb);
   col.addView(Ui.sub(c,t,"Esquerda: desfoque máximo • Direita: nítido. Vale para a sua foto, no seu tema; os outros temas têm o fundo deles."));
+  // 2.07 So Texto: ativar/trocar/pastas ja estao na pagina.
   h.setPlusOptions(
    new PlusOption(active?"Tema do usuário ativo":"Ativar Tema do usuário","✦",()->{
-    ThemeModes.apply(st,ThemeModes.USUARIO);h.rebuild();}),
+    ThemeModes.apply(st,ThemeModes.USUARIO);h.rebuild();}).dup(),
    new PlusOption(hasPhoto?"Trocar foto da galeria":"Escolher foto da galeria","▣",
-    ()->h.pickImage(33)),
+    ()->h.pickImage(33)).dup(),
    PlusOption.page("Foto das pastas","▦",
-    ()->h.show(folders(h),"Pastas do app",()->folders(h))),
-   PlusOption.page("Temas","✎",()->h.go("Temas")));
+    ()->h.show(folders(h),"Pastas do app",()->folders(h))).dup(),
+   PlusOption.page("Temas","✎",()->h.go("Temas")).dup());
   return Ui.scroll(c,col);
  }
  public static void open(Host h){
@@ -137,7 +138,7 @@ public class UserThemeSettings{
    tiles.add(Icons.menuTile(c,t,"▦",f+" ("+n+")",i,
     v->h.show(folderImages(h,f),f,()->folderImages(h,f))));}
   PinterestMenu.section(c,t,col,"Pastas",tiles);
-  h.setPlusOptions(PlusOption.page(TITLE,"▣",()->open(h)));
+  h.setPlusOptions(PlusOption.page(TITLE,"▣",()->open(h)).dup()); // voltar
   return Ui.scroll(c,col);
  }
  static View folderImages(Host h,String folder){
@@ -173,7 +174,7 @@ public class UserThemeSettings{
   grid.setOnItemClickListener((parent,view,pos,id)->apply(h,imgs.get(pos)));
   col.addView(grid,new LinearLayout.LayoutParams(-1,0,1));
   h.setPlusOptions(PlusOption.page("Pastas do app","▦",
-   ()->h.show(folders(h),"Pastas do app",()->folders(h))));
+   ()->h.show(folders(h),"Pastas do app",()->folders(h))).dup()); // voltar
   return col;
  }
  static void apply(Host h,String path){

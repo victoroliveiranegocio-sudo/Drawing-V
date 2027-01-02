@@ -68,15 +68,16 @@ public class HomeLowerImage{
    st.putS(KEY,"");st.putS(SOURCE_KEY,"");clearPending(st);
    h.toast("Imagem inferior removida");h.rebuild();}));
   PinterestMenu.section(c,t,col,"Atual",now);
+  // 2.07 So Texto: tudo isto ja esta na pagina — sem flutuante.
   h.setPlusOptions(
-   new PlusOption("Galeria do aparelho","▣",()->h.pickImage(37)),
-   PlusOption.page("Pastas do app","▦",()->h.show(folders(h),"Pastas do app",()->folders(h))),
-   PlusOption.page("Buscar nos sites salvos","◎",()->h.show(sites(h),"Sites salvos",()->sites(h))),
-   PlusOption.page("Gerar com IA no Muse","✦",()->h.show(ai(h),"Gerar com IA no Muse",()->ai(h))),
+   new PlusOption("Galeria do aparelho","▣",()->h.pickImage(37)).dup(),
+   PlusOption.page("Pastas do app","▦",()->h.show(folders(h),"Pastas do app",()->folders(h))).dup(),
+   PlusOption.page("Buscar nos sites salvos","◎",()->h.show(sites(h),"Sites salvos",()->sites(h))).dup(),
+   PlusOption.page("Gerar com IA no Muse","✦",()->h.show(ai(h),"Gerar com IA no Muse",()->ai(h))).dup(),
    PlusOption.page("Regular gradiente","◐",
     ()->h.show(LowerGradientSettings.build(h),LowerGradientSettings.TITLE,
-     ()->LowerGradientSettings.build(h))),
-   PlusOption.page("Temas","✎",()->h.go("Temas")));
+     ()->LowerGradientSettings.build(h))).dup(),
+   PlusOption.page("Temas","✎",()->h.go("Temas")).dup());
   return Ui.scroll(c,col);
  }
  /** Pastas salvas: escolher pasta e tocar na imagem aplica. */
@@ -94,7 +95,7 @@ public class HomeLowerImage{
     v->h.show(folderImages(h,f),f,()->folderImages(h,f))));}
   PinterestMenu.section(c,t,col,"Pastas",tiles);
   h.setPlusOptions(PlusOption.page("Imagem inferior","▭",
-   ()->h.show(build(h),"Imagem inferior de início",()->build(h))));
+   ()->h.show(build(h),"Imagem inferior de início",()->build(h))).dup()); // voltar
   return Ui.scroll(c,col);
  }
  static View folderImages(Host h,String folder){
@@ -128,7 +129,7 @@ public class HomeLowerImage{
    applyLocal(h,imgs.get(pos),"Pasta "+folder));
   col.addView(grid,new LinearLayout.LayoutParams(-1,0,1));
   h.setPlusOptions(PlusOption.page("Pastas do app","▦",
-   ()->h.show(folders(h),"Pastas do app",()->folders(h))));
+   ()->h.show(folders(h),"Pastas do app",()->folders(h))).dup()); // voltar
   return col;
  }
  /** Busca nos sites salvos: filtra pelo nome/endereco e abre o site
@@ -138,7 +139,10 @@ public class HomeLowerImage{
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
   LinearLayout col=Ui.col(c);
   col.addView(Ui.text(c,t,"Buscar nos sites salvos",28,true));
-  col.addView(Ui.sub(c,t,"Abra um site, role até a imagem e toque no + → "
+  col.addView(Ui.sub(c,t,t.textOnly()
+   ?"Abra um site, role até a imagem e toque em Extras, "
+   +"“Usar imagem lida como inferior” (ou segure numa imagem). "
+   :"Abra um site, role até a imagem e toque no + → "
    +"“Usar imagem lida como inferior” (ou segure numa imagem). "
    +"Ela baixa na maior qualidade e entra direto, sem passar por pasta."));
   EditText search=new EditText(c);
@@ -173,7 +177,7 @@ public class HomeLowerImage{
    public void onTextChanged(CharSequence s,int a,int b,int n){render.run();}
    public void afterTextChanged(Editable s){}});
   h.setPlusOptions(PlusOption.page("Imagem inferior","▭",
-   ()->h.show(build(h),"Imagem inferior de início",()->build(h))));
+   ()->h.show(build(h),"Imagem inferior de início",()->build(h))).dup()); // voltar
   return Ui.scroll(c,col);
  }
  /** Geracao por IA linkada ao Muse: pedido montado aqui, enviado
@@ -238,9 +242,9 @@ public class HomeLowerImage{
    Button cancel=Ui.pill(c,t,"Cancelar espera",v->{
     clearPending(st);h.toast("Espera cancelada");h.rebuild();});
    col.addView(cancel,new LinearLayout.LayoutParams(-1,-2));}
-  h.setPlusOptions(new PlusOption("Instalar da galeria","▣",()->h.pickImage(37)),
+  h.setPlusOptions(new PlusOption("Instalar da galeria","▣",()->h.pickImage(37)).dup(), // pilula na pagina
    PlusOption.page("Imagem inferior","▭",
-    ()->h.show(build(h),"Imagem inferior de início",()->build(h))));
+    ()->h.show(build(h),"Imagem inferior de início",()->build(h))).dup()); // voltar
   return Ui.scroll(c,col);
  }
  /** Copia a escolhida p/ arquivo proprio (apagar da pasta nao apaga

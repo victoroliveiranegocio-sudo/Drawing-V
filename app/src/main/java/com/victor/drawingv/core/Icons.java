@@ -11,7 +11,12 @@ import android.content.Context;import android.graphics.*;import android.graphics
  *  do pacote pela funcao (rotulo+glifo, core/IconPack) em
  *  TODAS as ocorrencias; o glifo abaixo continua sendo o
  *  pacote padrao, exatamente como era, e a reserva se a
- *  folha do pacote nao carregar. */
+ *  folha do pacote nao carregar. 2.07: com SO TEXTO ativo
+ *  (Temas > Icones), tile/menuTile viram linha de texto a
+ *  esquerda em largura cheia — sem ImageView, sem buraco,
+ *  sem chevron, texto sem corte e toque generoso — e
+ *  icon/iconFor devolvem null (quem chama nao cria caixa
+ *  vazia). Capas/fotos de conteudo nao passam por aqui. */
 public class Icons{
  static int[] cols={0xFF06B6D4,0xFF8B5CF6,0xFFEC4899,0xFFF59E0B,0xFF22C55E,0xFF3B82F6,0xFFEF4444,0xFF14B8A6};
  public static final int SHADOW_ALPHA=128; // 50%
@@ -21,6 +26,7 @@ public class Icons{
   *  padrao = glifo em gradiente de sempre. */
  public static Drawable iconFor(String label,String glyph,
    int idx,Theme t){
+  if(IconPack.textOnly(t))return null; // 2.07 so textos
   if(IconPack.art(t)){
    Drawable d=IconPack.drawable(IconPack.active(t),
     IconPack.keyFor(label,glyph));
@@ -30,12 +36,16 @@ public class Icons{
   *  dois lado a lado sem trocar o ativo). */
  public static Drawable iconForced(String pack,String label,
    String glyph,int idx,Theme t){
+  // Previa forcada do So Texto nao tem desenho: quem
+  // mostra a previa usa a lista de textos (IconPackSettings).
+  if(IconPack.SO_TEXTO.equals(IconPack.valid(pack)))return null;
   if(!IconPack.PADRAO.equals(IconPack.valid(pack))){
    Drawable d=IconPack.drawable(pack,
     IconPack.keyFor(label,glyph));
    if(d!=null)return d;}
   return glyphIcon(glyph,idx,t.dark,t.buttonPalette);}
  public static Drawable icon(String glyph,int idx,boolean dark){
+  if(IconPack.textOnlyCurrent())return null; // 2.07 so textos
   if(IconPack.artCurrent()){
    Drawable d=IconPack.drawable(IconPack.currentPack(),
     IconPack.keyForGlyph(glyph));
@@ -86,7 +96,34 @@ public class Icons{
   *  Menu e tamanhos. Sem tile/borda atras em nenhum estilo. */
  public static LinearLayout menuTile(Context ctx,Theme t,String glyph,String label,int idx,View.OnClickListener cb){
   return buildTile(ctx,t,glyph,label,idx,cb,true);}
+ /** Marca da linha So Texto: Ui.grid colapsa grades so
+  *  destas linhas p/ 1 coluna (conteudo nao e afetado). */
+ public static final int TEXT_ONLY_TAG=0x64767760;
+ /** Linha So Texto (2.07): texto a esquerda em largura
+  *  cheia, sem icone/buraco/chevron, sem corte (quebra em
+  *  quantas linhas precisar) e altura de toque generosa.
+  *  Vale p/ tile e menuTile em qualquer estilo de menu. */
+ public static LinearLayout textRow(Context ctx,Theme t,
+   String label,int idx,View.OnClickListener cb){
+  LinearLayout l=new LinearLayout(ctx);
+  l.setOrientation(LinearLayout.HORIZONTAL);
+  l.setGravity(android.view.Gravity.CENTER_VERTICAL);
+  int padV=t.scaled(t.a11y?30:24,t.buttonScale);
+  l.setPadding(0,padV,t.scaled(16,t.buttonScale),padV);
+  l.setBackgroundColor(Color.TRANSPARENT); // sem tile/borda
+  l.setOnClickListener(cb);l.setContentDescription(label);
+  l.setMinimumHeight(t.scaled(t.a11y?176:140,t.buttonScale));
+  l.setTag(TEXT_ONLY_TAG,Boolean.TRUE);
+  TextView tv=Ui.text(ctx,t,IconPack.displayLabel(label,t),17,true);
+  tv.setGravity(android.view.Gravity.CENTER_VERTICAL
+   |android.view.Gravity.START);
+  tv.setSingleLine(false);tv.setEllipsize(null);
+  tv.setLineSpacing(0,1.12f);
+  l.addView(tv,new LinearLayout.LayoutParams(0,
+   LinearLayout.LayoutParams.WRAP_CONTENT,1));
+  return l;}
  static LinearLayout buildTile(Context ctx,Theme t,String glyph,String label,int idx,View.OnClickListener cb,boolean menu){
+  if(IconPack.textOnly(t))return textRow(ctx,t,label,idx,cb);
   if(menu&&PinterestMenu.active(t))return PinterestMenu.row(ctx,t,glyph,label,idx,cb);
   String style=menu?t.menuStyle:"grade2";
   boolean list="lista".equals(style),textOnly="texto".equals(style),iconOnly="icones".equals(style);

@@ -39,11 +39,11 @@ public class HomeCoverSettings{
    v->{st.putS("cover","");h.toast("Capa removida");h.rebuild();}));
   PinterestMenu.section(c,t,col,"Atual",now);
   h.setPlusOptions(
-   new PlusOption("Trocar capa (galeria)","▣",()->h.pickImage(31)),
+   new PlusOption("Trocar capa (galeria)","▣",()->h.pickImage(31)).dup(), // tile na pagina
    PlusOption.page("Imagem inferior","▭",
     ()->h.show(HomeLowerImage.build(h),"Imagem inferior de início",
-     ()->HomeLowerImage.build(h))),
-   PlusOption.page("Temas","✎",()->h.go("Temas")));
+     ()->HomeLowerImage.build(h))).dup(), // Temas > Inicio
+   PlusOption.page("Temas","✎",()->h.go("Temas")).dup()); // voltar
   return Ui.scroll(c,col);
  }
 }

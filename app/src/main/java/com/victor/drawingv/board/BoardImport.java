@@ -16,7 +16,8 @@ public class BoardImport{
   PhantomItems.cleanFolders(st,false);
   List<String> folders=st.list("folders");
   if(folders.isEmpty())
-   col.addView(Ui.sub(c,t,"Nenhuma pasta com imagens ainda. Adicione da galeria pelo +."));
+   col.addView(Ui.sub(c,t,"Nenhuma pasta com imagens ainda. Adicione da galeria "
+    +(t.textOnly()?"em Extras.":"pelo +.")));
   List<View> tiles=new ArrayList<>();
   for(int i=0;i<folders.size();i++){final String f=folders.get(i);
    tiles.add(Icons.tile(c,t,"▦",f+"\n"+st.list("imgs:"+f).size()+" imagens",i,
@@ -40,16 +41,20 @@ public class BoardImport{
   Map<String,ImageView> ivs=new HashMap<>();
   Runnable refreshInfo=()->info.setText(sel.isEmpty()
    ?"Toque nas imagens para selecionar"
-   :sel.size()+" selecionada(s) — toque em Importar no +");
+   :sel.size()+" selecionada(s) — toque em Importar "
+    +(t.textOnly()?"em Extras":"no +"));
   List<View> views=new ArrayList<>();
   for(String path:imgs){
    FrameLayout box=new FrameLayout(c);
    ImageView iv=new ImageView(c);
    iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
    box.addView(iv,new FrameLayout.LayoutParams(-1,-1));
-   TextView mark=Ui.text(c,t,"✓",22,true);
+   // 2.07 So Texto: marca de selecao e palavra, nao glifo.
+   TextView mark=Ui.text(c,t,t.textOnly()?"Selecionada":"✓",
+    t.textOnly()?14:22,true);
    mark.setTextColor(0xFFFFFFFF);mark.setShadowLayer(14f,0f,4f,Ui.TEXT_SHADOW_ALPHA<<24); /* sombra difusa 50% */mark.setVisibility(View.GONE);
-   FrameLayout.LayoutParams mlp=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.END);
+   FrameLayout.LayoutParams mlp=new FrameLayout.LayoutParams(-2,-2,
+    Gravity.TOP|(t.textOnly()?Gravity.START:Gravity.END));
    box.addView(mark,mlp);
    boolean already=onBoard.contains(path);
    if(already){

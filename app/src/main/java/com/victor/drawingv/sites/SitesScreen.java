@@ -75,7 +75,9 @@ public class SitesScreen{
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
   LinearLayout col=Ui.col(c);col.addView(Ui.text(c,t,"Sites salvos",28,true));
   List<String> sites=st.list("sites");
-  if(sites.isEmpty())col.addView(Ui.sub(c,t,"Toque + para salvar um link"));
+  if(sites.isEmpty())col.addView(Ui.sub(c,t,t.textOnly()
+   ?"Toque em Extras para salvar um link"
+   :"Toque + para salvar um link"));
   // 1.72: migracao unica p/ o novo padrao. Silenciosa (sem
   // reconstruir a tela que esta nascendo); depois dela, a
   // organizacao escolhida no + e respeitada, inclusive Logo.
@@ -300,7 +302,19 @@ public class SitesScreen{
   bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
   f.addView(bg,new FrameLayout.LayoutParams(-1,-1));
   if(snap!=null)ImageLoader.into(bg,snap.getAbsolutePath(),420);
-  else{
+  else if(t.textOnly()){
+   // 2.07 So Texto: sem icone de fundo nem favicon — so
+   // nome/host em texto a esquerda; o snapshot gerado
+   // entra por cima quando chegar, intacto.
+   String host=hostOf(u);
+   TextView ph=Ui.text(c,t,host.isEmpty()?label:host,15,true);
+   ph.setGravity(Gravity.TOP|Gravity.START);
+   ph.setSingleLine(false);ph.setEllipsize(null);
+   ph.setLineSpacing(0,1.12f);ph.setPadding(16,14,16,14);
+   f.addView(ph,new FrameLayout.LayoutParams(-1,-2,
+    Gravity.TOP|Gravity.START));
+   ensureContentThumb(h,u,bg,ph);
+  }else{
    bg.setImageDrawable(Icons.icon("◎",idx,t));
    String host=hostOf(u);
    ImageView fav=null;
@@ -315,8 +329,13 @@ public class SitesScreen{
    // pagina atual salva e troca neste cartao quando chegar.
    ensureContentThumb(h,u,bg,fav);}
   TextView name=Ui.text(c,t,label,14,true);
-  name.setMaxLines(2);
-  name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+  if(t.textOnly()){
+   name.setSingleLine(false);name.setEllipsize(null);
+   name.setMaxLines(4);name.setLineSpacing(0,1.12f);
+   name.setGravity(Gravity.START|Gravity.BOTTOM);
+  }else{
+   name.setMaxLines(2);
+   name.setEllipsize(android.text.TextUtils.TruncateAt.END);}
   name.setPadding(16,8,16,12);
   FrameLayout.LayoutParams nl=new FrameLayout.LayoutParams(
    -1,-2,Gravity.BOTTOM|Gravity.START);
@@ -343,7 +362,7 @@ public class SitesScreen{
  static final Set<String> SNAP_FETCH_INFLIGHT=
   Collections.newSetFromMap(new ConcurrentHashMap<>());
  static void ensureContentThumb(Host h,String u,ImageView bg,
-   ImageView fav){
+   View fav){ // favicon ou texto-placeholder (2.07)
   try{
    Store st=h.store();String key=snapshotKey(u);
    if(key.isEmpty()||cleanUrl(key).isEmpty())return;
@@ -834,7 +853,8 @@ public class SitesScreen{
    LinearLayout col=Ui.col(c);
    col.addView(Ui.text(c,h.theme(),"Endereço inválido",24,true));
    col.addView(Ui.sub(c,h.theme(),"Esse link não abre. Segure no site para editar ou excluir."));
-   h.setPlus("Sites salvos",()->h.go("Sites"));
+   h.setPlusOptions(new PlusOption("Sites salvos","◎",
+    ()->h.go("Sites")).dup()); // voltar basta
    return Ui.scroll(c,col);}
   url=clean;activeUrl=url;
   View kept;
@@ -1217,10 +1237,14 @@ public class SitesScreen{
   final LinkedHashSet<String> read=new LinkedHashSet<>();
   final boolean[] reading={false};
   final android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
-  Button chip=Ui.pill(c,h.theme(),"✕ Parar · 0",null);
+  Button chip=Ui.pill(c,h.theme(),
+   h.theme().textOnly()?"Parar · 0":"✕ Parar · 0",null);
   chip.setVisibility(View.GONE);
   final Runnable[] poll={null};
-  Runnable updateChip=()->{chip.setText((reading[0]?"✕ Parar · ":"▶ Retomar · ")+read.size());
+  Runnable updateChip=()->{chip.setText(
+   (h.theme().textOnly()
+    ?(reading[0]?"Parar · ":"Retomar · ")
+    :(reading[0]?"✕ Parar · ":"▶ Retomar · "))+read.size());
    if(bsRef[0]!=null&&bsRef[0].refreshPlus!=null)bsRef[0].refreshPlus.run();};
   final boolean[] pollBusy={false};
   Runnable stopSilent=()->{reading[0]=false;
@@ -1252,7 +1276,9 @@ public class SitesScreen{
   Runnable stopReading=()->{if(!reading[0])return;
    stopSilent.run();
    h.toast("Leitura parada: "+read.size()
-    +" imagens. Toque + para baixar em lote ou selecionar.");};
+    +(h.theme().textOnly()
+     ?" imagens. Toque em Extras para baixar em lote ou selecionar."
+     :" imagens. Toque + para baixar em lote ou selecionar."));};
   readingStops.put(url,stopSilent);
   // Saiu da tela (desanexou): para a leitura na hora.
   f.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener(){
@@ -1318,7 +1344,9 @@ public class SitesScreen{
      else if(o.startsWith("⬇ Ler"))startReading.run();
      else if(o.startsWith("⬇ Baixar pasta do Pinterest")){
       if(read.isEmpty()){startReading.run();
-       h.toast("Lendo a pasta do Pinterest… role até o fim e toque +");}
+       h.toast(h.theme().textOnly()
+       ?"Lendo a pasta do Pinterest… role até o fim e toque em Extras"
+       :"Lendo a pasta do Pinterest… role até o fim e toque +");}
       else ImagePickerScreen.show(h,new ArrayList<>(read),
        ()->{read.clear();updateChip.run();},
        pageTitle[0],wv.getUrl()==null?rootUrl:wv.getUrl());}
@@ -1334,7 +1362,9 @@ public class SitesScreen{
        pageTitle[0],wv.getUrl()==null?rootUrl:wv.getUrl());}
      else if(o.startsWith("▭")){
       if(read.isEmpty()){startReading.run();
-       h.toast("Role a página e toque no + de novo para escolher");}
+       h.toast(h.theme().textOnly()
+       ?"Role a página e toque em Extras de novo para escolher"
+       :"Role a página e toque no + de novo para escolher");}
       else ImagePickerScreen.showHomeLower(h,new ArrayList<>(read),
        pageTitle[0],wv.getUrl()==null?rootUrl:wv.getUrl());}
      else if(o.startsWith("⟳"))wv.reload();
@@ -1373,14 +1403,18 @@ public class SitesScreen{
    direct.add(new PlusOption(
     "⬇ Baixar em lote as imagens lidas ("+read.size()+")","⬇",()->{
      if(read.isEmpty()){startReading.run();
-      h.toast("Lendo imagens… role a página, pare e toque + de novo");}
+      h.toast(h.theme().textOnly()
+      ?"Lendo imagens… role a página, pare e toque em Extras de novo"
+      :"Lendo imagens… role a página, pare e toque + de novo");}
      else chooseFolder(h,new ArrayList<>(read),
       ()->{read.clear();updateChip.run();},
       pageTitle[0],wv.getUrl()==null?rootUrl:wv.getUrl());}));
    direct.add(new PlusOption(
     "☑ Selecionar imagens lidas manualmente ("+read.size()+")","☑",()->{
      if(read.isEmpty()){startReading.run();
-      h.toast("Lendo imagens… role a página, pare e toque + de novo");}
+      h.toast(h.theme().textOnly()
+      ?"Lendo imagens… role a página, pare e toque em Extras de novo"
+      :"Lendo imagens… role a página, pare e toque + de novo");}
      else ImagePickerScreen.show(h,new ArrayList<>(read),
       ()->{read.clear();updateChip.run();},
       pageTitle[0],wv.getUrl()==null?rootUrl:wv.getUrl());}));
@@ -1388,7 +1422,9 @@ public class SitesScreen{
     direct.add(new PlusOption(
      "⬇ Baixar pasta do Pinterest (selecionar imagens)","⬇",()->{
       if(read.isEmpty()){startReading.run();
-       h.toast("Lendo a pasta do Pinterest… role até o fim e toque +");}
+       h.toast(h.theme().textOnly()
+       ?"Lendo a pasta do Pinterest… role até o fim e toque em Extras"
+       :"Lendo a pasta do Pinterest… role até o fim e toque +");}
       else ImagePickerScreen.show(h,new ArrayList<>(read),
        ()->{read.clear();updateChip.run();},
        pageTitle[0],wv.getUrl()==null?rootUrl:wv.getUrl());}));
@@ -1397,7 +1433,9 @@ public class SitesScreen{
    if(HomeLowerImage.pending(st,HomeLowerImage.PENDING_SITE))
     direct.add(new PlusOption("▭ Usar imagem lida como inferior de início","▭",()->{
      if(read.isEmpty()){startReading.run();
-      h.toast("Role a página e toque no + de novo para escolher");}
+      h.toast(h.theme().textOnly()
+       ?"Role a página e toque em Extras de novo para escolher"
+       :"Role a página e toque no + de novo para escolher");}
      else ImagePickerScreen.showHomeLower(h,new ArrayList<>(read),
       pageTitle[0],wv.getUrl()==null?rootUrl:wv.getUrl());}));
    direct.add(new PlusOption("⟳ Recarregar página","⟳",()->wv.reload()));
@@ -1440,7 +1478,8 @@ public class SitesScreen{
    try{c.startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}
    catch(Throwable e){h.toast("Sem navegador no aparelho");}}));
   col.addView(Ui.pill(c,t,"Sites salvos",v->h.go("Sites")));
-  h.setPlus("Sites salvos",()->h.go("Sites"));
+  h.setPlusOptions(new PlusOption("Sites salvos","◎",
+   ()->h.go("Sites")).dup()); // pilula na pagina
   return Ui.scroll(c,col);}
  static void saveState(Store st,String root,String cur,int y){
   st.putScrollState(root,cur,y);

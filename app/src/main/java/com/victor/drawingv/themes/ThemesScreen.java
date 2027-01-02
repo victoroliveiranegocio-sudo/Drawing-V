@@ -17,7 +17,9 @@ public class ThemesScreen{
   String activeName=t.userTheme?"Tema do usuário"
    :t.renaissance?"Renascimento":ThemeModes.CLARO_FOSCO.equals(t.mode)?"Claro Fosco":ThemeModes.ESCURO_FOSCO.equals(t.mode)?"Escuro Fosco":t.dark?"Escuro":"Claro";
   col.addView(Ui.sub(c,t,"Tema ativo: "+activeName
-   +". Claro é azul pálido, textos pretos. "
+   +". Em Ícones, além dos quatorze pacotes, a opção "
+   +"Só Texto desativa os ícones e deixa só textos à "
+   +"esquerda no app inteiro. Claro é azul pálido, textos pretos. "
    +"Escuro é teal escuro, textos brancos. Os dois "
    +"combinam com os ícones Gotas de Tinta (adaptativo) "
    +"e Gradiente Pastel nas 4 combinações, em Ícones. "
@@ -73,13 +75,14 @@ public class ThemesScreen{
     ThemeSections.SECTIONS[i][2],i,
     v->ThemeSections.open(h,key)));}
   PinterestMenu.section(c,t,col,"Configurações por página",porPagina);
+  // 2.07 So Texto: tudo isto esta na pagina/secoes — sem flutuante.
   h.setPlusOptions(
-   PlusOption.page("App inteiro","✦",()->ThemeSections.open(h,"app")),
-   PlusOption.page("Início","⌂",()->ThemeSections.open(h,"inicio")),
-   PlusOption.page("Paleta do app","◐",()->h.show(AppPaletteSettings.build(h),"Paleta do app",()->AppPaletteSettings.build(h))),
-   PlusOption.page("Foto de perfil","◉",()->h.show(ProfilePhotoSettings.build(h),"Foto de perfil",()->ProfilePhotoSettings.build(h))),
-   PlusOption.page("Animações e transições","◷",()->h.show(AnimSpeed.build(h),"Animações e transições",()->AnimSpeed.build(h))),
-   PlusOption.page("Tema do usuário","▣",()->UserThemeSettings.open(h)));
+   PlusOption.page("App inteiro","✦",()->ThemeSections.open(h,"app")).dup(),
+   PlusOption.page("Início","⌂",()->ThemeSections.open(h,"inicio")).dup(),
+   PlusOption.page("Paleta do app","◐",()->h.show(AppPaletteSettings.build(h),"Paleta do app",()->AppPaletteSettings.build(h))).dup(),
+   PlusOption.page("Foto de perfil","◉",()->h.show(ProfilePhotoSettings.build(h),"Foto de perfil",()->ProfilePhotoSettings.build(h))).dup(),
+   PlusOption.page("Animações e transições","◷",()->h.show(AnimSpeed.build(h),"Animações e transições",()->AnimSpeed.build(h))).dup(),
+   PlusOption.page("Tema do usuário","▣",()->UserThemeSettings.open(h)).dup());
   return Ui.scroll(c,col);
  }
  static void palette(Host h){

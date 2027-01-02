@@ -4,7 +4,7 @@ Planilha compartilhada dos dois canais (JARVIS no app do Muse e Muse
 do WhatsApp): e ESTE arquivo, no repositorio, que vale para os dois.
 A planilha "DRAWING V — Páginas" do app do Muse e so a tela de
 preenchimento de um dos lados; o que esta aqui e o que os dois leem.
-Ultima sincronizacao: 2026-12-31, base 2.06/107.
+Ultima sincronizacao: 2027-01-02, base 2.07/108.
 
 ## Como funciona (fluxo "pode fazer")
 
@@ -369,7 +369,7 @@ Pedido executado: miniaturas com organizacoes 2x2, 3x3, 4x4, 6x6,
 lista e Pinterest.
 Referencia na planilha: 1000070514.jpg.
 
-### Temas — feito (2.06)
+### Temas — feito (2.07)
 ### Temas Fosco — feito (2.05)
 Pedido executado: paletas geradas na pagina de Cores aplicaveis como
 paleta do app de forma inteligente; loja de temas organizada por
@@ -625,6 +625,29 @@ escolheu qualquer um, inclusive o Padrao, continua
 nele. Backup sem mudanca de codigo (mesma chave
 iconPack validada cobre gotas-tinta/gradiente-pastel).
 Quatorze pacotes; anteriores preservados. So o POCO
+confirma.
+
+Pedido executado na 2.07 (aprovado por ele): SO TEXTO
+em Temas > Icones como 15a opcao ao lado dos quatorze
+pacotes (iconPack=so-texto validado; backup antigo sem
+a chave mantem a escolha, desconhecido cai no Padrao,
+migracao iconPackV206 intacta) — desativa os icones e
+redesenha o app inteiro so com textos a esquerda
+(paginas, menus, janelas flutuantes e extras), sem
+buraco/corte, segurar p/ opcoes em lista de textos.
+Flutuante mapeado: Funcoes na inicial, Extras onde a
+extra so existe pelo + (Pastas, pasta aberta,
+Pranchetas, prancheta aberta, adicionar/selecionar
+imagens, Livros, leitor PDF, Cores e paginas dela,
+Aulas, Inspiracao, Sites salvos, site aberto,
+selecionar p/ imagem inferior, Perfil, gradiente da
+inferior); sai onde outro caminho basta (Funcoes,
+Compartilhado, visualizador via segurar, Backup,
+selecionar imagens lidas p/ baixar, resultados da
+Inspiracao, Ajuda, Sobre, Museu, Estatisticas, Temas
+e subpaginas). Capa vazia so nome; capas com foto
+intactas; sem folha decodificada neste modo.
+Quatorze pacotes e seis temas preservados. So o POCO
 confirma.
 
 ### Backup — feito (1.89)

@@ -43,7 +43,7 @@ public class PopupBlurSettings{
    label.setText("Intensidade do desfoque: 70%");
    st.putIQuiet("popupBlur",70);h.sliderSaved();}));
   col.addView(row);
-  h.setPlusOptions(PlusOption.page("Temas","✎",()->h.go("Temas")));
+  h.setPlusOptions(PlusOption.page("Temas","✎",()->h.go("Temas")).dup());
   return Ui.scroll(c,col);
  }
 }

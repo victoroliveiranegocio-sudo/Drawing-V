@@ -22,9 +22,11 @@ public class AnimSpeed{
   col.addView(Ui.text(c,t,"Animações e transições",28,true));
   col.addView(Ui.sub(c,t,"Calma e sincronizada em 1×, valendo para o app inteiro: páginas ida e volta, janelas abrindo e fechando, imagens, inércia e ondas. A velocidade da categoria continua mandando em qualquer estilo. Arraste da borda para voltar."));
   // Prévia ao vivo: um cartão que entra/sai no relógio das páginas.
-  final TextView sample=Ui.text(c,t,"✦  Prévia da transição",20,true);
-  sample.setPadding(28,36,28,36); // sem tile atras (1.70)
-  sample.setGravity(Gravity.CENTER);
+  final TextView sample=Ui.text(c,t,t.textOnly()
+   ?"Prévia da transição":"✦  Prévia da transição",20,true);
+  sample.setPadding(t.textOnly()?8:28,36,28,36); // sem tile atras (1.70)
+  sample.setGravity(t.textOnly()
+   ?Gravity.START|Gravity.CENTER_VERTICAL:Gravity.CENTER);
   col.addView(sample);
   // Estilo de transicao: tocar aplica na hora e mostra a previa
   // no relogio real (sem reconstruir e matar a previa).
@@ -36,7 +38,9 @@ public class AnimSpeed{
    boolean sel=key.equals(Motion.transitionStyle());
    TextView b=Ui.text(c,t,(sel?"✓ ":"")+Motion.TRANSITION_LABELS[i],
     17,sel);
-   b.setPadding(26,20,26,20);
+   b.setPadding(t.textOnly()?8:26,20,26,20);
+   if(t.textOnly())b.setGravity(
+    Gravity.START|Gravity.CENTER_VERTICAL);
    if(sel){b.setTextColor(t.buttonColor(i));
     b.setScaleX(1.04f);b.setScaleY(1.04f);}
    b.setContentDescription("Transição "+Motion.TRANSITION_LABELS[i]);
@@ -67,7 +71,10 @@ public class AnimSpeed{
     final int value=opt;
     String label=(value==cur?"✓ ":"")+label(value);
     TextView b=Ui.text(c,t,label,17,value==cur);
-    b.setPadding(26,20,26,20);b.setGravity(Gravity.CENTER);
+    b.setPadding(t.textOnly()?8:26,20,16,20);
+    b.setGravity(t.textOnly()
+     ?Gravity.START|Gravity.CENTER_VERTICAL:Gravity.CENTER);
+    b.setMinHeight(t.scaled(t.a11y?132:104,t.buttonScale));
     if(value==cur){b.setTextColor(t.buttonColor(0));
      b.setScaleX(1.05f);b.setScaleY(1.05f);} // sem tile (1.70)
     b.setContentDescription(cat[1]+" "+label(value));
@@ -83,7 +90,7 @@ public class AnimSpeed{
    Motion.configure(st);h.toast("Animações no padrão");h.rebuild();}));
   col.addView(row);
   h.setPlusOptions(
-   PlusOption.page("Temas","✎",()->h.go("Temas")));
+   PlusOption.page("Temas","✎",()->h.go("Temas")).dup());
   return Ui.scroll(c,col);
  }
  static String label(int pct){

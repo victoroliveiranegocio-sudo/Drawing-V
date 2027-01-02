@@ -43,11 +43,16 @@ public class AppPaletteSettings{
     col.addView(swatches(c,t,smartList));
     LinearLayout preview=Ui.row(c);
     for(int j=0;j<3;j++){
-     ImageView iv=new ImageView(c);
-     iv.setImageDrawable(Icons.sampleIcon("✦",j,t.dark,smart));
-     int icon=t.scaled(84,t.iconScale);
-     LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(icon,icon);
-     lp.setMargins(6,0,6,0);preview.addView(iv,lp);}
+     if(t.textOnly()){
+      TextView word=Ui.text(c,t,"Texto",17,true);
+      word.setTextColor(smart[j%smart.length]);
+      word.setPadding(6,16,14,16);preview.addView(word);
+     }else{
+      ImageView iv=new ImageView(c);
+      iv.setImageDrawable(Icons.sampleIcon("✦",j,t.dark,smart));
+      int icon=t.scaled(84,t.iconScale);
+      LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(icon,icon);
+      lp.setMargins(6,0,6,0);preview.addView(iv,lp);}}
     col.addView(preview);
    }
    LinearLayout row=Ui.row(c);
@@ -61,11 +66,11 @@ public class AppPaletteSettings{
      ()->ButtonColorSettings.build(h))),
    Icons.menuTile(c,t,"◐","Abrir Cores",1,v->h.go("Cores"))));
   h.setPlusOptions(
-   PlusOption.page("Cores","◐",()->h.go("Cores")),
+   PlusOption.page("Cores","◐",()->h.go("Cores")).dup(), // secao na pagina/Funcoes
    PlusOption.page("Cores dos botões","◐",
     ()->h.show(ButtonColorSettings.build(h),"Cores dos botões",
-     ()->ButtonColorSettings.build(h))),
-   PlusOption.page("Temas","✎",()->h.go("Temas")));
+     ()->ButtonColorSettings.build(h))).dup(), // secao na pagina
+   PlusOption.page("Temas","✎",()->h.go("Temas")).dup()); // voltar
   return Ui.scroll(c,col);
  }
  static void apply(Host h,Source src){

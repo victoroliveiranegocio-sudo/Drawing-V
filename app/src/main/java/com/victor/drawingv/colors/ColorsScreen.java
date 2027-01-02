@@ -65,7 +65,7 @@ public class ColorsScreen{
   // Extras no + abrindo tela nova (retorno por gesto), sem poluir
   // a pagina de Cores: paletas nomeadas, mesclar e meu material.
   h.setPlusOptions(
-   PlusOption.page("Extrair paleta de imagem","◐",()->ImagePaletteScreen.open(h)),
+   PlusOption.page("Extrair paleta de imagem","◐",()->ImagePaletteScreen.open(h)).dup(), // pilula na pagina
    PlusOption.page("Paletas salvas","▦",()->PalettesScreen.open(h)),
    PlusOption.page("Mesclar cores","◑",()->MergeScreen.open(h)),
    PlusOption.page("Meu material","✎",()->MaterialScreen.open(h)),
@@ -353,7 +353,9 @@ public class ColorsScreen{
   void setOrder(String label){
    if(order==null){
     order=Ui.text(root.getContext(),lastTheme,label,13,true);
-    order.setGravity(Gravity.CENTER);order.setPadding(4,2,4,2);
+    order.setGravity(lastTheme.textOnly()
+     ?Gravity.START:Gravity.CENTER);
+    order.setPadding(4,2,4,2);
     root.addView(order,0,new LinearLayout.LayoutParams(-1,-2));}
    else if(!label.equals(order.getText().toString()))
     order.setText(label);}
@@ -364,7 +366,7 @@ public class ColorsScreen{
    root.addView(v,new LinearLayout.LayoutParams(-1,180));
    hex=Ui.sub(c,t,"#000000");
    // Largura cheia: trocar o hex nao muda medida nem treme; fonte do app.
-   hex.setGravity(Gravity.CENTER);
+   hex.setGravity(t.textOnly()?Gravity.START:Gravity.CENTER);
    root.addView(hex,new LinearLayout.LayoutParams(-1,-2));}
   void set(int color){bg.setColor(color);
    hex.setText(String.format("#%06X",color&0xFFFFFF));}

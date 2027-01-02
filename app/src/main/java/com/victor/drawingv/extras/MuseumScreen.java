@@ -47,16 +47,17 @@ public class MuseumScreen{
    public void afterTextChanged(Editable s){}});
   render[0].run();
   h.setPlusOptions(
-   PlusOption.page("Temas","✎",()->h.go("Temas")),
-   PlusOption.page("Inspiração","✦",()->h.go("Inspiração")),
-   PlusOption.page("Cores","◐",()->h.go("Cores")),
-   new PlusOption("Início","⌂",()->h.go("Início")));
+   PlusOption.page("Temas","✎",()->h.go("Temas")).dup(),
+   PlusOption.page("Inspiração","✦",()->h.go("Inspiração")).dup(),
+   PlusOption.page("Cores","◐",()->h.go("Cores")).dup(),
+   new PlusOption("Início","⌂",()->h.go("Início")).dup());
   return Ui.scroll(c,col);}
 
  static void section(Host h,LinearLayout col,String title){
   Context c=h.activity();Theme t=h.theme();
   TextView hd=Ui.text(c,t,title,13,true);hd.setAllCaps(true);
-  hd.setPadding(12,t.scaled(44,t.buttonScale),12,6);col.addView(hd);}
+  hd.setPadding(t.textOnly()?0:12,t.scaled(44,t.buttonScale),
+   t.textOnly()?0:12,6);col.addView(hd);}
 
  static void fill(Host h,LinearLayout col,String q){
   Context c=h.activity();Theme t=h.theme();
@@ -150,9 +151,9 @@ public class MuseumScreen{
   col.addView(Ui.text(c,t,"O que observar — olhar de desenhista",17,true));
   col.addView(Ui.sub(c,t,w[5]));
   h.setPlusOptions(
-   PlusOption.page("Museu de Bolso","🏛",()->h.go(TITLE)),
-   PlusOption.page("Pranchetas","▣",()->h.go("Pranchetas")),
-   new PlusOption("Início","⌂",()->h.go("Início")));
+   PlusOption.page("Museu de Bolso","🏛",()->h.go(TITLE)).dup(),
+   PlusOption.page("Pranchetas","▣",()->h.go("Pranchetas")).dup(),
+   new PlusOption("Início","⌂",()->h.go("Início")).dup());
   return Ui.scroll(c,col);}
 
  static View artist(Host h,int idx){
@@ -176,8 +177,8 @@ public class MuseumScreen{
   if(!mine.isEmpty())
    PinterestMenu.section(c,t,col,"No acervo do museu",mine);
   h.setPlusOptions(
-   PlusOption.page("Museu de Bolso","🏛",()->h.go(TITLE)),
-   PlusOption.page("Aulas","▶",()->h.go("Aulas")),
-   new PlusOption("Início","⌂",()->h.go("Início")));
+   PlusOption.page("Museu de Bolso","🏛",()->h.go(TITLE)).dup(),
+   PlusOption.page("Aulas","▶",()->h.go("Aulas")).dup(),
+   new PlusOption("Início","⌂",()->h.go("Início")).dup());
   return Ui.scroll(c,col);}
 }

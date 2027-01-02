@@ -37,6 +37,12 @@ import com.victor.drawingv.core.*;import java.util.*;
  *  pacotes, combinaveis com Claro azul palido, Escuro
  *  teal escuro e os demais temas (4 combinacoes com os
  *  fundos novos). Total: quatorze pacotes.
+ *  SO TEXTO (2.07) = 15a opcao, sem folha: desativa os
+ *  icones e deixa so textos a esquerda em todas as
+ *  paginas, menus, janelas e extras (flutuante vira
+ *  Funcoes/Extras e some onde outro caminho basta).
+ *  Os quatorze pacotes continuam preservados e a previa
+ *  deles continua aqui p/ escolher de volta.
  *  Trocar e voltar em um toque: quem escolheu um pacote
  *  continua nele (quem nunca escolheu ganhou Gotas de
  *  Tinta na migracao unica 2.06). Tamanho pelo controle
@@ -49,7 +55,7 @@ public class IconPackSettings{
   LinearLayout col=Ui.col(c);
   col.addView(Ui.text(c,t,"Ícones",28,true));
   String active=IconPack.active(t);
-  String activeName=IconPack.GOTAS_TINTA.equals(active)?"Gotas de Tinta":IconPack.GRADIENTE_PASTEL.equals(active)?"Gradiente Pastel":IconPack.RELEVO_FOSCO.equals(active)?"Relevo Fosco":IconPack.ESTILO1_FOSCO.equals(active)?"Estilo 1 Fosco":IconPack.ESTILO3_FOSCO.equals(active)?"Estilo 3 Fosco":IconPack.CORINGA_FOSCO.equals(active)?"Coringa Fosco":IconPack.CORINGA_TECIDO.equals(active)
+  String activeName=IconPack.SO_TEXTO.equals(active)?"Só Texto":IconPack.GOTAS_TINTA.equals(active)?"Gotas de Tinta":IconPack.GRADIENTE_PASTEL.equals(active)?"Gradiente Pastel":IconPack.RELEVO_FOSCO.equals(active)?"Relevo Fosco":IconPack.ESTILO1_FOSCO.equals(active)?"Estilo 1 Fosco":IconPack.ESTILO3_FOSCO.equals(active)?"Estilo 3 Fosco":IconPack.CORINGA_FOSCO.equals(active)?"Coringa Fosco":IconPack.CORINGA_TECIDO.equals(active)
    ?"Coringa Tecido"
    :IconPack.XIAOMI_DESENHADOS.equals(active)
    ?"Xiaomi Desenhados"
@@ -61,7 +67,8 @@ public class IconPackSettings{
    ?"AMOLED Neon":IconPack.RENASCIMENTO.equals(active)
    ?"Renascimento":IconPack.VIDRO_PASTEL.equals(active)
    ?"Vidro Pastel":"Padrão";
-  col.addView(Ui.sub(c,t,"Pacote em uso: "+activeName
+  col.addView(Ui.sub(c,t,(t.textOnly()
+   ?"Em uso: ":"Pacote em uso: ")+activeName
    +". O Padrão são os glifos em gradiente de sempre; "
    +"Vidro Pastel, Renascimento, AMOLED Neon, Neumórfico "
    +"Branco, Neumórfico Preto Azulado, Xiaomi "
@@ -102,6 +109,16 @@ public class IconPackSettings{
    +"combinações: Claro (azul pálido) ou Escuro (teal "
    +"escuro) com Gotas de Tinta ou com Gradiente "
    +"Pastel — e também funcionam nos outros temas. "
+   +"E a 15ª opção, Só Texto: desativa os ícones e "
+   +"deixa só textos alinhados à esquerda em todas as "
+   +"páginas, menus, janelas e extras, sem buraco onde "
+   +"havia ícone e sem corte. O flutuante vira a "
+   +"palavra Funções na inicial e Extras nas páginas "
+   +"com função de acesso único; onde outro caminho "
+   +"basta (botão na página, segurar para opções ou "
+   +"voltar), ele nem aparece. Capa vazia mostra só o "
+   +"nome; capas com foto e suas imagens ficam "
+   +"intactas. Sem folha para decodificar neste modo. "
    +"Trocar "
    +"e voltar é um toque — nada do pacote atual é apagado. "
    +"Capas com foto e suas imagens não mudam. Arraste da "
@@ -136,10 +153,12 @@ public class IconPackSettings{
   packs.add(packTile(h,IconPack.CORINGA_FOSCO,"Coringa Fosco","✎","Temas",IconPack.CORINGA_FOSCO.equals(active),11));
   packs.add(packTile(h,IconPack.GOTAS_TINTA,"Gotas de Tinta","✎","Temas",IconPack.GOTAS_TINTA.equals(active),12));
   packs.add(packTile(h,IconPack.GRADIENTE_PASTEL,"Gradiente Pastel","✎","Temas",IconPack.GRADIENTE_PASTEL.equals(active),13));
+  packs.add(packTile(h,IconPack.SO_TEXTO,"Só Texto","✎","Temas",IconPack.SO_TEXTO.equals(active),14));
   Ui.grid(c,col,packs,2);
   col.addView(Ui.text(c,t,"Prévia",19,true));
   col.addView(Ui.sub(c,t,"Os quatorze pacotes no tamanho "
-   +"escolhido abaixo. A prévia já nasce com presença: "
+   +"escolhido abaixo, e a prévia do Só Texto em lista "
+   +"de textos. A prévia já nasce com presença: "
    +"o ícone ocupa a caixa inteira, sem encolher dentro "
    +"de caixa extra e sem borda em volta. No AMOLED Neon "
    +"dá para ver o fundo desta página desfocado através "
@@ -174,8 +193,15 @@ public class IconPackSettings{
   col.addView(Ui.text(c,t,"Coringa Fosco",17,true));col.addView(previewRow(h,sample,IconPack.CORINGA_FOSCO));
   col.addView(Ui.text(c,t,"Gotas de Tinta (adaptativo)",17,true));col.addView(previewRow(h,sample,IconPack.GOTAS_TINTA));
   col.addView(Ui.text(c,t,"Gradiente Pastel",17,true));col.addView(previewRow(h,sample,IconPack.GRADIENTE_PASTEL));
+  col.addView(Ui.text(c,t,"Só Texto",17,true));
+  col.addView(textPreview(h,sample));
   col.addView(Ui.text(c,t,"Tamanho dos ícones",19,true));
-  col.addView(Ui.sub(c,t,"Mesmo controle de Menu e "
+  col.addView(Ui.sub(c,t,t.textOnly()
+   ?"Mesmo controle de Menu e tamanhos: vale para os "
+   +"quatorze pacotes e suas prévias. No Só Texto não "
+   +"há ícone para dimensionar; mandam tamanho de "
+   +"botões e de textos."
+   :"Mesmo controle de Menu e "
    +"tamanhos: vale para os quatorze pacotes, menu do +, "
    +"páginas, janelas e o botão + flutuante."));
   final TextView tv=Ui.text(c,t,
@@ -198,11 +224,40 @@ public class IconPackSettings{
   col.addView(sb);
   col.addView(Ui.sub(c,t,"Esquerda: menor • Direita: maior"));
   h.setPlusOptions(PlusOption.page("Temas","✎",
-   ()->h.go("Temas")));
+   ()->h.go("Temas")).dup()); // voltar basta
   return Ui.scroll(c,col);}
  static View packTile(Host h,String pack,String name,
    String glyph,String sampleLabel,boolean active,int idx){
   Context c=h.activity();Theme t=h.theme();
+  View.OnClickListener choose=v->{
+   if(active)return;
+   h.store().putS(IconPack.KEY,pack);
+   h.toast("Ícones: "+name);h.rebuild();};
+  if(t.textOnly()){
+   // 2.07: escolher pacote no So Texto e lista de textos
+   // a esquerda (previa dos pacotes fica abaixo).
+   return Icons.textRow(c,t,(active?"✓ ":"")+name,idx,choose);}
+  if(IconPack.SO_TEXTO.equals(pack)){
+   // 2.07: a opcao Só Texto se apresenta so em texto.
+   LinearLayout l=new LinearLayout(c);
+   l.setOrientation(LinearLayout.VERTICAL);
+   l.setGravity(Gravity.CENTER_VERTICAL);
+   int pad=t.scaled(14,t.buttonScale);
+   l.setPadding(t.scaled(10,t.buttonScale),pad,
+    t.scaled(10,t.buttonScale),pad);
+   l.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+   l.setContentDescription(name+(active?" (em uso)":""));
+   l.setMinimumHeight(t.scaled(t.a11y?180:120,t.buttonScale));
+   TextView tv=Ui.text(c,t,(active?"✓ ":"")+name,17,true);
+   tv.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+   l.addView(tv);
+   TextView sample=Ui.sub(c,t,
+    "Início · Pastas · Cores · Livros");
+   sample.setGravity(Gravity.START);
+   sample.setSingleLine(false);sample.setEllipsize(null);
+   l.addView(sample);
+   l.setOnClickListener(choose);
+   return l;}
   LinearLayout l=new LinearLayout(c);
   l.setOrientation(LinearLayout.VERTICAL);
   l.setGravity(Gravity.CENTER);
@@ -219,11 +274,23 @@ public class IconPackSettings{
   l.addView(iv,new LinearLayout.LayoutParams(icon,icon));
   TextView tv=Ui.text(c,t,(active?"✓ ":"")+name,14,true);
   tv.setGravity(Gravity.CENTER);l.addView(tv);
-  l.setOnClickListener(v->{
-   if(active)return;
-   h.store().putS(IconPack.KEY,pack);
-   h.toast("Ícones: "+name);h.rebuild();});
+  l.setOnClickListener(choose);
   return l;}
+ /** Previa do So Texto (2.07): nomes das funcoes como
+  *  lista de textos a esquerda, sem desenho nenhum. */
+ static View textPreview(Host h,String[][] sample){
+  Context c=h.activity();Theme t=h.theme();
+  LinearLayout col=new LinearLayout(c);
+  col.setOrientation(LinearLayout.VERTICAL);
+  for(String[] s:sample){
+   TextView tv=Ui.text(c,t,s[1],17,true);
+   tv.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+   tv.setSingleLine(false);tv.setEllipsize(null);
+   tv.setPadding(0,t.scaled(18,t.buttonScale),
+    t.scaled(16,t.buttonScale),t.scaled(18,t.buttonScale));
+   tv.setMinHeight(t.scaled(t.a11y?140:112,t.buttonScale));
+   col.addView(tv);}
+  return col;}
  static View previewRow(Host h,String[][] sample,String pack){
   Context c=h.activity();Theme t=h.theme();
   LinearLayout row=Ui.row(c);

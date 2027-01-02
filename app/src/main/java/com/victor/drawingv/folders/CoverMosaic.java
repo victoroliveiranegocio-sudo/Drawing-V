@@ -46,6 +46,28 @@ public class CoverMosaic{
      if(round)o.setOval(0,0,v.getWidth(),v.getHeight());
      else o.setRoundRect(0,0,v.getWidth(),v.getHeight(),radius);}});
   }
+  if(imgs.isEmpty()&&t.textOnly()){
+   // 2.07 So Texto: capa vazia sem icone — so o nome, a
+   // esquerda, ocupando a capa; capa com foto intacta.
+   String name=origin==null?"":origin;
+   int cut=name.indexOf(':');
+   if(cut>=0)name=name.substring(cut+1);
+   if(name.isEmpty())name="Vazia";
+   TextView tv=Ui.text(c,t,name,17,true);
+   tv.setGravity(Gravity.TOP|Gravity.START);
+   tv.setSingleLine(false);tv.setEllipsize(null);
+   tv.setLineSpacing(0,1.12f);
+   int pad=round?Math.min(w,hgt)*18/100:14;
+   tv.setPadding(pad,pad,pad,pad);
+   tv.setOnClickListener(v->open.run());
+   if(emptyLong!=null){
+    tv.setLongClickable(true);
+    tv.setOnLongClickListener(v->{
+     v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+     emptyLong.run();return true;});}
+   box.addView(tv,new FrameLayout.LayoutParams(-1,-1));
+   return box;
+  }
   if(imgs.isEmpty()){
    ImageView iv=new ImageView(c);
    iv.setImageDrawable(Icons.icon(emptyGlyph,idx,t.dark));

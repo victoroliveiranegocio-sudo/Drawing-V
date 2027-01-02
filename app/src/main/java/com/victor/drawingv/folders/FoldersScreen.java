@@ -31,7 +31,8 @@ public class FoldersScreen{
    tiles.add(folderTile(h,f,st.list("imgs:"+f),i,style));}
   if(folders.isEmpty())
    col.addView(Ui.sub(c,t,all.isEmpty()
-    ?"Nenhuma pasta. Crie pelo botão +."
+    ?(t.textOnly()?"Nenhuma pasta. Crie em Extras."
+      :"Nenhuma pasta. Crie pelo botão +.")
     :"Nenhuma pasta encontrada."));
   Ui.grid(c,col,tiles,cols);
   List<PlusOption> opts=new ArrayList<>();
@@ -40,7 +41,7 @@ public class FoldersScreen{
   opts.add(PlusOption.page("Pastas e miniaturas (Temas)","▭",
    ()->h.show(com.victor.drawingv.themes.FolderLayout.build(h),
     "Pastas e miniaturas",
-    ()->com.victor.drawingv.themes.FolderLayout.build(h))));
+    ()->com.victor.drawingv.themes.FolderLayout.build(h))).dup()); // Temas
   opts.add(new PlusOption("Buscar pasta","⌕",()->searchFolders(h)));
   opts.add(new PlusOption("Ordenar pastas","⇅",()->sortFolders(h)));
   if(!folderQuery.isEmpty())
@@ -230,7 +231,8 @@ public class FoldersScreen{
   tile.addView(folderThumbs(h,c,t,folder,imgs,idx,previewW,previewH,style,open),
    new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,previewH));
   TextView name=Ui.text(c,t,folder,14,true);
-  name.setSingleLine(true);name.setEllipsize(TextUtils.TruncateAt.END);
+  if(t.textOnly()){name.setSingleLine(false);name.setEllipsize(null);name.setMaxLines(3);}
+  else{name.setSingleLine(true);name.setEllipsize(TextUtils.TruncateAt.END);}
   name.setPadding(4,10,4,0);tile.addView(name);
   TextView count=Ui.sub(c,t,CoverMosaic.countLabel(imgs));
   count.setTextSize(t.scaledText(12));count.setPadding(4,0,4,2);tile.addView(count);
@@ -258,7 +260,8 @@ public class FoldersScreen{
   texts.setOrientation(LinearLayout.VERTICAL);
   texts.setPadding(24,0,0,0);
   TextView name=Ui.text(c,t,folder,17,true);
-  name.setSingleLine(true);name.setEllipsize(TextUtils.TruncateAt.END);
+  if(t.textOnly()){name.setSingleLine(false);name.setEllipsize(null);name.setMaxLines(3);}
+  else{name.setSingleLine(true);name.setEllipsize(TextUtils.TruncateAt.END);}
   texts.addView(name);
   texts.addView(Ui.sub(c,t,imgs.size()
    +(imgs.size()==1?" imagem":" imagens")));
@@ -269,7 +272,8 @@ public class FoldersScreen{
     if(m>when){when=m;newest=p;}}
    if(newest!=null){
     TextView last=Ui.sub(c,t,"Última: "+ImageActions.baseName(newest));
-    last.setSingleLine(true);last.setEllipsize(TextUtils.TruncateAt.END);
+    if(t.textOnly()){last.setSingleLine(false);last.setEllipsize(null);last.setMaxLines(3);}
+    else{last.setSingleLine(true);last.setEllipsize(TextUtils.TruncateAt.END);}
     texts.addView(last);}
   }
   tile.addView(texts,new LinearLayout.LayoutParams(0,
@@ -335,7 +339,7 @@ public class FoldersScreen{
    ()->{st.putS("importFolder",folder);h.pickImages(41);}));
   opts.add(PlusOption.page("Baixar/exportar em lote","⬇",
    ()->h.show(FolderSelect.build(h,folder),"Selecionar:"+folder,
-    ()->FolderSelect.build(h,folder))));
+    ()->FolderSelect.build(h,folder))).dup()); // mesma tela de Selecionar imagens
   opts.add(PlusOption.page("Selecionar imagens","✓",
    ()->h.show(FolderSelect.build(h,folder),"Selecionar:"+folder,
     ()->FolderSelect.build(h,folder))));
@@ -343,8 +347,8 @@ public class FoldersScreen{
   opts.add(new PlusOption("Ordenar imagens","⇅",()->sortImages(h)));
   opts.add(new PlusOption("Organização das miniaturas","▦",
    ()->thumbLayoutDialog(h)));
-  opts.add(new PlusOption("Renomear pasta","✎",()->renameFolder(h,folder)));
-  opts.add(new PlusOption("Excluir pasta","🗑",()->deleteFolder(h,folder)));
+  opts.add(new PlusOption("Renomear pasta","✎",()->renameFolder(h,folder)).dup()); // segurar na lista
+  opts.add(new PlusOption("Excluir pasta","🗑",()->deleteFolder(h,folder)).dup()); // segurar na lista
   if(filtering)
    opts.add(new PlusOption("Limpar busca","○",
     ()->{imgQuery="";h.rebuild();}));
@@ -559,7 +563,8 @@ public class FoldersScreen{
     int s=Math.max(90,170*scale/100);
     row.addView(iv,new LinearLayout.LayoutParams(s,s));
     TextView name=Ui.text(c,t,"",15,false);
-    name.setSingleLine(true);name.setEllipsize(TextUtils.TruncateAt.END);
+    if(t.textOnly()){name.setSingleLine(false);name.setEllipsize(null);name.setMaxLines(3);}
+    else{name.setSingleLine(true);name.setEllipsize(TextUtils.TruncateAt.END);}
     name.setPadding(24,8,8,8);
     row.addView(name,new LinearLayout.LayoutParams(0,-2,1));
     return row;
@@ -646,7 +651,8 @@ public class FoldersScreen{
      thumbWantedFor(layout,usable,scale)),
      new LinearLayout.LayoutParams(s,s));
     TextView name=Ui.text(c,t,ImageActions.baseName(imgs.get(i)),15,false);
-    name.setSingleLine(true);name.setEllipsize(TextUtils.TruncateAt.END);
+    if(t.textOnly()){name.setSingleLine(false);name.setEllipsize(null);name.setMaxLines(3);}
+    else{name.setSingleLine(true);name.setEllipsize(TextUtils.TruncateAt.END);}
     name.setPadding(24,8,8,8);
     row.addView(name,new LinearLayout.LayoutParams(0,-2,1));
     col.addView(row);

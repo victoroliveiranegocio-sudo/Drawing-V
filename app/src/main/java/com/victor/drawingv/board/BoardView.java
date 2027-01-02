@@ -241,12 +241,19 @@ public class BoardView extends View{
  protected void onDraw(Canvas cv){
   cv.drawColor(h.theme().bg());
   if(imgs.isEmpty()){
-   textPaint.setColor(h.theme().sub());textPaint.setTextAlign(Paint.Align.CENTER);
+   boolean soTexto=h.theme().textOnly(); // 2.07
+   textPaint.setColor(h.theme().sub());
+   textPaint.setTextAlign(soTexto
+    ?Paint.Align.LEFT:Paint.Align.CENTER);
    textPaint.setTypeface(h.theme().typeface(false));textPaint.setTextSize(44);
    textPaint.setAlpha((int)(255*fade));
-   cv.drawText("Prancheta vazia",getWidth()/2f,getHeight()/2f-30,textPaint);
+   float tx=soTexto?36f:getWidth()/2f;
+   cv.drawText("Prancheta vazia",tx,getHeight()/2f-30,textPaint);
    textPaint.setTextSize(34);
-   cv.drawText("Toque no + para adicionar imagens",getWidth()/2f,getHeight()/2f+30,textPaint);
+   cv.drawText(soTexto
+    ?"Toque em Extras para adicionar imagens"
+    :"Toque no + para adicionar imagens",
+    tx,getHeight()/2f+30,textPaint);
    return;}
   cv.save();cv.translate(panX,panY);cv.scale(zoom,zoom);
   float vx0=-panX/zoom-80,vy0=-panY/zoom-80;
@@ -272,13 +279,25 @@ public class BoardView extends View{
    tmpRect.set(p[0],p[1],p[0]+p[2],p[1]+ih);
    cv.drawBitmap(b,null,tmpRect,bmpPaint);
    if(!h.store().s("note:"+imgs.get(i),"").isEmpty()){ // selo de nota
-    float r=20f/zoom,nx=p[0]+p[2]-r,ny=p[1]+r;
-    handlePaint.setStyle(Paint.Style.FILL);handlePaint.setColor(h.theme().accent2);
-    handlePaint.setAlpha((int)(255*fade));cv.drawCircle(nx,ny,r,handlePaint);
-    textPaint.setColor(0xFFFFFFFF);textPaint.setTextAlign(Paint.Align.CENTER);
-    textPaint.setTypeface(Typeface.DEFAULT_BOLD);textPaint.setTextSize(26f/zoom);
-    textPaint.setAlpha((int)(255*fade));
-    cv.drawText("✎",nx,ny+9f/zoom,textPaint);}
+    if(h.theme().textOnly()){
+     // 2.07 So Texto: selo e a palavra Nota, sem glifo.
+     textPaint.setColor(h.theme().accent2);
+     textPaint.setTextAlign(Paint.Align.RIGHT);
+     textPaint.setTypeface(Typeface.DEFAULT_BOLD);
+     textPaint.setTextSize(30f/zoom);
+     textPaint.setAlpha((int)(255*fade));
+     textPaint.setShadowLayer(8f/zoom,0f,3f/zoom,0x80000000);
+     cv.drawText("Nota",p[0]+p[2]-14f/zoom,
+      p[1]+40f/zoom,textPaint);
+     textPaint.setShadowLayer(0f,0f,0f,0);
+    }else{
+     float r=20f/zoom,nx=p[0]+p[2]-r,ny=p[1]+r;
+     handlePaint.setStyle(Paint.Style.FILL);handlePaint.setColor(h.theme().accent2);
+     handlePaint.setAlpha((int)(255*fade));cv.drawCircle(nx,ny,r,handlePaint);
+     textPaint.setColor(0xFFFFFFFF);textPaint.setTextAlign(Paint.Align.CENTER);
+     textPaint.setTypeface(Typeface.DEFAULT_BOLD);textPaint.setTextSize(26f/zoom);
+     textPaint.setAlpha((int)(255*fade));
+     cv.drawText("✎",nx,ny+9f/zoom,textPaint);}}
    if(i==connectFirst){ // primeira do par no modo conectar
     selPaint.setStyle(Paint.Style.STROKE);selPaint.setColor(h.theme().accent2);
     selPaint.setStrokeWidth(5f/zoom);selPaint.setAlpha((int)(255*fade));
@@ -293,10 +312,21 @@ public class BoardView extends View{
    handlePaint.setStyle(Paint.Style.FILL);handlePaint.setColor(h.theme().accent);
    handlePaint.setAlpha((int)(255*fade));
    cv.drawCircle(hx,hy,hs/2,handlePaint);
-   textPaint.setColor(0xFFFFFFFF);textPaint.setTextAlign(Paint.Align.CENTER);
-   textPaint.setTypeface(Typeface.DEFAULT_BOLD);textPaint.setTextSize(30f/zoom);
-   textPaint.setAlpha((int)(255*fade));
-   cv.drawText("⤡",hx,hy+11f/zoom,textPaint);}
+   if(h.theme().textOnly()){
+    // 2.07 So Texto: alca nomeada em palavra, sem glifo.
+    textPaint.setColor(h.theme().accent);
+    textPaint.setTextAlign(Paint.Align.RIGHT);
+    textPaint.setTypeface(Typeface.DEFAULT_BOLD);
+    textPaint.setTextSize(30f/zoom);
+    textPaint.setAlpha((int)(255*fade));
+    textPaint.setShadowLayer(8f/zoom,0f,3f/zoom,0x80000000);
+    cv.drawText("Tamanho",hx-26f/zoom,hy-16f/zoom,textPaint);
+    textPaint.setShadowLayer(0f,0f,0f,0);
+   }else{
+    textPaint.setColor(0xFFFFFFFF);textPaint.setTextAlign(Paint.Align.CENTER);
+    textPaint.setTypeface(Typeface.DEFAULT_BOLD);textPaint.setTextSize(30f/zoom);
+    textPaint.setAlpha((int)(255*fade));
+    cv.drawText("⤡",hx,hy+11f/zoom,textPaint);}}
   cv.restore();}
  int hit(float cx,float cy){
   for(int i=pos.size()-1;i>=0;i--){float[]p=pos.get(i);

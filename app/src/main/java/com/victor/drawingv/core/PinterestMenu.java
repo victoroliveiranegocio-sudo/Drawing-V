@@ -11,6 +11,9 @@ public class PinterestMenu{
  public static final String STYLE="pinterest";
  public static boolean active(Theme t){return STYLE.equals(t.menuStyle);}
  public static LinearLayout row(Context ctx,Theme t,String glyph,String label,int idx,View.OnClickListener cb){
+  // 2.07 So Texto: linha so de texto a esquerda, sem
+  // icone nem chevron (Icons.textRow, caminho unico).
+  if(IconPack.textOnly(t))return Icons.textRow(ctx,t,label,idx,cb);
   LinearLayout l=new LinearLayout(ctx);
   l.setOrientation(LinearLayout.HORIZONTAL);
   l.setGravity(Gravity.CENTER_VERTICAL);
@@ -34,7 +37,10 @@ public class PinterestMenu{
  public static void section(Context ctx,Theme t,LinearLayout parent,String title,java.util.List<View> items){
   if(items==null||items.isEmpty())return;
   TextView h=Ui.text(ctx,t,title,13,true);h.setAllCaps(true);
-  h.setPadding(12,t.scaled(40,t.buttonScale),12,6);
+  // 2.07 So Texto: titulo alinhado com as linhas de texto.
+  if(IconPack.textOnly(t))
+   h.setPadding(0,t.scaled(36,t.buttonScale),0,4);
+  else h.setPadding(12,t.scaled(40,t.buttonScale),12,6);
   parent.addView(h);
   Ui.menuGrid(ctx,t,parent,items);}
 }

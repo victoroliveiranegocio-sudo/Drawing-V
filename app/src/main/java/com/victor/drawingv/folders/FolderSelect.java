@@ -39,7 +39,9 @@ public class FolderSelect{
     stripRow.addView(Ui.text(c,t,"+"+(sel.size()-shown),18,true));};
   Runnable refresh=()->{info.setText(sel.isEmpty()
    ?"Toque nas imagens para selecionar"
-   :sel.size()+" selecionada(s) — ações no +");
+   :sel.size()+(t.textOnly()
+    ?" selecionada(s) — ações em Extras"
+    :" selecionada(s) — ações no +"));
    refreshStrip.run();};
   refreshStrip.run();
   int cell=(c.getResources().getDisplayMetrics().widthPixels-56)/3-20;
@@ -62,10 +64,11 @@ public class FolderSelect{
      ImageView iv=new ImageView(c);
      iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
      box.addView(iv,new FrameLayout.LayoutParams(-1,-1));
-     TextView mark=Ui.text(c,t,"✓",22,true);
+     TextView mark=Ui.text(c,t,t.textOnly()?"Selecionada":"✓",
+      t.textOnly()?14:22,true);
      mark.setTextColor(0xFFFFFFFF);mark.setShadowLayer(14f,0f,4f,Ui.TEXT_SHADOW_ALPHA<<24); /* sombra difusa 50% */
      box.addView(mark,new FrameLayout.LayoutParams(-2,-2,
-      Gravity.TOP|Gravity.END));
+      Gravity.TOP|(t.textOnly()?Gravity.START:Gravity.END)));
      Depth.card(box,t,0f); // 1.90 plano do meio
      return box;}
     public void bind(View v,int i){
@@ -88,9 +91,10 @@ public class FolderSelect{
    FrameLayout box=new FrameLayout(c);
    ImageView iv=new ImageView(c);iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
    box.addView(iv,new FrameLayout.LayoutParams(-1,-1));
-   TextView mark=Ui.text(c,t,"✓",22,true);
+   TextView mark=Ui.text(c,t,t.textOnly()?"Selecionada":"✓",
+    t.textOnly()?14:22,true);
    mark.setTextColor(0xFFFFFFFF);mark.setShadowLayer(14f,0f,4f,Ui.TEXT_SHADOW_ALPHA<<24); /* sombra difusa 50% */mark.setVisibility(View.GONE);
-   box.addView(mark,new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.END));
+   box.addView(mark,new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|(t.textOnly()?Gravity.START:Gravity.END)));
    ImageLoader.into(iv,path,340); // 1.89: celula ~321px
    box.setOnClickListener(v->{
     if(sel.contains(path)){sel.remove(path);mark.setVisibility(View.GONE);iv.setAlpha(1f);}

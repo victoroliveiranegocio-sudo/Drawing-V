@@ -34,9 +34,11 @@ public class BackupScreen{
   tiles.add(Icons.menuTile(c,t,"⬆","Importar VICTOR CRIA",3,v->h.pickFile(54,"application/zip")));
   tiles.add(Icons.menuTile(c,t,"🔒","Importar com senha",5,v->askPassword(h,false)));
   PinterestMenu.section(c,t,col,"Importar",tiles);
-  h.setPlusOptions(new PlusOption("Exportar backup total","⬇",()->h.createDoc(51,"drawing-v-backup-total.zip")),
-   new PlusOption("Exportar com senha","🔒",()->askPassword(h,true)),
-   new PlusOption("Importar com senha","🔒",()->askPassword(h,false)));
+  // 2.07 So Texto: as tres ja estao na pagina (secoes
+  // Exportar/Importar) — sem flutuante neste modo.
+  h.setPlusOptions(new PlusOption("Exportar backup total","⬇",()->h.createDoc(51,"drawing-v-backup-total.zip")).dup(),
+   new PlusOption("Exportar com senha","🔒",()->askPassword(h,true)).dup(),
+   new PlusOption("Importar com senha","🔒",()->askPassword(h,false)).dup());
   return Ui.scroll(c,col);
  }
  static void askPassword(Host h,boolean export){

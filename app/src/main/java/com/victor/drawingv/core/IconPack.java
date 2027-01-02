@@ -78,7 +78,15 @@ import java.io.*;import java.util.*;
  *  migracao unica do Theme (iconPackV206); quem escolheu
  *  qualquer um, inclusive o Padrao, continua nele.
  *  Backup sem mudanca de codigo: a mesma chave iconPack
- *  validada ja cobre gotas-tinta/gradiente-pastel. */
+ *  validada ja cobre gotas-tinta/gradiente-pastel.
+ *  2.07: SO TEXTO como 15a opcao de Temas > Icones (valor
+ *  "so-texto" na mesma chave): desativa os icones e deixa
+ *  so textos alinhados a esquerda em todas as paginas,
+ *  menus e janelas — sem buraco onde havia icone e sem
+ *  decodificar folha alguma enquanto ativo. Os quatorze
+ *  pacotes e os seis temas ficam preservados; backup
+ *  antigo sem a chave mantem a escolha atual e valor
+ *  desconhecido cai no Padrao, como sempre. */
 public final class IconPack{
  private IconPack(){}
  public static final String KEY="iconPack";
@@ -101,6 +109,7 @@ public final class IconPack{
  public static final String GOTAS_TINTA="gotas-tinta"; // 2.06 adaptativo claro/escuro
  public static final String GRADIENTE_PASTEL=
   "gradiente-pastel"; // 2.06 folha unica
+ public static final String SO_TEXTO="so-texto"; // 2.07 sem icones, so textos
  public static boolean foscoPack(String v){return RELEVO_FOSCO.equals(v)||ESTILO1_FOSCO.equals(v)||ESTILO3_FOSCO.equals(v)||CORINGA_FOSCO.equals(v);}
  public static String valid(String v){
   return VIDRO_PASTEL.equals(v)?VIDRO_PASTEL
@@ -111,6 +120,7 @@ public final class IconPack{
    ?NEUMORFICO_PRETO_AZULADO
    :XIAOMI_DESENHADOS.equals(v)
    ?XIAOMI_DESENHADOS
+   :SO_TEXTO.equals(v)?SO_TEXTO
    :GOTAS_TINTA.equals(v)?GOTAS_TINTA
    :GRADIENTE_PASTEL.equals(v)?GRADIENTE_PASTEL
    :CORINGA_TECIDO.equals(v)?CORINGA_TECIDO:foscoPack(v)?v:PADRAO;}
@@ -124,7 +134,14 @@ public final class IconPack{
   *  1.99, sem bordas, nao atrelado ao tema): vale TOTAL
   *  pelo mesmo caminho unico; PADRAO = glifo de sempre. */
  public static boolean art(Theme t){
-  return t!=null&&!PADRAO.equals(valid(t.iconPack));}
+  return t!=null&&!PADRAO.equals(valid(t.iconPack))
+   &&!SO_TEXTO.equals(valid(t.iconPack));}
+ /** 2.07 So Texto ativo: nenhum icone/glifo de funcao,
+  *  so textos; folha nenhuma e decodificada neste modo. */
+ public static boolean textOnly(Theme t){
+  return t!=null&&SO_TEXTO.equals(valid(t.iconPack));}
+ public static boolean textOnlyCurrent(){
+  return SO_TEXTO.equals(current);}
  public static String active(Theme t){
   return t==null?PADRAO:valid(t.iconPack);}
  // Pacote vigente p/ chamada so com glifo (capa vazia,
@@ -161,7 +178,8 @@ public final class IconPack{
  public static boolean pastelCurrent(){
   return VIDRO_PASTEL.equals(current);}
  public static boolean artCurrent(){
-  return !PADRAO.equals(current);}
+  return !PADRAO.equals(current)
+   &&!SO_TEXTO.equals(current);}
  public static String currentPack(){return current;}
  // Ordem da folha (grade 8 colunas x 7 linhas, celula 256):
  // os 55 icones aprovados, um por funcao semantica.
@@ -203,7 +221,10 @@ public final class IconPack{
    // Todas continuam pre-carregadas (repetida responde
    // do cache), mesmo comportamento.
    String active=sheetKey(current);
-   if(!PADRAO.equals(active))sheet(active);
+   // 2.07: So Texto/Padrao nao tem folha — preload so
+   // existe p/ previa dos pacotes em Temas > Icones.
+   if(!PADRAO.equals(active)&&!SO_TEXTO.equals(active))
+    sheet(active);
    if(active.endsWith("-claro"))
     sheet(active.substring(0,active.length()-5)+"escuro");
    else if(active.endsWith("-escuro"))
@@ -247,7 +268,7 @@ public final class IconPack{
    :"icones-vidro-pastel.webp.b64";}
  static Bitmap sheet(String pack){
   String p=sheetAsset(pack)?pack:valid(pack);
-  if(PADRAO.equals(p))return null;
+  if(PADRAO.equals(p)||SO_TEXTO.equals(p))return null;
   synchronized(IconPack.class){
    Bitmap s=sheets.get(p);
    if(s!=null&&!s.isRecycled())return s;}
@@ -285,6 +306,7 @@ public final class IconPack{
  public static Drawable drawable(final String pack,
    final String key){
   final int idx=indexOf(key);if(idx<0)return null;
+  if(SO_TEXTO.equals(valid(pack)))return null; // 2.07 sem folha
   final String p=sheetKey(valid(pack));
   if(PADRAO.equals(p)||sheet(p)==null)return null;
   return new Drawable(){
@@ -485,9 +507,19 @@ public final class IconPack{
   *  página" do site aberto) p/ nao vazar icone antigo ao
   *  lado do Vidro Pastel. No padrao, texto intacto. */
  public static String displayLabel(String label,Theme t){
-  if(label==null||!art(t))return label;
-  String[] pre={"▭ ","⟳ ","→ ","⧉ ","↗ ","↩ ","🏛 ","⬇ ","← "};
-  for(String p:pre)if(label.startsWith(p))
-   return label.substring(p.length());
-  return label;}
+  if(label==null||(!art(t)&&!textOnly(t)))return label;
+  // 2.07: no So Texto (e nos pacotes de arte) nenhum glifo
+  // solto acompanha o texto; o "✓ " de selecionado fica,
+  // porque e texto de estado, nao icone.
+  String[] pre={"▭ ","⟳ ","→ ","⧉ ","↗ ","↩ ","🏛 ","⬇ ","← ",
+   "＋ ","+ ","✕ ","☑ ","☐ ","Aa ","🛡 ","⏮ ","⏯ ","⏭ ",
+   "▶ ","⏸ ","✦ ","⌕ ","⇅ ","★ ","🔗 ","⌖ ","↺ ","⬆ ",
+   "📥 ","🗑 ","♻ ","🔒 ","☁ ","♪ ","♿ ","🧹 ","◷ ","☰ ",
+   "☀ ","☾ ","⌂ ","▦ ","▣ ","◐ ","▤ ","◎ ","◉ ","− "};
+  String out=label;
+  for(String p:pre)if(out.startsWith(p)){
+   out=out.substring(p.length());break;}
+  if(out.endsWith(" →"))out=out.substring(0,out.length()-2);
+  if(out.endsWith(" ›"))out=out.substring(0,out.length()-2);
+  return out;}
 }

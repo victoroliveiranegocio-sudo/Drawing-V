@@ -57,7 +57,7 @@ public final class StudyingNow{
   LinearLayout head=Ui.row(c);
   TextView title=Ui.text(c,t,"Estudando agora",21,true);
   head.addView(title,new LinearLayout.LayoutParams(0,-2,1f));
-  TextView add=Ui.text(c,t,"＋ Adicionar",16,true);
+  TextView add=Ui.text(c,t,t.textOnly()?"Adicionar":"＋ Adicionar",16,true);
   add.setContentDescription("Adicionar estudo");
   add.setPadding(18,14,8,14);
   add.setOnClickListener(v->addStudy(h));
@@ -93,23 +93,28 @@ public final class StudyingNow{
    LinearLayout row=Ui.row(c);
    row.setPadding(0,6,0,6);
    TextView name=Ui.text(c,t,studyBase(item),18,true);
-   name.setSingleLine(true);
-   name.setEllipsize(TextUtils.TruncateAt.END);
+   if(t.textOnly()){
+    name.setSingleLine(false);name.setEllipsize(null);
+    name.setMaxLines(3);
+   }else{
+    name.setSingleLine(true);
+    name.setEllipsize(TextUtils.TruncateAt.END);}
    row.addView(name,new LinearLayout.LayoutParams(0,-2,1f));
    TextView pri=Ui.text(c,t,lv==0?"Sem prioridade":LEVEL_LABEL[lv],16,true);
    pri.setTextColor(levelColor(t,lv));
    pri.setPadding(14,10,6,10);
    row.addView(pri);
-   row.addView(arrow(h,t,"↑","Mover para cima",at>0,
+   row.addView(arrow(h,t,t.textOnly()?"Subir":"↑","Mover para cima",at>0,
     ()->move(h,at,-1)));
-   row.addView(arrow(h,t,"↓","Mover para baixo",at<items.size()-1,
+   row.addView(arrow(h,t,t.textOnly()?"Descer":"↓","Mover para baixo",at<items.size()-1,
     ()->move(h,at,1)));
    row.setContentDescription(studyBase(item)+", prioridade "
     +(lv==0?"sem":LEVEL_SUFFIX[lv])+". Toque para editar");
    row.setOnClickListener(v->editStudy(h,item));
    box.addView(row);}
-  box.addView(Ui.sub(c,t,
-   "Use ↑ ↓ para reordenar · toque num item para editar"));
+  box.addView(Ui.sub(c,t,t.textOnly()
+   ?"Use Subir e Descer para reordenar · toque num item para editar"
+   :"Use ↑ ↓ para reordenar · toque num item para editar"));
   if(items.size()>MAX_STUDIES)
    box.addView(Ui.sub(c,t,items.size()
     +" estudos guardados — o limite de "+MAX_STUDIES
@@ -118,9 +123,11 @@ public final class StudyingNow{
  /** Seta de reordenar: so o glifo, sem tile/moldura. */
  private static TextView arrow(Host h,Theme t,String glyph,
     String desc,boolean enabled,Runnable action){
-  TextView a=Ui.text(h.activity(),t,glyph,22,true);
-  a.setGravity(Gravity.CENTER);
-  a.setPadding(20,10,20,10);
+  TextView a=Ui.text(h.activity(),t,glyph,t.textOnly()?15:22,true);
+  a.setGravity(t.textOnly()
+   ?Gravity.START|Gravity.CENTER_VERTICAL:Gravity.CENTER);
+  a.setPadding(t.textOnly()?14:20,t.textOnly()?18:10,
+   t.textOnly()?8:20,t.textOnly()?18:10);
   a.setContentDescription(desc);
   if(enabled)a.setOnClickListener(v->action.run());
   else{a.setAlpha(0.30f);a.setClickable(false);}
@@ -189,7 +196,8 @@ public final class StudyingNow{
   for(int oi=0;oi<order.length;oi++){
    final int lv=order[oi];
    TextView b=Ui.text(c,t,lv==0?"Sem prioridade":LEVEL_LABEL[lv],16,true);
-   b.setGravity(Gravity.CENTER);
+   b.setGravity(t.textOnly()
+    ?Gravity.START|Gravity.CENTER_VERTICAL:Gravity.CENTER);
    b.setTextColor(levelColor(t,lv));
    b.setBackgroundColor(Color.TRANSPARENT); // sem tile/moldura
    b.setPadding(8,16,8,16);

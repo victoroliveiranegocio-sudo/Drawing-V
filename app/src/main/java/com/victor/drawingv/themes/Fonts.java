@@ -70,8 +70,8 @@ public class Fonts{
    tv.setOnLongClickListener(v->{manage(h,name,file);return true;});
    col.addView(tv);}
   h.setPlusOptions(
-   new PlusOption("Instalar da memória","⬇",()->InternalFiles.open(h,36,"*/*",true)),
-   PlusOption.page("Temas","✎",()->h.go("Temas")));
+   new PlusOption("Instalar da memória","⬇",()->InternalFiles.open(h,36,"*/*",true)).dup(), // pilula Da memoria interna
+   PlusOption.page("Temas","✎",()->h.go("Temas")).dup()); // voltar
   return Ui.scroll(c,col);
  }
  /** Previa na propria fonte sem travar a abertura da pagina:

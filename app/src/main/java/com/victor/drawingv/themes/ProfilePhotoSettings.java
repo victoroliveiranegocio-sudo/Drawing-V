@@ -78,9 +78,9 @@ public class ProfilePhotoSettings{
    Icons.menuTile(c,t,"◉","Abrir Perfil",1,v->h.go("Perfil")),
    Icons.menuTile(c,t,"⌂","Ver na inicial",2,v->h.go("Início"))));
   h.setPlusOptions(
-   new PlusOption("Trocar foto","◉",()->h.pickImage(32)),
-   PlusOption.page("Perfil","◉",()->h.go("Perfil")),
-   PlusOption.page("Temas","✎",()->h.go("Temas")));
+   new PlusOption("Trocar foto","◉",()->h.pickImage(32)).dup(), // tile na pagina
+   PlusOption.page("Perfil","◉",()->h.go("Perfil")).dup(), // tile/Funcoes
+   PlusOption.page("Temas","✎",()->h.go("Temas")).dup()); // voltar
   return Ui.scroll(c,col);
  }
  static void slider(Host h,LinearLayout col,String label,int value,

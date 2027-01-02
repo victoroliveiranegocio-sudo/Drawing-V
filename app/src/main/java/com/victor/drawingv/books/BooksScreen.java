@@ -113,14 +113,17 @@ public class BooksScreen{
   String tree=st.s("booksTree","");
   boolean internal=st.b("booksInternalReader",false);
   ScrollView sv=Ui.scroll(c,col);
-  TextView footer=Ui.sub(c,t,
-   "Pasta raiz guardada; toque + para trocar pelo ZArchiver/gestor");
+  TextView footer=Ui.sub(c,t,t.textOnly()
+   ?"Pasta raiz guardada; toque em Extras para trocar pelo ZArchiver/gestor"
+   :"Pasta raiz guardada; toque + para trocar pelo ZArchiver/gestor");
   final long[] lastScrollAt={0},lastSave={0};
   final boolean[] userScrolled={false},restoring={false};
   final String[] shownSig={null};
   final boolean[] pendingRefresh={false};
   if(tree.isEmpty()){
-   col.addView(Ui.sub(c,t,"Toque + e escolha a pasta de PDFs do celular ou SD"));
+   col.addView(Ui.sub(c,t,t.textOnly()
+    ?"Toque em Extras e escolha a pasta de PDFs do celular ou SD"
+    :"Toque + e escolha a pasta de PDFs do celular ou SD"));
    col.addView(footer);
   }else{
    List<String[]> cached=readIndex(st,tree);
@@ -143,7 +146,9 @@ public class BooksScreen{
      collectPdfs(c,uri,DocumentsContract.getTreeDocumentId(uri),
       found,0,new HashSet<>(),truncated);
     }catch(Exception e){
-     error="Pasta guardada inacessível; toque + para escolher de novo";}
+     error=t.textOnly()
+      ?"Pasta guardada inacessível; toque em Extras para escolher de novo"
+      :"Pasta guardada inacessível; toque + para escolher de novo";}
     final String err=error;final boolean trunc=truncated[0];
     if(err==null)writeIndex(st,tree,found,trunc);
     String sig=err==null?signature(found):null;
@@ -249,7 +254,9 @@ public class BooksScreen{
   col.addView(status);
   if(trunc)col.addView(Ui.sub(c,t,
    "Mostrando os primeiros "+MAX_PDFS+" PDFs (limite da busca). "
-   +"Escolha uma subpasta no + para ver o resto."));
+   +(t.textOnly()
+    ?"Escolha uma subpasta em Extras para ver o resto."
+    :"Escolha uma subpasta no + para ver o resto.")));
   col.addView(footer);
   final int savedY=st.i("booksScroll",0);
   // Ancora da troca de organizacao (1.70): volta ao mesmo livro,
@@ -410,10 +417,20 @@ public class BooksScreen{
   int cols=layoutCols(layout);
   boolean lista=layout.equals("lista");
   FrameLayout box=new FrameLayout(c);
-  ImageView placeholder=new ImageView(c);
-  placeholder.setScaleType(ImageView.ScaleType.CENTER_CROP);
-  placeholder.setImageDrawable(Icons.icon("▤",idx,t.dark));
-  box.addView(placeholder,new FrameLayout.LayoutParams(-1,-1));
+  if(t.textOnly()){
+   // 2.07 So Texto: sem placeholder de icone — o nome do
+   // livro a esquerda embaixo da capa; capa que chega
+   // cobre o texto e fica intacta.
+   TextView ph=Ui.text(c,t,name,15,true);
+   ph.setGravity(Gravity.TOP|Gravity.START);
+   ph.setSingleLine(false);ph.setEllipsize(null);
+   ph.setLineSpacing(0,1.12f);ph.setPadding(14,14,14,14);
+   box.addView(ph,new FrameLayout.LayoutParams(-1,-1));
+  }else{
+   ImageView placeholder=new ImageView(c);
+   placeholder.setScaleType(ImageView.ScaleType.CENTER_CROP);
+   placeholder.setImageDrawable(Icons.icon("▤",idx,t.dark));
+   box.addView(placeholder,new FrameLayout.LayoutParams(-1,-1));}
   ImageView cover=new ImageView(c);
   cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
   Bitmap hit=PdfCoverCache.peek(coverKey);
@@ -422,8 +439,12 @@ public class BooksScreen{
   Depth.card(box,t,0f); // 1.90 plano do meio: livro flutua
   int nameSp=cols>=6?11:cols>=4?12:cols>=3?13:14;
   TextView tv=Ui.text(c,t,name,lista?16:nameSp,true);
-  tv.setMaxLines(lista?3:cols>=4?2:3);
-  tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
+  if(t.textOnly()){
+   tv.setSingleLine(false);tv.setEllipsize(null);
+   tv.setMaxLines(6);tv.setLineSpacing(0,1.12f);
+  }else{
+   tv.setMaxLines(lista?3:cols>=4?2:3);
+   tv.setEllipsize(android.text.TextUtils.TruncateAt.END);}
   View root;
   if(lista){
    LinearLayout l=new LinearLayout(c);
@@ -437,11 +458,14 @@ public class BooksScreen{
   }else{
    LinearLayout l=new LinearLayout(c);
    l.setOrientation(LinearLayout.VERTICAL);
-   l.setGravity(Gravity.CENTER_HORIZONTAL);l.setPadding(0,0,0,8);
+   l.setGravity(t.textOnly()?Gravity.START
+    :Gravity.CENTER_HORIZONTAL);
+   l.setPadding(0,0,0,8);
    int hh=layout.equals("pinterest")
     ?pinterestCoverH(c,coverKey):coverH(c,layout);
    l.addView(box,new LinearLayout.LayoutParams(-1,hh));
-   tv.setGravity(Gravity.CENTER);
+   tv.setGravity(t.textOnly()
+    ?Gravity.START|Gravity.CENTER_VERTICAL:Gravity.CENTER);
    l.addView(tv);
    root=l;}
   root.setContentDescription(name);

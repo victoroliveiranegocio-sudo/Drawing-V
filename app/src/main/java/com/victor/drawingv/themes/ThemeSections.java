@@ -155,7 +155,7 @@ public class ThemeSections{
    views.add(Icons.menuTile(c,t,it.glyph,it.label,it.idx,
     v->it.action.run()));
   PinterestMenu.section(c,t,col,"Configurações",views);
-  h.setPlusOptions(PlusOption.page("Temas","✎",()->h.go("Temas")));
+  h.setPlusOptions(PlusOption.page("Temas","✎",()->h.go("Temas")).dup());
   return Ui.scroll(c,col);
  }
  static String subtitle(String section){

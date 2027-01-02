@@ -59,7 +59,9 @@ public final class PdfReaderScreen{
   final Runnable[] showPage={null};
   showPage[0]=()->{
    if(closed[0])return;
-   if(renderer[0]==null){status.setText("Não consegui abrir este PDF aqui. Use o leitor da Xiaomi pelo +.");return;}
+   if(renderer[0]==null){status.setText(h.theme().textOnly()
+     ?"Não consegui abrir este PDF aqui. Use o leitor da Xiaomi em Extras."
+     :"Não consegui abrir este PDF aqui. Use o leitor da Xiaomi pelo +.");return;}
    if(pageCount[0]<=0){status.setText("PDF sem páginas legíveis.");return;}
    page[0]=Math.max(0,Math.min(pageCount[0]-1,page[0]));
    st.putI("pdfpage:"+doc,page[0]); // onde parou
@@ -138,7 +140,9 @@ public final class PdfReaderScreen{
      return;}
     pfd[0]=ffd;renderer[0]=fr;pageCount[0]=fcount;
     if(fr==null)status.setText(
-     "Não consegui abrir este PDF aqui. Use o leitor da Xiaomi pelo +.");
+     h.theme().textOnly()
+     ?"Não consegui abrir este PDF aqui. Use o leitor da Xiaomi em Extras."
+     :"Não consegui abrir este PDF aqui. Use o leitor da Xiaomi pelo +.");
     else showPage[0].run();
    });
   });

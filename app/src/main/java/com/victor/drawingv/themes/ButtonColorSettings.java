@@ -17,17 +17,26 @@ public class ButtonColorSettings{
   String current=ButtonColors.valid(st.s(ButtonColors.KEY,ButtonColors.FUNDO));
   LinearLayout col=Ui.col(c);
   col.addView(Ui.text(c,t,"Cores dos botões",28,true));
-  col.addView(Ui.sub(c,t,"Vale para todos os botões e ícones do app: menu do +, "
+  col.addView(Ui.sub(c,t,t.textOnly()
+   ?"Vale para todos os textos de botão do app: Funções, Extras, "
+   +"páginas e janelas. No Só Texto não há ícones; a cor é a do texto."
+   :"Vale para todos os botões e ícones do app: menu do +, "
    +"páginas, janelas e o botão + flutuante. O texto do botão muda sozinho "
    +"para preto ou branco conforme o contraste."));
   col.addView(Ui.text(c,t,"Prévia",18,true));
   LinearLayout preview=Ui.row(c);preview.setPadding(4,10,4,10);
   for(int i=0;i<3;i++){
-   ImageView iv=new ImageView(c);
-   iv.setImageDrawable(Icons.icon("✦",i,t));
-   int icon=t.scaled(96,t.iconScale);
-   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(icon,icon);
-   lp.setMargins(8,0,8,0);preview.addView(iv,lp);}
+   if(t.textOnly()){
+    // 2.07 So Texto: previa e palavra na cor, sem icone.
+    TextView word=Ui.text(c,t,"Texto",18,true);
+    word.setTextColor(t.buttonColor(i));
+    word.setPadding(8,18,16,18);preview.addView(word);
+   }else{
+    ImageView iv=new ImageView(c);
+    iv.setImageDrawable(Icons.icon("✦",i,t));
+    int icon=t.scaled(96,t.iconScale);
+    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(icon,icon);
+    lp.setMargins(8,0,8,0);preview.addView(iv,lp);}}
   preview.addView(Ui.pill(c,t,"Botão",v->h.toast("Prévia")));
   col.addView(preview);
   LinearLayout swatches=Ui.row(c);swatches.setPadding(4,6,4,18);
@@ -54,12 +63,13 @@ public class ButtonColorSettings{
   for(String[] o:OPTIONS){
    col.addView(Ui.text(c,t,o[1],16,true));
    col.addView(Ui.sub(c,t,o[2]));}
+  // 2.07 So Texto: fontes e Paleta ja estao na pagina.
   h.setPlusOptions(
-   new PlusOption("Imagem de fundo","▣",()->choose(h,ButtonColors.FUNDO,"Imagem de fundo")),
-   new PlusOption("Tema em uso","◐",()->choose(h,ButtonColors.TEMA,"Tema em uso")),
-   new PlusOption("Neutro","○",()->choose(h,ButtonColors.NEUTRO,"Neutro")),
-   PlusOption.page("Paleta do app","◐",()->h.show(AppPaletteSettings.build(h),"Paleta do app",()->AppPaletteSettings.build(h))),
-   PlusOption.page("Tema do usuário","▣",()->UserThemeSettings.open(h)));
+   new PlusOption("Imagem de fundo","▣",()->choose(h,ButtonColors.FUNDO,"Imagem de fundo")).dup(),
+   new PlusOption("Tema em uso","◐",()->choose(h,ButtonColors.TEMA,"Tema em uso")).dup(),
+   new PlusOption("Neutro","○",()->choose(h,ButtonColors.NEUTRO,"Neutro")).dup(),
+   PlusOption.page("Paleta do app","◐",()->h.show(AppPaletteSettings.build(h),"Paleta do app",()->AppPaletteSettings.build(h))).dup(),
+   PlusOption.page("Tema do usuário","▣",()->UserThemeSettings.open(h)).dup()); // Temas
   return Ui.scroll(c,col);
  }
  static void choose(Host h,String key,String label){

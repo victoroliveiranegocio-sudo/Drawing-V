@@ -66,7 +66,10 @@ public class LowerGradientSettings{
   for(int i=0;i<LowerGradientConfig.FORMATS.length;i++){
    final String f=LowerGradientConfig.FORMATS[i];
    TextView b=Ui.text(c,t,"",16,false);
-   b.setPadding(18,22,18,22);b.setGravity(Gravity.CENTER);
+   b.setPadding(t.textOnly()?8:18,22,14,22);
+   b.setGravity(t.textOnly()
+    ?Gravity.START|Gravity.CENTER_VERTICAL:Gravity.CENTER);
+   b.setMinHeight(t.scaled(t.a11y?132:104,t.buttonScale));
    b.setContentDescription("Formato "+LowerGradientConfig.FORMAT_LABELS[i]);
    b.setOnClickListener(v->{cfg.format=f;apply.run();
     refreshFormats(t,cfg,formatBtns);});
@@ -102,11 +105,11 @@ public class LowerGradientSettings{
   h.setPlusOptions(
    PlusOption.page("Imagem inferior","▭",
     ()->h.show(HomeLowerImage.build(h),"Imagem inferior de início",
-     ()->HomeLowerImage.build(h))),
+     ()->HomeLowerImage.build(h))).dup(), // voltar
    new PlusOption("Voltar ao padrão","↺",()->{
     cfg.reset();apply.run();syncAll(t,cfg,bars,labels,formatBtns);
     h.toast("Gradiente no padrão");}),
-   new PlusOption("Ver na inicial","⌂",()->h.go("Início")));
+   new PlusOption("Ver na inicial","⌂",()->h.go("Início")).dup()); // voltar
   return Ui.scroll(c,col);
  }
  static void refreshFormats(Theme t,LowerGradientConfig cfg,

@@ -19,7 +19,9 @@ public class BoardScreen{
   List<String> boards=st.list("boards");
   // Sem gerar prancheta vazia so por abrir a lista (1.66).
   if(boards.isEmpty())
-   col.addView(Ui.sub(c,t,"Nenhuma prancheta. Crie pelo botão +."));
+   col.addView(Ui.sub(c,t,t.textOnly()
+    ?"Nenhuma prancheta. Crie em Extras."
+    :"Nenhuma prancheta. Crie pelo botão +."));
   // Mesmas opcoes de estilo da mostra de pastas (1.44): a mostra de
   // pranchetas expoe as miniaturas contidas, fundidas por gradiente
   // com blur real, p/ reconhecer o conteudo sem abrir o quadro.
@@ -88,7 +90,10 @@ public class BoardScreen{
   tile.addView(boardThumbs(h,c,t,board,imgs,idx,previewW,previewH,style,open),
    new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,previewH));
   TextView name=Ui.text(c,t,board,14,true);
-  name.setSingleLine(true);name.setEllipsize(TextUtils.TruncateAt.END);
+  if(t.textOnly()){name.setSingleLine(false);
+   name.setEllipsize(null);name.setMaxLines(3);}
+  else{name.setSingleLine(true);
+   name.setEllipsize(TextUtils.TruncateAt.END);}
   name.setPadding(4,10,4,0);tile.addView(name);
   TextView count=Ui.sub(c,t,CoverMosaic.countLabel(imgs));
   count.setTextSize(t.scaledText(12));count.setPadding(4,0,4,2);tile.addView(count);
@@ -115,7 +120,10 @@ public class BoardScreen{
   texts.setOrientation(LinearLayout.VERTICAL);
   texts.setPadding(24,0,0,0);
   TextView name=Ui.text(c,t,board,17,true);
-  name.setSingleLine(true);name.setEllipsize(TextUtils.TruncateAt.END);
+  if(t.textOnly()){name.setSingleLine(false);
+   name.setEllipsize(null);name.setMaxLines(3);}
+  else{name.setSingleLine(true);
+   name.setEllipsize(TextUtils.TruncateAt.END);}
   texts.addView(name);
   texts.addView(Ui.sub(c,t,imgs.size()
    +(imgs.size()==1?" imagem":" imagens")));
@@ -126,7 +134,10 @@ public class BoardScreen{
     if(m>when){when=m;newest=p;}}
    if(newest!=null){
     TextView last=Ui.sub(c,t,"Última: "+ImageActions.baseName(newest));
-    last.setSingleLine(true);last.setEllipsize(TextUtils.TruncateAt.END);
+    if(t.textOnly()){last.setSingleLine(false);
+     last.setEllipsize(null);last.setMaxLines(3);}
+    else{last.setSingleLine(true);
+     last.setEllipsize(TextUtils.TruncateAt.END);}
     texts.addView(last);}
   }
   tile.addView(texts,new LinearLayout.LayoutParams(0,
@@ -262,13 +273,18 @@ public class BoardScreen{
   return cur;
  }
  static void howTo(Host h){
+  boolean soTexto=h.theme().textOnly(); // 2.07
   Motion.showDialog(new AlertDialog.Builder(h.activity())
    .setTitle("Como usar a prancheta")
    .setMessage("• Um dedo arrastando uma imagem: move só ela de lugar.\n"
     +"• Um dedo no vazio: passeia pelo quadro.\n"
     +"• Pinça (aproximar/afastar os dedos): zoom suave acompanhando os dedos; dois dedos arrastando juntos passeiam pela tela.\n"
-    +"• Toque numa imagem para selecionar; arraste a alça ⤡ no canto para aumentar/diminuir só ela.\n"
-    +"• Botão +: adicionar imagens das pastas do app ou do celular, notas, conectar, tirar, enquadrar e girar a tela.\n"
+    +(soTexto
+     ?"• Toque numa imagem para selecionar; arraste a palavra Tamanho no canto para aumentar/diminuir só ela.\n"
+     :"• Toque numa imagem para selecionar; arraste a alça ⤡ no canto para aumentar/diminuir só ela.\n")
+    +(soTexto
+     ?"• Extras: adicionar imagens das pastas do app ou do celular, conectar, enquadrar, zoom normal, tempo de estudo e trocar de prancheta. Notas e tirar ficam ao segurar a imagem; girar a tela fica no botão Girar.\n"
+     :"• Botão +: adicionar imagens das pastas do app ou do celular, notas, conectar, tirar, enquadrar e girar a tela.\n")
     +"• Segurar numa imagem: opções dela — notas e camadas (trazer para frente / jogar para trás, ou uma camada por vez). Toque duplo também abre as notas.\n"
     +"• Conectar: toque numa imagem e depois em outra para criar a linha da árvore de ideias. Repetir o par remove a linha.\n"
     +"• Tirar da prancheta: a imagem sai do quadro e continua na pasta.")
@@ -310,7 +326,7 @@ public class BoardScreen{
    new PlusOption("Notas da selecionada","✎",()->{
     String p=bv.pathAt(bv.selected());
     if(p==null)h.toast("Toque numa imagem para selecionar primeiro");
-    else notes(h,p);}),
+    else notes(h,p);}).dup(), // segurar/toque duplo na imagem
    new PlusOption("Conectar imagens","🔗",()->{
     bv.setConnectMode(!bv.connectMode());
     h.toast(bv.connectMode()
@@ -319,17 +335,17 @@ public class BoardScreen{
    new PlusOption("Tirar selecionada","−",()->{
     int i=bv.selected();
     if(i<0)h.toast("Toque numa imagem para selecionar primeiro");
-    else{bv.removeItem(i);h.toast("Imagem tirada da prancheta (continua na pasta)");}}),
+    else{bv.removeItem(i);h.toast("Imagem tirada da prancheta (continua na pasta)");}}).dup(), // segurar a imagem
    new PlusOption("Enquadrar tudo","⌖",bv::fitAll),
    new PlusOption("Zoom normal","◎",bv::resetView),
-   new PlusOption("Girar tela","⟳",()->toggleOrientation(h,name)),
-   new PlusOption("Como usar (gestos)","?",()->howTo(h)),
+   new PlusOption("Girar tela","⟳",()->toggleOrientation(h,name)).dup(), // pilula Girar na tela
+   new PlusOption("Como usar (gestos)","?",()->howTo(h)).dup(), // segurar na lista
    new PlusOption("Tempo de estudo","◷",()->studyTime(h,name)),
-   PlusOption.page("Sites salvos","◎",()->h.go("Sites")),
+   PlusOption.page("Sites salvos","◎",()->h.go("Sites")).dup(), // Funcoes da inicial
    new PlusOption("Trocar de prancheta","▣",()->switchBoard(h,name)),
-   new PlusOption("Nova prancheta","＋",()->newBoard(h)),
-   new PlusOption("Renomear prancheta","✎",()->renameBoard(h,name)),
-   new PlusOption("Excluir prancheta","🗑",()->deleteBoard(h,name)));
+   new PlusOption("Nova prancheta","＋",()->newBoard(h)).dup(), // lista de pranchetas
+   new PlusOption("Renomear prancheta","✎",()->renameBoard(h,name)).dup(), // segurar na lista
+   new PlusOption("Excluir prancheta","🗑",()->deleteBoard(h,name)).dup()); // segurar na lista
   final long[] openedAt={System.currentTimeMillis()};
   f.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener(){
    public void onViewAttachedToWindow(View v){

@@ -351,6 +351,8 @@ public class BackupUtil{
   if(r.has(Depth.KEY))st.putI(Depth.KEY,Depth.clamp(r.optInt(Depth.KEY,Depth.DEFAULT)));
   // 1.98: backup antigo sem a chave mantem o pacote atual;
   // novo restaura a escolha (validada, nunca quebra).
+  // 2.07: a mesma validacao cobre "so-texto"; valor
+  // desconhecido cai no Padrao (IconPack.valid).
   if(r.has(IconPack.KEY))st.putS(IconPack.KEY,IconPack.valid(r.optString(IconPack.KEY)));
   // 1.76 app das aulas: so entra pacote valido; backup antigo ou
   // vazio mantem a escolha atual (mescla, nao apaga).

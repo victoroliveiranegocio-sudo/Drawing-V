@@ -71,7 +71,9 @@ public class ProfileScreen{
   tiles.add(Icons.menuTile(c,t,"♿","Acessibilidade",8,v->{boolean b=!st.b("a11y",false);st.putB("a11y",b);h.toast("Acessibilidade "+(b?"ligada":"desligada"));h.rebuild();}));
   tiles.add(Icons.menuTile(c,t,"🧹","Limpar cache",9,v->clearCache(h)));
   tiles.add(Icons.menuTile(c,t,"?","Como usar",12,v->Motion.showDialog(new AlertDialog.Builder(c).setTitle("DRAWING V")
-   .setMessage("Botão + em qualquer página abre a tela de Funções da página, com Início para voltar à tela inicial; arraste da borda para retornar uma etapa.\n\nSites: segurar baixa a imagem; no + do site, ler imagens da tela, X para e vira play para retomar. Compartilhar link ou imagem de outro app cai direto aqui.\n\nPastas e pranchetas funcionam offline. Backup total guarda mídias, dados e links; importar mescla sem apagar o que já existe.\n\nSegurar uma imagem em qualquer lugar abre renomear, girar, lixeira, prancheta e galeria.")
+   .setMessage(t.textOnly()
+    ?"Funções na inicial abre todas as páginas; Extras, nas páginas que têm função de acesso único, abre as funções da página, com Início para voltar à tela inicial. Onde outro caminho basta, não há flutuante. Arraste da borda para retornar uma etapa.\n\nSites: segurar baixa a imagem; em Extras do site, ler imagens da tela, Parar e Retomar. Compartilhar link ou imagem de outro app cai direto aqui.\n\nPastas e pranchetas funcionam offline. Backup total guarda mídias, dados e links; importar mescla sem apagar o que já existe.\n\nSegurar uma imagem em qualquer lugar abre renomear, girar, lixeira, prancheta e galeria, em lista de textos."
+    :"Botão + em qualquer página abre a tela de Funções da página, com Início para voltar à tela inicial; arraste da borda para retornar uma etapa.\n\nSites: segurar baixa a imagem; no + do site, ler imagens da tela, X para e vira play para retomar. Compartilhar link ou imagem de outro app cai direto aqui.\n\nPastas e pranchetas funcionam offline. Backup total guarda mídias, dados e links; importar mescla sem apagar o que já existe.\n\nSegurar uma imagem em qualquer lugar abre renomear, girar, lixeira, prancheta e galeria.")
    .setPositiveButton("OK",null))));
   PinterestMenu.section(c,t,inner,"Aparelho e ajuda",tiles);col.addView(inner);
   stack.addView(col,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
@@ -93,7 +95,7 @@ public class ProfileScreen{
      cover.setLayoutParams(lp);}});
   h.setPlusOptions(
    PlusOption.page("Estatísticas de estudo","◷",()->StudyStatsScreen.open(h)),
-   new PlusOption("Editar perfil","✎",()->edit(h)),
+   new PlusOption("Editar perfil","✎",()->edit(h)).dup(), // Nome e foco na pagina
    new PlusOption("Remover capa","▣",()->{st.putS("cover","");h.toast("Capa removida");h.rebuild();}),
    new PlusOption("Remover foto","◉",()->{st.putS("profile","");h.toast("Foto removida");h.rebuild();}));
   return Ui.scroll(c,stack);

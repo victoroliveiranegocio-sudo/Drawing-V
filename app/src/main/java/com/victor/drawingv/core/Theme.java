@@ -87,7 +87,11 @@ public class Theme{
  public static int clampScale(int v){return Math.max(70,Math.min(160,v));}
  public int scaled(int base,int pct){return Math.max(1,Math.round(base*clampScale(pct)/100f));}
  public float scaledText(float sp){return sp*clampScale(textScale)/100f;}
- public int menuCols(){if("grade3".equals(menuStyle)||"icones".equals(menuStyle))return 3;if("grade4".equals(menuStyle))return 4;if("lista".equals(menuStyle)||"texto".equals(menuStyle)||PinterestMenu.STYLE.equals(menuStyle))return 1;return 2;}
+ /** 2.07 So Texto: menus/paginas/janelas so com textos
+  *  a esquerda; o estilo de menu escolhido volta a valer
+  *  ao escolher um pacote de icones. */
+ public boolean textOnly(){return IconPack.textOnly(this);}
+ public int menuCols(){if(textOnly())return 1;if("grade3".equals(menuStyle)||"icones".equals(menuStyle))return 3;if("grade4".equals(menuStyle))return 4;if("lista".equals(menuStyle)||"texto".equals(menuStyle)||PinterestMenu.STYLE.equals(menuStyle))return 1;return 2;}
  // Identidades dele (ThemeIdentity, 2.06): claro azul
  // palido com textos PRETOS; escuro teal escuro com
  // textos BRANCOS. Texto fixo do modo, sem adaptativo; grading

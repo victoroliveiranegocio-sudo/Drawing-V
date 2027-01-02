@@ -19,7 +19,9 @@ public class MenuLayout{
   Context c=h.activity();Theme t=h.theme();Store st=h.store();
   LinearLayout col=Ui.col(c);
   col.addView(Ui.text(c,t,"Menu e tamanhos",28,true));
-  col.addView(Ui.sub(c,t,"Padrão Pinterest: lista com ícone à esquerda e seções, como as configurações dele. Tamanho de botões, ícones e textos abaixo. Arraste da borda para voltar."));
+  col.addView(Ui.sub(c,t,t.textOnly()
+   ?"Só Texto ativo (Temas > Ícones): menus, páginas e janelas ficam em lista de textos à esquerda, sem ícones. A organização e o tamanho dos ícones abaixo voltam a valer ao escolher um pacote de ícones; tamanho de botões e textos manda agora. Arraste da borda para voltar."
+   :"Padrão Pinterest: lista com ícone à esquerda e seções, como as configurações dele. Tamanho de botões, ícones e textos abaixo. Arraste da borda para voltar."));
   col.addView(Ui.text(c,t,"Organização do menu",19,true));
   List<View> styles=new ArrayList<>();
   for(int i=0;i<STYLES.length;i++){final String key=STYLES[i][0];final String name=STYLES[i][2];
@@ -42,7 +44,7 @@ public class MenuLayout{
   for(int i=0;i<sample.length;i++){final String nm=sample[i][1];
    preview.add(Icons.menuTile(c,t,sample[i][0],nm,i,v->h.toast(nm)));}
   PinterestMenu.section(c,t,col,"Estudar",preview);
-  h.setPlusOptions(PlusOption.page("Temas","✎",()->h.go("Temas")));
+  h.setPlusOptions(PlusOption.page("Temas","✎",()->h.go("Temas")).dup());
   return Ui.scroll(c,col);
  }
  static void slider(Host h,LinearLayout col,String label,String key,int value){

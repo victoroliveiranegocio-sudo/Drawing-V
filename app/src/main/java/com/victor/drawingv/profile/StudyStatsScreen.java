@@ -67,7 +67,7 @@ public final class StudyStatsScreen{
   col.addView(Ui.sub(c,t,"Lembrete a cada "+st.i("breakMins",50)
    +" min de estudo (Perfil → Tempo de estudo)."));
   h.setPlusOptions(
-   PlusOption.page("Perfil","◉",()->h.go("Perfil")));
+   PlusOption.page("Perfil","◉",()->h.go("Perfil")).dup()); // voltar
   return Ui.scroll(c,col);
  }
 }

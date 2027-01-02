@@ -1,11 +1,56 @@
 # DRAWING V — código raiz (guia para outra IA / desenvolvedor)
 
-Snapshot completo do app em **2.06 / versionCode 107** (31/12/2026).
+Snapshot completo do app em **2.07 / versionCode 108** (02/01/2027).
 Pacote: `com.victor.drawingv` · Java puro · **zero dependências externas** ·
 minSdk 26 · target/compileSdk 34 · uma única Activity · APK ≈ 1,5 MB.
 Aparelho de referência do dono: POCO M6 Pro 4G (Helio G99 Ultra, AMOLED
 1080×2400 120 Hz). O app é de estudo de desenho, uso pessoal, sem Play Store.
 
+Mudanças 2.07:
+- **2.07**: **Só Texto** em Temas > Ícones, **15ª opção**
+  ao lado dos **quatorze pacotes** (valor novo validado
+  `iconPack=so-texto` na mesma chave; backup antigo sem
+  a chave mantém a escolha atual, desconhecido cai no
+  Padrão, migração `iconPackV206` intacta). Desativa os
+  ícones e redesenha o app inteiro **só com textos
+  alinhados à esquerda**: páginas, menus (qualquer
+  estilo de menu vira lista de textos,
+  `Theme.menuCols()=1`), janelas flutuantes (segurar
+  para opções vira lista de textos em 1 coluna, toque
+  generoso, sem corte, rolando dentro) e extras — sem
+  buraco onde havia ícone, sem chevron/glifo solto, sem
+  texto cortado. Caminho único: `Icons.tile/menuTile`
+  viram `Icons.textRow`, `Ui.pill` à esquerda sem
+  corte, `Ui.menuGrid/grid` colapsam grade só de linhas
+  de texto p/ 1 coluna (conteúdo intacto),
+  `GlassPopup.transformList` em 1 coluna. **Flutuante
+  mapeado página a página** (`PlusOption.dup()` = outro
+  caminho suficiente): vira a palavra **Funções** na
+  inicial e **Extras** onde a extra só existe pelo +
+  (Pastas, pasta aberta, Pranchetas, prancheta aberta,
+  adicionar/selecionar imagens, Livros, leitor PDF,
+  Cores e suas páginas, Aulas, Inspiração, Sites
+  salvos, site aberto, selecionar p/ imagem inferior,
+  Perfil, gradiente da imagem inferior); **some** onde
+  outro caminho basta (Funções, Compartilhado,
+  visualizador — segurar abre as opções —, Backup,
+  selecionar imagens lidas p/ baixar, resultados da
+  Inspiração, Ajuda, Sobre, Museu de Bolso,
+  Estatísticas, Temas e subpáginas, endereço
+  inválido/reserva do navegador). Em Extras só ficam
+  as de acesso único + Início. Capa vazia mostra só o
+  nome; livro sem capa, o nome sob a capa; site sem
+  snapshot, nome/host em texto sem ícone/favicon;
+  **capas com foto e imagens intactas**. Leve: **sem
+  folha decodificada** com o Só Texto ativo
+  (`art/artCurrent` excluem, `sheet/drawable` null,
+  preload da abertura não roda; folhas só na prévia de
+  Temas > Ícones). Quatorze pacotes e seis temas
+  preservados; nos pacotes de ícones nada muda. **Não
+  volte** ícone/glifo/buraco/chevron no Só Texto,
+  flutuante onde o mapeamento tirou, esconder extra de
+  acesso único, decodificar folha neste modo nem
+  homogeneizar/apagar pacote ou tema.
 Mudanças 2.06:
 - **2.06**: **Claro azul pálido + Escuro teal escuro e
   dois pacotes novos** (amostras aprovadas por ele em

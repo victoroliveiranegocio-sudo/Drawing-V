@@ -42,13 +42,22 @@ public class Ui{
   return pill(c,t,s,cb,0,true);}
  public static Button pill(Context c,Theme t,String s,View.OnClickListener cb,int idx,boolean selected){
   Button b=new Button(c);b.setText(IconPack.displayLabel(s,t));b.setAllCaps(false); // 1.98 sem glifo solto no Vidro Pastel
-  b.setGravity(Gravity.CENTER);b.setMinWidth(0);b.setMaxLines(3);
+  // 2.07 So Texto: botao e texto a esquerda, sem corte.
+  if(IconPack.textOnly(t)){
+   b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+   b.setSingleLine(false);b.setEllipsize(null);
+  }else{b.setGravity(Gravity.CENTER);b.setMaxLines(3);}
+  b.setMinWidth(0);
   readableShadow(b,t);b.setTypeface(t.typeface(true));
   b.setTextSize(t.scaledText(15));b.setMinHeight(t.scaled(t.a11y?132:96,t.buttonScale));
   if(t.a11y)b.setContentDescription(s);
   restylePill(b,t,idx,selected);b.setOnClickListener(cb);
-  b.setPadding(t.scaled(28,t.buttonScale),t.scaled(16,t.buttonScale),
-   t.scaled(28,t.buttonScale),t.scaled(16,t.buttonScale));return b;}
+  if(IconPack.textOnly(t))
+   b.setPadding(8,t.scaled(20,t.buttonScale),
+    t.scaled(24,t.buttonScale),t.scaled(20,t.buttonScale));
+  else b.setPadding(t.scaled(28,t.buttonScale),t.scaled(16,t.buttonScale),
+   t.scaled(28,t.buttonScale),t.scaled(16,t.buttonScale));
+  return b;}
  /** Reaplica a cor do botao sem reconstruir a pagina (ex.: harmonia
   *  selecionada em Cores). Nao selecionado = mesma cor, discreta. */
  public static final int PILL_SELECTED_TAG=0x64767750;
@@ -85,6 +94,10 @@ public class Ui{
  /** Grade do MENU no estilo escolhido (grade2/3/4, lista, icones,
   *  texto); grades de conteudo (pastas 3x3, cores) nao usam isto. */
  public static void menuGrid(Context c,Theme t,LinearLayout parent,java.util.List<View> items){
+  // 2.07 So Texto: menu sempre lista de textos em 1 coluna
+  // largura cheia, qualquer que seja o estilo escolhido.
+  if(IconPack.textOnly(t)){for(View v:items)parent.addView(v,
+   new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));return;}
   if(PinterestMenu.active(t)){for(View v:items)parent.addView(v,
    new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));return;}
   grid(c,parent,items,t.menuCols());}
@@ -94,6 +107,18 @@ public class Ui{
  public static LinearLayout col(Context c){LinearLayout l=new LinearLayout(c);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(28,28,28,160);return l;}
  public static LinearLayout row(Context c){LinearLayout l=new LinearLayout(c);l.setOrientation(LinearLayout.HORIZONTAL);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
  public static void grid(Context c,LinearLayout parent,java.util.List<View> items,int cols){
+  // 2.07 So Texto: grade formada SO de linhas de texto
+  // (Icons.textRow) vira lista em 1 coluna largura cheia.
+  // Grade de conteudo (capas, fotos, cores) nao tem a
+  // marca e continua exatamente como era.
+  if(cols>1&&!items.isEmpty()){
+   boolean allText=true;
+   for(View v:items)if(!Boolean.TRUE.equals(
+    v.getTag(Icons.TEXT_ONLY_TAG))){allText=false;break;}
+   if(allText){for(View v:items)parent.addView(v,
+    new LinearLayout.LayoutParams(
+     ViewGroup.LayoutParams.MATCH_PARENT,
+     ViewGroup.LayoutParams.WRAP_CONTENT));return;}}
   for(int i=0;i<items.size();i+=cols){LinearLayout r=row(c);for(int j=0;j<cols;j++){View v=j+i<items.size()?items.get(i+j):new Space(c);
    int hh=v.getLayoutParams()!=null&&v.getLayoutParams().height>0?v.getLayoutParams().height:ViewGroup.LayoutParams.WRAP_CONTENT;
    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,hh,1);lp.setMargins(10,10,10,10);r.addView(v,lp);}parent.addView(r);}}

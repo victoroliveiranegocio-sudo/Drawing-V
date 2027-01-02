@@ -9,12 +9,20 @@ package com.victor.drawingv.core;
 public class PlusOption{
  public final String label,glyph;public final Runnable action;
  public final boolean opensPage;
+ /** 2.07 So Texto: true = esta extra ja tem outro caminho
+  *  suficiente na pagina (tile/pilula na tela, segurar p/
+  *  opcoes ou voltar). No modo So Texto ela sai da lista
+  *  "Extras" e, se TODAS forem assim, o texto flutuante
+  *  nem aparece. Padrao false = acesso unico, fica. */
  public PlusOption(String label,Runnable action){this(label,"✦",action);}
  public PlusOption(String label,String glyph,Runnable action){
   this(label,glyph,action,false);}
  private PlusOption(String label,String glyph,Runnable action,boolean page){
   this.label=label;this.glyph=glyph;this.action=action;
   this.opensPage=page;}
+ public boolean dupTextOnly;
+ /** Marca caminho alternativo suficiente (2.07 So Texto). */
+ public PlusOption dup(){dupTextOnly=true;return this;}
  /** Opcao do + que abre outra pagina: menu fica embaixo na pilha. */
  public static PlusOption page(String label,String glyph,Runnable action){
   return new PlusOption(label,glyph,action,true);}
